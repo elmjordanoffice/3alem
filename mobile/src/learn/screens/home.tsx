@@ -3,7 +3,7 @@ import { FlatList, Platform, RefreshControl, StyleSheet, useWindowDimensions, Vi
 import { router, useScrollToTop } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ChevronRight, ChevronLeft, KeyRound, Sprout } from "lucide-react-native";
+import { ChevronRight, ChevronLeft, KeyRound, Moon, Sprout, Sun } from "lucide-react-native";
 import { LESSONS } from "../../../../src/lib/learn";
 import { buildFeed, dueReviews, streak as streakOf, type FeedItem, type LearnProgress } from "../../../../src/lib/learn/feed";
 import { useLocale, useT } from "../../i18n";
@@ -160,7 +160,7 @@ function Separator() {
 
 /** The top of Home: the logo and the streak, a waiting assessment, the stories, and today's set. */
 function HomeHeader({ done, total, toPractise, rowWidth }: { done: number; total: number; toPractise: number; rowWidth: number }) {
-  const { c } = useTheme();
+  const { c, dark, setScheme } = useTheme();
   const { rtl } = useLocale();
   const t = useT("mobile.learn.home");
   const { token } = useSession();
@@ -185,12 +185,25 @@ function HomeHeader({ done, total, toPractise, rowWidth }: { done: number; total
             </T>
           )}
         </View>
-        <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={[{ flexDirection: "row", alignItems: "center", gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.surface }, lift("card", c)]}>
-          <Sprout size={17} color={s.learnedToday ? c.teal : c.tertiary} strokeWidth={2.3} />
-          <T variant="subhead" style={{ color: c.text }}>
-            {s.days ? t("streak", { count: s.days }) : t("streakStart")}
-          </T>
-        </Press>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          {/* One tap between light and dark (the full choice, including Auto, which follows the phone, is in You). */}
+          <Press
+            onPress={() => setScheme(dark ? "light" : "dark")}
+            depth={0.92}
+            accessibilityRole="button"
+            accessibilityLabel={dark ? t("toLight") : t("toDark")}
+            testID="theme-toggle"
+            style={[{ width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: c.surface }, lift("card", c)]}
+          >
+            {dark ? <Sun size={19} color={c.text} strokeWidth={2.2} /> : <Moon size={18} color={c.text} strokeWidth={2.2} />}
+          </Press>
+          <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={[{ flexDirection: "row", alignItems: "center", gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.surface }, lift("card", c)]}>
+            <Sprout size={17} color={s.learnedToday ? c.teal : c.tertiary} strokeWidth={2.3} />
+            <T variant="subhead" style={{ color: c.text }}>
+              {s.days ? t("streak", { count: s.days }) : t("streakStart")}
+            </T>
+          </Press>
+        </View>
       </View>
 
       {token ? (

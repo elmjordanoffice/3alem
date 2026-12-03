@@ -27,7 +27,7 @@ import { FEED_MAX } from "./home";
  * there are no followers and no counts from anyone else.
  */
 export function You() {
-  const { c, dark, setScheme } = useTheme();
+  const { c, dark, pref, setPref } = useTheme();
   const { locale, setLocale, dir, rtl, n } = useLocale();
   const tx = useTx();
   const t = useT("mobile.learn.you");
@@ -153,11 +153,12 @@ export function You() {
                 <T variant="headline">{t("theme")}</T>
                 <Segmented
                   label={t("theme")}
-                  value={dark ? "dark" : "light"}
-                  onChange={(v) => setScheme(v)}
+                  value={pref}
+                  onChange={(v) => setPref(v)}
                   options={[
-                    { value: "dark", label: t("dark") },
+                    { value: "system", label: t("system") },
                     { value: "light", label: t("light") },
+                    { value: "dark", label: t("dark") },
                   ]}
                 />
               </View>

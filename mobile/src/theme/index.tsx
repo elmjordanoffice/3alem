@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, useColorScheme } from "react-native";
 import { kv } from "../lib/storage";
 import { dark, light, type Colors } from "./tokens";
 
@@ -23,11 +23,16 @@ export const fonts = {
 } as const;
 
 export type Scheme = "light" | "dark";
+/** The person's choice: follow the phone's setting, or always light or dark. */
+export type SchemePref = Scheme | "system";
 
 interface ThemeValue {
   c: Colors;
   dark: boolean;
-  /** Night is dark unless the person picked light (kept on the device). */
+  /** What the person chose (kept on the device). "system" follows the phone, and is the default. */
+  pref: SchemePref;
+  setPref: (p: SchemePref) => void;
+  /** An explicit light or dark choice (the quick switches). */
   setScheme: (s: Scheme) => void;
   /** The "Larger text" accommodation: every size steps up. */
   largerText: boolean;
@@ -39,6 +44,8 @@ interface ThemeValue {
 const ThemeContext = React.createContext<ThemeValue>({
   c: dark,
   dark: true,
+  pref: "system",
+  setPref: () => undefined,
   setScheme: () => undefined,
   largerText: false,
   setLargerText: () => undefined,
@@ -50,26 +57,29 @@ const LARGER_KEY = "aalim:largerText";
 const SCHEME_KEY = "aalim:scheme";
 
 /** The person's own choice, read once before the first frame (see loadScheme) so a light pick never flashes dark. */
-let storedScheme: Scheme | null = null;
+let storedPref: SchemePref | null = null;
 let schemeRead: Promise<void> | null = null;
 
 /** Reads the saved theme choice. The root layout waits for it alongside the fonts. */
 export function loadScheme(): Promise<void> {
-  schemeRead ??= kv.get<Scheme>(SCHEME_KEY).then((v) => {
-    storedScheme = v === "light" || v === "dark" ? v : null;
+  schemeRead ??= kv.get<SchemePref>(SCHEME_KEY).then((v) => {
+    storedPref = v === "light" || v === "dark" || v === "system" ? v : null;
   });
   return schemeRead;
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Dark is the default, whatever the system is set to; an explicit choice wins.
-  const [scheme, setSchemeState] = React.useState<Scheme>(() => storedScheme ?? "dark");
+  // By default the app follows the phone's light or dark setting (live, as it changes); a phone that
+  // reports neither gets Night's dark. An explicit choice wins.
+  const system = useColorScheme();
+  const [pref, setPrefState] = React.useState<SchemePref>(() => storedPref ?? "system");
+  const scheme: Scheme = pref === "system" ? (system === "light" ? "light" : "dark") : pref;
   const [largerText, setLarger] = React.useState(false);
   const [reduceMotion, setReduceMotion] = React.useState(false);
   const [screenReader, setScreenReader] = React.useState(false);
 
   React.useEffect(() => {
-    void loadScheme().then(() => storedScheme && setSchemeState(storedScheme));
+    void loadScheme().then(() => storedPref && setPrefState(storedPref));
     kv.get<boolean>(LARGER_KEY).then((v) => v && setLarger(true));
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => undefined);
     AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader).catch(() => undefined);
@@ -85,9 +95,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     () => ({
       c: scheme === "dark" ? dark : light,
       dark: scheme === "dark",
+      pref,
+      setPref: (p) => {
+        storedPref = p;
+        setPrefState(p);
+        void kv.set(SCHEME_KEY, p);
+      },
       setScheme: (s) => {
-        storedScheme = s;
-        setSchemeState(s);
+        storedPref = s;
+        setPrefState(s);
         void kv.set(SCHEME_KEY, s);
       },
       largerText,
@@ -98,7 +114,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       reduceMotion,
       screenReader,
     }),
-    [scheme, largerText, reduceMotion, screenReader],
+    [scheme, pref, largerText, reduceMotion, screenReader],
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
