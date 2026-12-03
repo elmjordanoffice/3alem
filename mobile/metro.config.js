@@ -13,7 +13,8 @@ const config = getDefaultConfig(projectRoot);
 // is drawn identically on the web and in the app. Watch only those (not the
 // whole repo, whose node_modules and .next would make Metro crawl hundreds of
 // thousands of files).
-config.watchFolders = [path.join(repoRoot, "messages"), path.join(repoRoot, "src", "lib", "brand")];
+// Learn's lessons and feed logic (src/lib/learn) are shared the same way: pure TypeScript, no dependencies.
+config.watchFolders = [path.join(repoRoot, "messages"), path.join(repoRoot, "src", "lib", "brand"), path.join(repoRoot, "src", "lib", "learn")];
 
 // Packages come from this app's node_modules. (The web app's node_modules sit above
 // this folder but outside Metro's watched roots, so they can never be bundled.)
