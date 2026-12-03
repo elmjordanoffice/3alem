@@ -19,7 +19,7 @@ export default function InvitationLink() {
     else void setToken(parsed).then(() => setReady(true));
   }, [parsed, token, setToken]);
 
-  if (!parsed) return <Redirect href="/" />;
+  if (!parsed) return <Redirect href="/invite" />;
   if (!ready) return null;
   return <Redirect href="/assessment" />;
 }

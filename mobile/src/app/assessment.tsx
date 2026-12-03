@@ -34,16 +34,16 @@ export default function Assessment() {
     [a.submit, api],
   );
 
-  if (!token || !api) return <Redirect href="/" />;
+  if (!token || !api) return <Redirect href="/invite" />;
 
   const leave = async () => {
     await clearToken();
-    router.replace("/");
+    router.replace("/invite");
   };
 
   const v = a.view;
   if (!v) {
-    if (a.error) return <StateScreen kind="offline" message={a.error.status === 429 ? tm("rateLimited") : undefined} onRetry={() => void a.load()} onBack={() => router.replace("/")} />;
+    if (a.error) return <StateScreen kind="offline" message={a.error.status === 429 ? tm("rateLimited") : undefined} onRetry={() => void a.load()} onBack={() => router.replace("/invite")} />;
     return <Preparing />;
   }
 

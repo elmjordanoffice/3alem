@@ -19,6 +19,7 @@ import { ReadexPro_700Bold } from "@expo-google-fonts/readex-pro/700Bold";
 import { LocaleProvider, useLocale } from "../i18n";
 import { loadScheme, ThemeProvider, useTheme } from "../theme";
 import { SessionProvider } from "../state/session";
+import { LearnProvider } from "../learn/state";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 SplashScreen.setOptions({ duration: 300, fade: true });
@@ -40,7 +41,14 @@ function Shell() {
   }, [c.canvas, c.scheme]);
   return (
     <View {...webDir} style={{ flex: 1, backgroundColor: c.canvas }}>
-      <Stack screenOptions={{ headerShown: false, animation: "fade", contentStyle: { backgroundColor: c.canvas } }} />
+      <Stack screenOptions={{ headerShown: false, animation: "fade", contentStyle: { backgroundColor: c.canvas } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="onboarding" options={{ animation: "fade", gestureEnabled: false }} />
+        <Stack.Screen name="book/[bookId]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="lesson/[lessonId]" options={{ animation: "slide_from_right" }} />
+        {/* Stories open over the feed: a transparent modal, so swiping one down reveals Home underneath. */}
+        <Stack.Screen name="story/[bookId]" options={{ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }} />
+      </Stack>
     </View>
   );
 }
@@ -75,7 +83,9 @@ export default function RootLayout() {
         <ThemeProvider>
           <LocaleProvider>
             <SessionProvider>
-              <Shell />
+              <LearnProvider>
+                <Shell />
+              </LearnProvider>
             </SessionProvider>
           </LocaleProvider>
         </ThemeProvider>

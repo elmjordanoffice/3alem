@@ -106,3 +106,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 export function useTheme() {
   return React.useContext(ThemeContext);
 }
+
+/** Renders its children in Night's dark theme whatever the person chose: for immersive, full-screen surfaces (Learn's stories). */
+export function DarkTheme({ children }: { children: React.ReactNode }) {
+  const v = React.useContext(ThemeContext);
+  const value = React.useMemo<ThemeValue>(() => ({ ...v, c: dark, dark: true }), [v]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

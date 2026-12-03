@@ -3,7 +3,7 @@ import { Platform, TextInput, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { ClipboardPaste, KeyRound, Moon, Server, Sun } from "lucide-react-native";
+import { ArrowLeft, ArrowRight, ClipboardPaste, KeyRound, Moon, Server, Sun } from "lucide-react-native";
 import { parseInvitation } from "../api/client";
 import { useLocale, useT } from "../i18n";
 import { fonts, radius, useTheme } from "../theme";
@@ -17,11 +17,17 @@ import { Sheet } from "../ui/sheet";
 import { T, useTypeSpec } from "../ui/text";
 import { OrgHeader, Screen } from "./scaffold";
 
-/** The way in: paste an invitation link or code, or continue the one on this device. */
+/**
+ * The way in for candidates (/invite): paste an invitation link or code, or
+ * continue the one on this device. The app opens on Learn; this is reached
+ * from onboarding's first step and from the You tab, and the back button
+ * returns there.
+ */
 export function Welcome() {
   const t = useT("mobile.welcome");
   const tp = useT("preferences");
-  const { locale, setLocale } = useLocale();
+  const tl = useT("mobile.learn.common");
+  const { locale, setLocale, rtl } = useLocale();
   const { c, dark, setScheme } = useTheme();
   const { token, setToken, clearToken, apiBase, setApiBase } = useSession();
   const spec = useTypeSpec("body");
@@ -65,7 +71,10 @@ export function Welcome() {
       testID="screen-welcome"
       header={
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <OrgHeader />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 }}>
+            <RoundButton testID="invite-back" icon={rtl ? ArrowRight : ArrowLeft} size={42} tone="sunken" accessibilityLabel={tl("back")} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+            <OrgHeader />
+          </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <RoundButton
               testID="theme-toggle"

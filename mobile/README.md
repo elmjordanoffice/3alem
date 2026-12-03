@@ -1,15 +1,23 @@
 # Aalim mobile (عالم)
 
-The candidate app: a week at a fictional company, one scene at a time, as a
-vertical stack of cards you swipe up through. Expo SDK 58, React
-Native 0.88 (New Architecture), expo-router, Reanimated 4 and Gesture Handler 3.
-English and Arabic (full RTL). The look is Night, as on the web: dark indigo by
-default, with a lavender-and-white light theme the candidate can switch to on
-the welcome screen (the choice is kept on the device).
+Two things in one app. Expo SDK 58, React Native 0.88 (New Architecture),
+expo-router, Reanimated 4 and Gesture Handler 3. English and Arabic (full RTL).
+The look is Night, as on the web: dark indigo by default, with a
+lavender-and-white light theme (the choice is kept on the device).
 
-It talks only to the candidate API in the web app (`/api/m/:token`, see
-`src/app/api/m/[token]/route.ts` and `src/lib/hire/candidate-actions.ts`). The
-invitation token is the only credential.
+- **Aalim Learn**, what the app opens on: an Instagram-style feed of short,
+  swipeable slide lessons from well-known books on negotiation, influence,
+  power, money, habits and focus, with book stories, practice questions and a
+  profile. Everything stays on the device and it needs no server. See
+  [Learn](#learn) below.
+- **The candidate journey**: a week at a fictional company, one scene at a
+  time, as a vertical stack of cards you swipe up through. Reached from an
+  invitation link (`/a/<token>`) or by pasting one on `/invite`.
+
+The candidate journey talks only to the candidate API in the web app
+(`/api/m/:token`, see `src/app/api/m/[token]/route.ts` and
+`src/lib/hire/candidate-actions.ts`). The invitation token is the only
+credential.
 
 ## Run it
 
@@ -24,7 +32,8 @@ Start the backend first, from the repo root: `npm run build && AUTH_RATE_LIMIT=o
 
 On a phone, `localhost` is the phone itself: point the app at your computer's
 LAN address, either with the env var below or from the server link at the
-bottom of the welcome screen (it is remembered on the device).
+bottom of the invitation screen (`/invite`; it is remembered on the device).
+Learn works without the backend.
 
 Everything the app uses ships in Expo Go, so no custom native code is needed.
 For a development build (needed for universal links and the app's own icon and
@@ -43,18 +52,39 @@ Checks: `npx tsc --noEmit`, `npx expo-doctor`, `npx expo export --platform web`.
 - `https://<APP_LINK_HOST>/a/<token>`, the same path as the web invitation
   email, opens the app once the host serves the usual
   `apple-app-site-association` / `assetlinks.json` files.
-- Or paste the link or bare code on the welcome screen. The token is kept in
-  the Keychain / Keystore (expo-secure-store; AsyncStorage on web).
+- Or paste the link or bare code on `/invite` ("I have an invitation" in the
+  You tab, or the small link on onboarding's first step). The token is kept in
+  the Keychain / Keystore (expo-secure-store; AsyncStorage on web). While one is
+  saved, Home shows a slim "Your assessment is waiting" banner.
 
 ## Architecture
 
 ```
 src/
   app/                 expo-router routes
-    _layout.tsx        fonts, splash, providers (theme, locale, session, gestures)
-    index.tsx          welcome: paste a link, or continue the saved one
+    _layout.tsx        fonts, splash, providers (theme, locale, session, Learn, gestures), the root stack
+    (tabs)/            Learn's tabs under the floating tab bar (the first run goes to /onboarding)
+      index.tsx        Home: streak, stories rail, today, the feed
+      explore.tsx      search, goals, book covers
+      practice.tsx     due reviews and unpractised lessons, one card at a time
+      you.tsx          profile, stats, saved and liked, settings
+    onboarding.tsx     three skippable steps (?edit=1 from You)
+    story/[bookId].tsx a book's story, full screen (a transparent modal over the feed)
+    book/[bookId].tsx  a book, like a profile
+    lesson/[lessonId].tsx  one lesson: the post and its practice
+    invite.tsx         paste an invitation link, or continue the saved one
     a/[token].tsx      deep / universal link → save token → /assessment
     assessment.tsx     the journey: one screen per server view, inside <Flow>
+  learn/               Aalim Learn (lessons and logic shared from ../src/lib/learn)
+    state.tsx          LearnProvider: profile and progress on the device
+    tones.ts           the six book tones, their icons, the story ring
+    slides.tsx, fit.tsx  one design per slide kind; text kept inside its card
+    carousel.tsx(.web) a post's horizontal slides (direction-aware), double tap to like
+    post.tsx           a lesson as a post: header, carousel, actions, caption
+    practice.tsx       a practice question; caught-up.tsx, the end of a set
+    stories.tsx        the stories rail; parts.tsx: avatars, covers, thumbnails
+    tab-bar.tsx        the floating tab bar; share.ts: the share sheet, or the clipboard
+    screens/           home, explore, practice-tab, you, onboarding, story, book, lesson
   api/                 client.ts (fetch, timeouts, errors, link parsing), types.ts
   state/
     session.tsx        token + API base URL
@@ -76,14 +106,91 @@ src/
   tasks/               one hook per task kind, returning its pages and its answer
     choice, ranking (+ allocation), written (+ design, follow-ups), inbox,
     sequence (chain, forced choice), roleplay, rank-list (drag to reorder)
-  screens/             landing, briefing + world intro, chapter break, paused,
-                       complete (+ recap, feedback, fairness), state screens, AI sheet
+  screens/             invitation (welcome), landing, briefing + world intro, chapter break,
+                       paused, complete (+ recap, feedback, fairness), state screens, AI sheet
   ui/                  type scale, buttons, press feedback, sheet, brand mark, primitives,
                        motion (drawn check, entrances, burst, count-up)
   theme/               Night tokens (dark default, light), shadows (lift), fonts
                        (Plus Jakarta Sans, Readex Pro), reduced motion, larger text
-  i18n/                translator over ../messages/*.json + mobile-only copy
+  i18n/                translator over ../messages/*.json + mobile-only copy (all of Learn's under `learn`)
 ```
+
+## Learn
+
+Short lessons from well-known books, written in our own words (each credits
+its book and author), read as a feed of slide posts. The books, the lessons
+and all of the feed's logic come from the web app's `src/lib/learn` (pure
+TypeScript, imported directly; Metro watches it): `BOOKS`, `LESSONS`,
+`bookOf`, `searchLessons` and `publishedLabel`, and from `feed.ts`
+`buildFeed`, `markSeen`, `recordAnswer`, `markStory`, `toggle`, `streak`,
+`stats`, `dueReviews` and `DAILY_OPTIONS`. A book without lessons is still
+being written and stays hidden, so every screen works with one book or twelve.
+
+- **Onboarding** (first run, skippable): what you do (one role), what you want
+  to get better at (at least one goal), how many lessons a day (3, 5 or 8;
+  five by default). Editable from You.
+- **Home**: the logo and a kind streak chip (one rest day a week is forgiven;
+  the copy never talks of loss), the stories rail (a gradient ring while a
+  book's story is new, a quiet one once watched), "x of N lessons" today, then
+  the feed: lesson posts, a practice question after every second lesson (a due
+  review first), and "You're all caught up" at the end of the set, with
+  practise what's due, keep going (one more page, only when asked) and explore
+  books. Pull to refresh re-reads the day. Due practice comes from a snapshot
+  taken when the feed is built, so answering a review never swaps out the card
+  you just answered.
+- **A post**: the book, the slides as a carousel of 4:5 cards with a "2/6"
+  pill and dots, double tap to like (a heart blooms where you tapped, with a
+  light haptic), like, practise (a sheet), share (the system share sheet with
+  the title, the takeaway and "via Aalim"; the clipboard on a browser without
+  one) and save, the takeaway as the caption, and "Use it well" when the lesson
+  has a caution. A lesson is read once its last slide is reached. Nothing is
+  ever counted.
+- **Slides**, one design per kind: cover (the tone, the lesson's scene art, a
+  kicker pill, a very large title, the book at the foot), idea (on a lifted
+  surface over the tone), steps (big numerals), contrast ("Instead of", muted
+  with ✕, above "Try" on the tone with ✓), script (a chat: them on the reading
+  start, you on the end), rule (one bold statement on the tone) and apply ("I'll
+  try it", which answers back with a drawn check). Sizes start from the text's
+  length and a `FitBox` steps the type down if it would still overflow, so no
+  slide scrolls or clips at any phone size, in either language or with larger
+  text (checked at 320, 360 and 390pt wide in both languages with the longest
+  lessons).
+- **The carousel and RTL.** Native: the position is kept in slides, not points,
+  and each card is placed with the reading direction's sign, so in Arabic the
+  next slide waits on the left and a swipe to the right brings it in. The
+  direction is applied here rather than left to the platform's horizontal
+  scroll view, whose RTL handling follows the app-wide setting (and that only
+  changes on the next launch). The pan claims horizontal drags only, so the
+  feed still scrolls. Web: the browser's own horizontal scroll with snapping,
+  in the document's direction (`dir="rtl"`), so touch, trackpads and the arrow
+  keys (mirrored) all go the right way; chevrons appear on hover.
+- **Stories** (`/story/[bookId]`): the book in a minute, full screen and always
+  dark. Progress bars; each page stays long enough to read (5–15 s by its
+  length); tap the far side for next and the near side for previous (mirrored
+  in Arabic); hold to pause; swipe down to close; after the last page the next
+  unwatched book's story follows. With a screen reader on, pages never advance
+  by themselves and there are Previous and Next buttons; on the web, arrows,
+  space and Escape.
+- **Explore**: search in either language, goal chips, the books as covers with
+  a small ring of lessons read. **Book**: like a profile (avatar → story;
+  lessons, read and minutes; the big idea; "How we read this book" when the
+  book has a note; the lessons as a grid of covers). **Practice**: due reviews,
+  then lessons read but not yet practised, one full card at a time in the
+  deck's pager. **You**: an initials avatar with an optional name; lessons
+  read, books, day streak and practice accuracy; saved and liked; and the
+  settings (role and goals, lessons a day, language, theme, "I have an
+  invitation", "About these lessons", reset progress).
+- **Healthy by design** (D-059): nothing social is counted, the feed ends and
+  going further is a choice, the streak is kind, and there are no
+  notifications.
+
+| Key | What |
+| --- | --- |
+| `aalim:learn:profile` | role, goals, lessons a day, name, onboarded |
+| `aalim:learn:progress` | `LearnProgress` from `src/lib/learn/feed.ts`: lessons read (by day), liked, saved, the practice schedule, stories watched, days learned |
+
+Days are local calendar days (`dayKey`). Today's answers, "I'll try it" and
+extra feed pages last for the session only.
 
 ### The deck
 

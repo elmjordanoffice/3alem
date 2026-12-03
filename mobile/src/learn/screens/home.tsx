@@ -1,0 +1,258 @@
+import * as React from "react";
+import { FlatList, Platform, RefreshControl, StyleSheet, useWindowDimensions, View, type ListRenderItem } from "react-native";
+import { router, useScrollToTop } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ChevronRight, ChevronLeft, KeyRound, Sprout } from "lucide-react-native";
+import { LESSONS } from "../../../../src/lib/learn";
+import { buildFeed, dueReviews, streak as streakOf, type FeedItem, type LearnProgress } from "../../../../src/lib/learn/feed";
+import { useLocale, useT } from "../../i18n";
+import { fonts, lift, radius, useTheme } from "../../theme";
+import { useSession } from "../../state/session";
+import { Glass } from "../../deck/chrome";
+import { Symbol } from "../../ui/brand";
+import { Button } from "../../ui/button";
+import { Press } from "../../ui/press";
+import { Sheet } from "../../ui/sheet";
+import { T } from "../../ui/text";
+import { CaughtUpCard } from "../caught-up";
+import { LessonPost } from "../post";
+import { PracticeCard } from "../practice";
+import { storyBooks, StoriesRail } from "../stories";
+import { useLearn, useLearnActions } from "../state";
+import { useTabBarSpace } from "../tab-bar";
+
+/** The feed's column never grows wider than this (tablets, the web on a desktop). */
+export const FEED_MAX = 560;
+
+/**
+ * Home: the logo and a kind streak, the stories rail, today's progress, then
+ * the feed from `buildFeed`: lesson posts, practice cards and "You're all
+ * caught up". Nothing scrolls forever; another page is added only when the
+ * person asks for it.
+ *
+ * Practice that is due is read from a snapshot taken when the feed is built
+ * (on opening, on refresh, on a new day), so answering a review never swaps
+ * the card you just answered for another.
+ */
+export function Home() {
+  const { c, dark } = useTheme();
+  const { dir } = useLocale();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const bottom = useTabBarSpace();
+  const learn = useLearn();
+  const actions = useLearnActions();
+  const { profile, progress, today, pages, answers, tried } = learn;
+  const rowWidth = Math.min(width, FEED_MAX);
+  const list = React.useRef<FlatList<FeedItem>>(null);
+  useScrollToTop(list);
+
+  const [snap, setSnap] = React.useState<{ day: string; reviews: LearnProgress["reviews"] }>(() => ({ day: today, reviews: progress.reviews }));
+  React.useEffect(() => {
+    if (snap.day !== today) setSnap({ day: today, reviews: progress.reviews });
+  }, [today]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Progress was reset (You): nothing is due any more.
+  React.useEffect(() => {
+    if (!Object.keys(progress.reviews).length && Object.keys(snap.reviews).length) setSnap({ day: today, reviews: progress.reviews });
+  }, [progress.reviews]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const feed = React.useMemo(() => buildFeed(profile, { ...progress, reviews: snap.reviews }, today, { pages }), [profile, progress, snap.reviews, today, pages]);
+  const toPractise = React.useMemo(() => dueReviews(progress, today).length + LESSONS.filter((l) => progress.seen[l.id] && !progress.reviews[l.id]).length, [progress, today]);
+  const todaySet = feed.find((i): i is Extract<FeedItem, { kind: "caught-up" }> => i.kind === "caught-up" && i.page === 0);
+
+  const [refreshing, setRefreshing] = React.useState(false);
+  const refresh = () => {
+    setRefreshing(true);
+    actions.refreshDay();
+    setSnap({ day: today, reviews: progress.reviews });
+    setTimeout(() => setRefreshing(false), 450);
+  };
+
+  const keepGoing = React.useCallback(
+    (at: number) => {
+      actions.addPage();
+      // Bring the first new lesson into view once it exists.
+      setTimeout(() => list.current?.scrollToIndex({ index: at + 1, animated: true, viewOffset: 12 }), 120);
+    },
+    [actions],
+  );
+
+  const renderItem = React.useCallback<ListRenderItem<FeedItem>>(
+    ({ item, index }) => {
+      switch (item.kind) {
+        case "lesson":
+          return (
+            <LessonPost
+              lesson={item.lesson}
+              book={item.book}
+              rowWidth={rowWidth}
+              liked={progress.liked.includes(item.lesson.id)}
+              saved={progress.saved.includes(item.lesson.id)}
+              seen={Boolean(progress.seen[item.lesson.id])}
+              tried={Boolean(tried[item.lesson.id])}
+              answer={answers[item.lesson.id]}
+            />
+          );
+        case "practice":
+          return (
+            <View style={{ width: rowWidth }}>
+              <PracticeCard lesson={item.lesson} book={item.book} review={item.review} answered={answers[item.lesson.id]} />
+            </View>
+          );
+        case "caught-up":
+          return (
+            <View style={{ width: rowWidth }}>
+              <CaughtUpCard
+                done={item.done}
+                total={item.total}
+                more={item.more && index === feed.length - 1}
+                practise={toPractise > 0}
+                onPractise={() => router.navigate("/practice")}
+                onKeepGoing={() => keepGoing(index)}
+                onExplore={() => router.navigate("/explore")}
+              />
+            </View>
+          );
+      }
+    },
+    [rowWidth, progress, tried, answers, toPractise, feed.length, keepGoing],
+  );
+
+  const header = (
+    <HomeHeader
+      done={todaySet?.done ?? 0}
+      total={todaySet?.total ?? 0}
+      toPractise={toPractise}
+      rowWidth={rowWidth}
+    />
+  );
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-home">
+      <StatusBar style={dark ? "light" : "dark"} />
+      <FlatList
+        ref={list}
+        data={feed}
+        keyExtractor={(i) => i.key}
+        renderItem={renderItem}
+        ListHeaderComponent={header}
+        ListFooterComponent={<View style={{ height: bottom }} />}
+        ItemSeparatorComponent={Separator}
+        contentContainerStyle={{ paddingTop: insets.top + 6, alignItems: "center" }}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={2}
+        maxToRenderPerBatch={2}
+        windowSize={5}
+        removeClippedSubviews={Platform.OS === "android"}
+        onScrollToIndexFailed={(e) => list.current?.scrollToOffset({ offset: e.averageItemLength * e.index, animated: true })}
+        refreshControl={Platform.OS === "web" ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.accentText} colors={[c.accent]} progressBackgroundColor={c.surface} />}
+      />
+      {/* Frosted glass under the status bar, so the feed passes beneath it softly. */}
+      {insets.top ? <Glass edge="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top }} /> : null}
+    </View>
+  );
+}
+
+function Separator() {
+  return <View style={{ height: 30 }} />;
+}
+
+/** The top of Home: the logo and the streak, a waiting assessment, the stories, and today's set. */
+function HomeHeader({ done, total, toPractise, rowWidth }: { done: number; total: number; toPractise: number; rowWidth: number }) {
+  const { c } = useTheme();
+  const { rtl } = useLocale();
+  const t = useT("mobile.learn.home");
+  const { token } = useSession();
+  const { progress, profile, today } = useLearn();
+  const books = React.useMemo(() => storyBooks(progress, profile), [progress, profile]);
+  const s = React.useMemo(() => streakOf(progress.days, today), [progress.days, today]);
+  const [streakOpen, setStreakOpen] = React.useState(false);
+  const Chevron = rtl ? ChevronLeft : ChevronRight;
+  return (
+    <View style={{ width: rowWidth, gap: 16, paddingBottom: 22 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, minHeight: 48 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessible accessibilityRole="header" accessibilityLabel="Aalim">
+          <Symbol size={32} />
+          {/* The wordmark in the reader's script: aalim in Plus Jakarta Sans, عالم in Readex Pro (never tracked). */}
+          {rtl ? (
+            <T variant="title2" style={{ fontFamily: fonts.arabic[700], fontSize: 24, lineHeight: 34 }}>
+              عالم
+            </T>
+          ) : (
+            <T variant="title2" latin style={{ fontFamily: fonts.sans[800], letterSpacing: -0.6 }}>
+              aalim
+            </T>
+          )}
+        </View>
+        <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={[{ flexDirection: "row", alignItems: "center", gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.surface }, lift("card", c)]}>
+          <Sprout size={17} color={s.learnedToday ? c.teal : c.tertiary} strokeWidth={2.3} />
+          <T variant="subhead" style={{ color: c.text }}>
+            {s.days ? t("streak", { count: s.days }) : t("streakStart")}
+          </T>
+        </Press>
+      </View>
+
+      {token ? (
+        <Press onPress={() => router.push("/assessment")} depth={0.98} accessibilityLabel={`${t("invite")}. ${t("inviteGo")}`} testID="invite-banner" style={{ marginHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 14, borderRadius: radius.field, backgroundColor: c.accentSubtle }}>
+          <KeyRound size={18} color={c.accentText} strokeWidth={2.2} />
+          <T variant="subhead" style={{ flex: 1, color: c.text }} numberOfLines={1}>
+            {t("invite")}
+          </T>
+          <T variant="subhead" style={{ color: c.accentText, fontFamily: rtl ? fonts.arabic[600] : fonts.sans[700] }}>
+            {t("inviteGo")}
+          </T>
+          <Chevron size={18} color={c.accentText} strokeWidth={2.4} />
+        </Press>
+      ) : null}
+
+      {books.length ? <StoriesRail books={books} watched={progress.stories} /> : null}
+
+      {total ? <TodayStrip done={done} total={total} toPractise={toPractise} /> : null}
+
+      <Sheet visible={streakOpen} onClose={() => setStreakOpen(false)} title={t("streakTitle")} subtitle={s.days ? t("streak", { count: s.days }) : undefined}>
+        <T variant="body" tone="secondary">
+          {t("streakBody")}
+        </T>
+        <T variant="body">{s.learnedToday ? t("streakToday") : s.days ? t("streakNotYet") : t("streakFirst")}</T>
+        {s.restUsed ? (
+          <T variant="body" tone="secondary">
+            {t("streakRest")}
+          </T>
+        ) : null}
+        <Button variant="action" label={t("gotIt")} onPress={() => setStreakOpen(false)} full />
+      </Sheet>
+    </View>
+  );
+}
+
+/** Today's set at a glance: "2 of 5 lessons", a segment per lesson, and what's waiting in Practice. */
+function TodayStrip({ done, total, toPractise }: { done: number; total: number; toPractise: number }) {
+  const { c } = useTheme();
+  const t = useT("mobile.learn.home");
+  const finished = done >= total;
+  return (
+    <View style={[{ marginHorizontal: 12, borderRadius: radius.card, backgroundColor: c.surface, paddingHorizontal: 16, paddingVertical: 14, gap: 10 }, lift("card", c)]} accessible accessibilityLabel={`${t("today")}: ${t("todayCount", { done, total })}`} testID="today-strip">
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <T variant="headline">{finished ? t("todayDone") : t("today")}</T>
+        <T variant="subhead" tone="secondary" style={{ flex: 1 }} numberOfLines={1}>
+          {finished ? "" : t("todayCount", { done, total })}
+        </T>
+        {toPractise ? (
+          <Press onPress={() => router.navigate("/practice")} depth={0.95} hitSlop={8} accessibilityLabel={t("toPractise", { count: toPractise })} style={{ minHeight: 28, justifyContent: "center" }}>
+            <T variant="footnote" tone="accentText">
+              {t("toPractise", { count: toPractise })}
+            </T>
+          </Press>
+        ) : null}
+      </View>
+      <View style={{ flexDirection: "row", gap: 5 }}>
+        {Array.from({ length: total }, (_, i) => (
+          <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < done ? c.accent : c.surfaceSunken, overflow: "hidden" }}>
+            {i < done ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.accent }]} /> : null}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
