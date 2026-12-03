@@ -2,8 +2,10 @@
 
 Two things in one app. Expo SDK 58, React Native 0.88 (New Architecture),
 expo-router, Reanimated 4 and Gesture Handler 3. English and Arabic (full RTL).
-The look is Night, as on the web: dark indigo by default, with a
-lavender-and-white light theme (the choice is kept on the device).
+The look is Night, as on the web: dark indigo and a lavender-and-white
+light theme. By default the app follows the phone's light or dark setting; a
+sun/moon switch on Home flips it in one tap, and You → Theme offers Auto, Light
+or Dark (the choice is kept on the device).
 
 - **Aalim Learn**, what the app opens on: an Instagram-style feed of short,
   swipeable slide lessons from well-known books on negotiation, influence,
