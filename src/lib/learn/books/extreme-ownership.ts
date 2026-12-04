@@ -54,7 +54,7 @@ export const extremeOwnership: Book = {
         options: [
           { text: { en: "\"This is on me. I didn't flag our capacity problem early or reset the client's expectations. Here's my plan so it doesn't happen again.\"", ar: "«هذه مسؤوليتي. لم أنبّه مبكرًا إلى ضيق طاقتنا، ولم أُعِد ضبط توقعات العميل. وهذه خطتي كي لا يتكرر ذلك»." }, correct: true, why: { en: "He owns his part fully and moves straight to fixing it, which builds his director's trust.", ar: "يتحمل دوره كاملًا وينتقل مباشرة إلى الحل، وهذا يبني ثقة مديره به." } },
           { text: { en: "\"Two people on my team kept missing their deadlines.\"", ar: "«شخصان في فريقي كانا يتأخران عن مواعيدهما باستمرار»." }, correct: false, why: { en: "Blaming the team ignores that he's the one who leads, trains and supports them.", ar: "لوم الفريق يتجاهل أنه هو من يقوده ويدرّبه ويدعمه." } },
-          { text: { en: "\"The client was very demanding and kept changing the scope.\"", ar: "«كان العميل كثير المطالب ويغيّر نطاق العمل باستمرار»." }, correct: false, why: { en: "It may be true, but managing a demanding client was still his job.", ar: "قد يكون هذا صحيحًا، لكن إدارة العميل كثير المطالب كانت من صميم عمله." } },
+          { text: { en: "\"The client was very demanding. They changed the scope four times, and we still delivered most of it.\"", ar: "«كان العميل كثير المطالب، وغيّر نطاق العمل أربع مرات، ومع ذلك سلّمنا معظمه»." }, correct: false, why: { en: "It may be true, but managing a demanding client was still his job.", ar: "قد يكون هذا صحيحًا، لكن إدارة العميل كثير المطالب كانت من صميم عمله." } },
         ],
       },
     },
@@ -80,9 +80,9 @@ export const extremeOwnership: Book = {
         situation: { en: "Rania takes over a support team known as the weakest in the company. Responses are slow and quality is patchy.", ar: "تتسلّم رانيا فريق دعم معروفًا بأنه الأضعف في الشركة، فالاستجابة بطيئة والجودة متذبذبة." },
         question: { en: "What should she do first?", ar: "ما أول ما تفعله؟" },
         options: [
-          { text: { en: "Ask HR to replace the weakest performers as soon as possible.", ar: "تطلب من الموارد البشرية استبدال أضعف الموظفين في أسرع وقت." }, correct: false, why: { en: "It assumes the people are the problem before she has tested her own leadership.", ar: "يفترض أن المشكلة في الأشخاص قبل أن تختبر قيادتها هي." } },
-          { text: { en: "Accept that the team is weak and lower its targets to protect morale.", ar: "تتقبّل ضعف الفريق وتخفض أهدافه حفاظًا على المعنويات." }, correct: false, why: { en: "Lowering the bar tells the team that poor work is acceptable.", ar: "خفض المعيار يخبر الفريق بأن العمل الضعيف مقبول." } },
-          { text: { en: "Set a clear standard, explain why it matters to customers, and stop letting work below it pass.", ar: "تضع معيارًا واضحًا، وتشرح أهميته للعملاء، وتتوقف عن تمرير أي عمل دونه." }, correct: true, why: { en: "Teams rise to what their leader expects and enforces; that's where change starts.", ar: "ترتقي الفرق إلى ما يتوقعه قائدها ويحرص على تطبيقه، ومن هنا يبدأ التغيير." } },
+          { text: { en: "Ask HR to replace the three weakest performers as soon as possible, so the rest see she means business.", ar: "تطلب من الموارد البشرية استبدال أضعف ثلاثة موظفين في أسرع وقت، ليدرك الباقون أنها جادة." }, correct: false, why: { en: "It assumes the people are the problem before she has tested her own leadership.", ar: "يفترض أن المشكلة في الأشخاص قبل أن تختبر قيادتها هي." } },
+          { text: { en: "Accept that the team is weak, and lower its response and quality targets for now to protect morale.", ar: "تتقبّل ضعف الفريق، وتخفض أهدافه في سرعة الاستجابة والجودة مؤقتًا حفاظًا على المعنويات." }, correct: false, why: { en: "Lowering the bar tells the team that poor work is acceptable.", ar: "خفض المعيار يخبر الفريق بأن العمل الضعيف مقبول." } },
+          { text: { en: "Set a clear standard, explain why it matters to customers, and stop passing work below it.", ar: "تضع معيارًا واضحًا، وتشرح أهميته للعملاء، وتتوقف عن تمرير أي عمل دونه." }, correct: true, why: { en: "Teams rise to what their leader expects and enforces; that's where change starts.", ar: "ترتقي الفرق إلى ما يتوقعه قائدها ويحرص على تطبيقه، ومن هنا يبدأ التغيير." } },
         ],
       },
     },
@@ -109,8 +109,8 @@ export const extremeOwnership: Book = {
         situation: { en: "On launch day, Huda's team faces a payment bug, a slow homepage, three angry client emails and a press request. Everyone is jumping between them.", ar: "في يوم الإطلاق، يواجه فريق هدى خللًا في الدفع، وبطئًا في الصفحة الرئيسية، وثلاث رسائل غاضبة من العملاء، وطلبًا صحفيًا. والجميع يتنقل بينها." },
         question: { en: "What should Huda do?", ar: "ماذا تفعل هدى؟" },
         options: [
-          { text: { en: "Assign one person to each problem so everything moves at once.", ar: "تكلّف شخصًا بكل مشكلة لتتقدم كلها في آن واحد." }, correct: false, why: { en: "Spreading thin means the most critical problem gets a fraction of the effort it needs.", ar: "توزيع الجهد يعني أن المشكلة الأخطر لا تنال إلا جزءًا مما تحتاج إليه." } },
-          { text: { en: "Pause, name the payment bug as priority one, focus the team on it, then work down the list.", ar: "تتوقف لحظة، وتعلن أن خلل الدفع أولوية قصوى، وتوجّه الفريق إليه، ثم تنتقل إلى ما يليه." }, correct: true, why: { en: "The payment bug blocks revenue on every sale; fixing it first is the clearest win.", ar: "خلل الدفع يعطّل الإيرادات في كل عملية بيع، وإصلاحه أولًا هو المكسب الأوضح." } },
+          { text: { en: "Assign one person to each of the four problems, so everything moves at once and nothing sits waiting.", ar: "تكلّف شخصًا بكل مشكلة من المشكلات الأربع، لتتقدم كلها في آن واحد ولا يبقى شيء معلّقًا." }, correct: false, why: { en: "Spreading thin means the most critical problem gets a fraction of the effort it needs.", ar: "توزيع الجهد يعني أن المشكلة الأخطر لا تنال إلا جزءًا مما تحتاج إليه." } },
+          { text: { en: "Pause, name the payment bug as priority one, focus the team on it, then work down the list.", ar: "تتوقف لحظة، وتعلن خلل الدفع أولوية قصوى، وتوجّه الفريق إليه، ثم تنتقل إلى ما يليه." }, correct: true, why: { en: "The payment bug blocks revenue on every sale; fixing it first is the clearest win.", ar: "خلل الدفع يعطّل الإيرادات في كل عملية بيع، وإصلاحه أولًا هو المكسب الأوضح." } },
           { text: { en: "Answer the angry clients first, since they're the loudest.", ar: "ترد على العملاء الغاضبين أولًا لأنهم الأعلى صوتًا." }, correct: false, why: { en: "Loudest isn't most important, and the payment bug may be what's fuelling their anger.", ar: "الأعلى صوتًا ليس الأهم، وربما كان خلل الدفع هو ما يغذّي غضبهم." } },
         ],
       },
@@ -137,9 +137,9 @@ export const extremeOwnership: Book = {
         situation: { en: "Sara's team keeps messaging her for approval on small client decisions, even while she's travelling. Work stalls whenever she's offline.", ar: "يواصل فريق سارة مراسلتها لطلب موافقتها على قرارات صغيرة تخص العملاء، حتى وهي في سفر، فيتوقف العمل كلما انقطع اتصالها." },
         question: { en: "What will fix this best?", ar: "ما أفضل حل لذلك؟" },
         options: [
-          { text: { en: "Explain the goals behind client decisions, set clear limits, and let the team decide within them.", ar: "تشرح الأهداف التي تقف وراء قرارات العملاء، وتضع حدودًا واضحة، وتترك للفريق أن يقرر ضمنها." }, correct: true, why: { en: "When people understand the intent and the boundaries, they can act without waiting for her.", ar: "حين يفهم الناس الغاية والحدود، يستطيعون التصرف دون انتظارها." } },
+          { text: { en: "Explain the goals behind client decisions, set clear limits, and let the team decide within them.", ar: "تشرح الغاية من قرارات العملاء، وتضع حدودًا واضحة، وتترك للفريق أن يقرر ضمنها." }, correct: true, why: { en: "When people understand the intent and the boundaries, they can act without waiting for her.", ar: "حين يفهم الناس الغاية والحدود، يستطيعون التصرف دون انتظارها." } },
           { text: { en: "Reply faster, even on holiday, so the team is never blocked.", ar: "ترد بسرعة أكبر، حتى في إجازتها، كي لا يتعطل الفريق أبدًا." }, correct: false, why: { en: "It keeps every decision with her and wears her out.", ar: "هذا يُبقي كل القرارات في يدها ويستنزفها." } },
-          { text: { en: "Write a detailed rulebook covering every possible client situation.", ar: "تكتب دليلًا مفصّلًا يغطي كل موقف ممكن مع العملاء." }, correct: false, why: { en: "No rulebook covers everything; without the why, people freeze when a case isn't listed.", ar: "لا دليل يغطي كل شيء، ومن دون معرفة السبب يتجمد الناس أمام أي حالة غير مذكورة." } },
+          { text: { en: "Write a detailed rulebook covering every possible client situation, from refunds to deadline extensions.", ar: "تكتب دليلًا مفصّلًا يغطي كل موقف ممكن مع العملاء، من استرداد المبالغ إلى تمديد المواعيد." }, correct: false, why: { en: "No rulebook covers everything; without the why, people freeze when a case isn't listed.", ar: "لا دليل يغطي كل شيء، ومن دون معرفة السبب يتجمد الناس أمام أي حالة غير مذكورة." } },
         ],
       },
     },
@@ -165,7 +165,7 @@ export const extremeOwnership: Book = {
         question: { en: "What does leading up look like here?", ar: "كيف تبدو القيادة نحو الأعلى هنا؟" },
         options: [
           { text: { en: "Accept the decision and ask the team to work longer hours.", ar: "يقبل القرار ويطلب من الفريق العمل ساعات أطول." }, correct: false, why: { en: "It hides the real problem from leadership and burns out the team.", ar: "هذا يخفي المشكلة الحقيقية عن الإدارة ويستنزف الفريق." } },
-          { text: { en: "Tell his team honestly that leadership turned them down.", ar: "يخبر فريقه بصراحة أن الإدارة رفضت طلبهم." }, correct: false, why: { en: "Passing the blame upward splits the team from leadership and solves nothing.", ar: "إلقاء اللوم على الأعلى يفرّق بين الفريق والإدارة ولا يحل شيئًا." } },
+          { text: { en: "Tell his team honestly that leadership said no, so they know he fought for them.", ar: "يخبر فريقه بصراحة أن الإدارة رفضت طلبهم، ليعرفوا أنه دافع عنهم." }, correct: false, why: { en: "Passing the blame upward splits the team from leadership and solves nothing.", ar: "إلقاء اللوم على الأعلى يفرّق بين الفريق والإدارة ولا يحل شيئًا." } },
           { text: { en: "Ask what his director needed to see, then come back with clear data on delays, risks and options.", ar: "يسأل عمّا كان مديره يحتاج إلى رؤيته، ثم يعود ببيانات واضحة عن التأخيرات والمخاطر والخيارات." }, correct: true, why: { en: "He owns the failure to persuade and gives his boss what's needed to decide well.", ar: "يتحمل مسؤولية إخفاقه في الإقناع، ويمنح مديره ما يلزمه ليقرر جيدًا." } },
         ],
       },

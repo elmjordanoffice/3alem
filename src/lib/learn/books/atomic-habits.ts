@@ -51,8 +51,8 @@ export const atomicHabits: Book = {
         question: { en: "What would Clear suggest instead?", ar: "ماذا كان كلير سيقترح بدلًا من ذلك؟" },
         options: [
           { text: { en: "Write a small section every day after his morning coffee, starting now.", ar: "يكتب جزءًا صغيرًا كل يوم بعد قهوة الصباح، بدءًا من الآن." }, correct: true, why: { en: "A small daily system makes progress steady and doesn't depend on one heroic weekend.", ar: "النظام اليومي الصغير يجعل التقدم ثابتًا، ولا يعتمد على عطلة بطولية واحدة." } },
-          { text: { en: "Set a more ambitious goal so he feels more motivated.", ar: "يضع هدفًا أكثر طموحًا ليشعر بحماس أكبر." }, correct: false, why: { en: "A bigger goal doesn't change what he does each day, and that's what decides the result.", ar: "الهدف الأكبر لا يغيّر ما يفعله كل يوم، وهذا ما يحدد النتيجة." } },
-          { text: { en: "Keep the weekend plan, but reward himself if he finishes.", ar: "يبقي خطة عطلة نهاية الأسبوع، ويكافئ نفسه إن أنهى العمل." }, correct: false, why: { en: "A reward helps a little, but the system that failed last time stays the same.", ar: "المكافأة تساعد قليلًا، لكن النظام الذي فشل في المرة الماضية يبقى كما هو." } },
+          { text: { en: "Set a more ambitious goal, like finishing a full week early, so he feels more motivated.", ar: "يضع هدفًا أكثر طموحًا، كأن ينهي التقرير قبل موعده بأسبوع كامل، ليشعر بحماس أكبر." }, correct: false, why: { en: "A bigger goal doesn't change what he does each day, and that's what decides the result.", ar: "الهدف الأكبر لا يغيّر ما يفعله كل يوم، وهذا ما يحدد النتيجة." } },
+          { text: { en: "Keep the weekend plan, but promise himself a reward, like a day off, if he finishes on time.", ar: "يبقي خطة عطلة نهاية الأسبوع، ويعد نفسه بمكافأة، كيوم إجازة، إن أنهى العمل في موعده." }, correct: false, why: { en: "A reward helps a little, but the system that failed last time stays the same.", ar: "المكافأة تساعد قليلًا، لكن النظام الذي فشل في المرة الماضية يبقى كما هو." } },
         ],
       },
     },
@@ -80,7 +80,7 @@ export const atomicHabits: Book = {
         situation: { en: "Noura wants to get better at speaking in public. Yet she keeps telling colleagues, \"I'm terrible at presentations, but I'm trying.\"", ar: "تريد نورة أن تتحسن في التحدث أمام الجمهور، لكنها تقول لزملائها دائمًا: «أنا سيئة في العروض، لكنني أحاول»." },
         question: { en: "According to Clear, what change would help her most?", ar: "وفق كلير، أي تغيير يفيدها أكثر؟" },
         options: [
-          { text: { en: "Wait until she feels confident, then volunteer for a big presentation.", ar: "تنتظر حتى تشعر بالثقة، ثم تتطوع لعرض كبير." }, correct: false, why: { en: "Confidence usually follows action. Waiting for it delays the very votes that build it.", ar: "الثقة تأتي غالبًا بعد الفعل، وانتظارها يؤخر الأصوات التي تبنيها." } },
+          { text: { en: "Wait until she feels confident, then volunteer for a big presentation to prove she can do it.", ar: "تنتظر حتى تشعر بالثقة، ثم تتطوع لتقديم عرض كبير تثبت به أنها قادرة عليه." }, correct: false, why: { en: "Confidence usually follows action. Waiting for it delays the very votes that build it.", ar: "الثقة تأتي غالبًا بعد الفعل، وانتظارها يؤخر الأصوات التي تبنيها." } },
           { text: { en: "Set a goal to win the company's best-presenter award.", ar: "تضع هدفًا للفوز بجائزة أفضل مقدّم في الشركة." }, correct: false, why: { en: "An outcome goal doesn't change how she sees herself or what she does each week.", ar: "هدف النتيجة لا يغيّر نظرتها إلى نفسها ولا ما تفعله كل أسبوع." } },
           { text: { en: "See herself as someone who shares ideas, and speak up once in every meeting.", ar: "ترى نفسها شخصًا يشارك أفكاره، وتتحدث مرة واحدة في كل اجتماع." }, correct: true, why: { en: "A new identity, backed by small repeated actions, is what makes the habit stick.", ar: "الهوية الجديدة المدعومة بأفعال صغيرة متكررة هي ما يجعل العادة راسخة." } },
         ],
@@ -110,7 +110,7 @@ export const atomicHabits: Book = {
         options: [
           { text: { en: "Promise himself again, but really mean it this time.", ar: "يعد نفسه مرة أخرى، لكن بجدية هذه المرة." }, correct: false, why: { en: "Intentions without a cue tend to fade, however sincere they are.", ar: "النوايا التي لا ترتبط بإشارة تتلاشى غالبًا مهما كانت صادقة." } },
           { text: { en: "\"After our Sunday stand-up, I'll give one person specific feedback.\"", ar: "«بعد اجتماعنا القصير صباح الأحد، سأقدّم ملاحظة محددة لشخص واحد»." }, correct: true, why: { en: "Tying the habit to an existing routine gives it a clear time and trigger.", ar: "ربط العادة بروتين قائم يمنحها وقتًا ومحفزًا واضحين." } },
-          { text: { en: "Set a quarterly goal to give everyone detailed feedback.", ar: "يضع هدفًا فصليًا لتقديم ملاحظات مفصلة للجميع." }, correct: false, why: { en: "A distant goal has no daily trigger, so it's easy to put off until the deadline.", ar: "الهدف البعيد لا محفز يوميًا له، فيسهل تأجيله حتى الموعد النهائي." } },
+          { text: { en: "Set a quarterly goal to give every team member detailed written feedback before reviews.", ar: "يضع هدفًا فصليًا لتقديم ملاحظات مكتوبة ومفصلة لكل عضو في الفريق قبل التقييمات." }, correct: false, why: { en: "A distant goal has no daily trigger, so it's easy to put off until the deadline.", ar: "الهدف البعيد لا محفز يوميًا له، فيسهل تأجيله حتى الموعد النهائي." } },
         ],
       },
     },
@@ -139,7 +139,7 @@ export const atomicHabits: Book = {
         options: [
           { text: { en: "Move her work to another corner, facing away from the TV, with the remote put away.", ar: "تنقل عملها إلى ركن آخر تدير فيه ظهرها للتلفاز، وتخبئ جهاز التحكم." }, correct: true, why: { en: "Changing the space removes the cue and adds friction, so focus no longer depends on willpower.", ar: "تغيير المكان يزيل الإشارة ويضيف عائقًا، فلا يعود التركيز رهنًا بقوة الإرادة." } },
           { text: { en: "Promise herself to be more disciplined every morning.", ar: "تعد نفسها بأن تكون أكثر انضباطًا كل صباح." }, correct: false, why: { en: "Relying on willpower while the temptation stays in view usually fails.", ar: "الاعتماد على الإرادة والإغراء أمام عينيها يفشل غالبًا." } },
-          { text: { en: "Reward herself with TV time whenever she works for an hour.", ar: "تكافئ نفسها بمشاهدة التلفاز كلما عملت ساعة." }, correct: false, why: { en: "A reward can help, but the cue still sits beside her all morning.", ar: "المكافأة قد تساعد، لكن الإشارة تبقى بجوارها طوال الصباح." } },
+          { text: { en: "Reward herself with fifteen minutes of TV whenever she works for a full hour.", ar: "تكافئ نفسها بربع ساعة أمام التلفاز كلما عملت ساعة كاملة." }, correct: false, why: { en: "A reward can help, but the cue still sits beside her all morning.", ar: "المكافأة قد تساعد، لكن الإشارة تبقى بجوارها طوال الصباح." } },
         ],
       },
     },
@@ -165,7 +165,7 @@ export const atomicHabits: Book = {
         situation: { en: "Aya wants to learn data analysis. She planned an hour of study every evening, but two weeks later she has skipped most days.", ar: "تريد آية أن تتعلم تحليل البيانات، فخططت لساعة دراسة كل مساء، لكنها بعد أسبوعين تخطّت معظم الأيام." },
         question: { en: "What would the two-minute rule suggest?", ar: "ماذا تقترح قاعدة الدقيقتين؟" },
         options: [
-          { text: { en: "Double down: two hours at the weekend to make up for missed days.", ar: "تضاعف الجهد: ساعتان في عطلة نهاية الأسبوع لتعويض الأيام الفائتة." }, correct: false, why: { en: "Longer sessions make the habit even harder to start, which is the problem in the first place.", ar: "الجلسات الأطول تزيد صعوبة البدء بالعادة، وهذه هي المشكلة أصلًا." } },
+          { text: { en: "Double down: two hours at the weekend to make up for the evenings she missed.", ar: "تضاعف الجهد: ساعتان في عطلة نهاية الأسبوع لتعويض الأمسيات التي فاتتها." }, correct: false, why: { en: "Longer sessions make the habit even harder to start, which is the problem in the first place.", ar: "الجلسات الأطول تزيد صعوبة البدء بالعادة، وهذه هي المشكلة أصلًا." } },
           { text: { en: "Drop it until she has more free time.", ar: "تتوقف حتى يتوفر لها وقت فراغ أكبر." }, correct: false, why: { en: "Waiting for free time rarely works, so the habit never gets a chance to form.", ar: "انتظار وقت الفراغ نادرًا ما ينجح، فلا تُمنح العادة فرصة لتتكوّن." } },
           { text: { en: "Open the course and do one short exercise every evening, then build up.", ar: "تفتح الدورة وتحل تمرينًا قصيرًا واحدًا كل مساء، ثم تزيد تدريجيًا." }, correct: true, why: { en: "A tiny daily version builds the routine first. She can extend it once it's automatic.", ar: "النسخة اليومية الصغيرة تبني الروتين أولًا، ويمكنها توسيعها حين يصبح تلقائيًا." } },
         ],

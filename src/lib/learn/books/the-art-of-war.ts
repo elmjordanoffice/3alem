@@ -53,9 +53,9 @@ export const artOfWar: Book = {
         situation: { en: "Noura is pitching her agency's services to a large retail chain next week. She has studied their brand and past campaigns in depth.", ar: "تعرض نورة خدمات وكالتها على سلسلة متاجر كبرى الأسبوع القادم، وقد درست العلامة التجارية للسلسلة وحملاتها السابقة بعمق." },
         question: { en: "What is she most likely missing?", ar: "ما الذي يُرجَّح أنها أغفلته؟" },
         options: [
-          { text: { en: "More detail on the chain's past campaigns.", ar: "مزيد من التفاصيل عن حملات السلسلة السابقة." }, correct: false, why: { en: "She already knows the other side well; more of the same adds little.", ar: "هي تعرف الطرف الآخر جيدًا أصلًا، والمزيد من الشيء نفسه لا يضيف كثيرًا." } },
+          { text: { en: "More detail on the chain's past campaigns, including what each one cost and the results it got.", ar: "مزيد من التفاصيل عن حملات السلسلة السابقة، وكلفة كل منها والنتائج التي حققتها." }, correct: false, why: { en: "She already knows the other side well; more of the same adds little.", ar: "هي تعرف الطرف الآخر جيدًا أصلًا، والمزيد من الشيء نفسه لا يضيف كثيرًا." } },
           { text: { en: "An honest look at what her agency can deliver, at what cost and how fast.", ar: "نظرة صادقة إلى ما تستطيع وكالتها تقديمه، وبأي كلفة، وفي أي مدة." }, correct: true, why: { en: "Knowing herself as well as she knows the client stops her winning a deal she can't deliver.", ar: "معرفتها بنفسها بقدر معرفتها بالعميل تمنعها من كسب صفقة لا تقدر على تنفيذها." } },
-          { text: { en: "A more confident pitch, so they don't notice any weak spots.", ar: "عرض أكثر ثقة، كي لا يلاحظوا أي نقاط ضعف." }, correct: false, why: { en: "Confidence can't replace knowing your limits, and hidden weaknesses surface after the contract is signed.", ar: "الثقة لا تغني عن معرفة حدودك، ونقاط الضعف المخفية تظهر بعد توقيع العقد." } },
+          { text: { en: "A more confident, polished pitch, so the chain doesn't notice any of the agency's weak spots.", ar: "عرض أكثر ثقة وإتقانًا، كي لا يلاحظ أحد في السلسلة أي نقطة ضعف لدى وكالتها." }, correct: false, why: { en: "Confidence can't replace knowing your limits, and hidden weaknesses surface after the contract is signed.", ar: "الثقة لا تغني عن معرفة حدودك، ونقاط الضعف المخفية تظهر بعد توقيع العقد." } },
         ],
       },
     },
@@ -83,8 +83,8 @@ export const artOfWar: Book = {
         situation: { en: "Your CEO, Tariq, wants to open a branch in Cairo next quarter. The team is excited, but nobody has looked into local hiring or licences yet.", ar: "يريد الرئيس التنفيذي طارق افتتاح فرع في القاهرة في الربع القادم. الفريق متحمس، لكن أحدًا لم يتحقق بعد من التوظيف المحلي أو التراخيص." },
         question: { en: "What would Sun Tzu advise?", ar: "بمَ كان صن تزو سينصح؟" },
         options: [
-          { text: { en: "Assess hiring, licences and budget first, and set the date once the answers are clear.", ar: "تقييم التوظيف والتراخيص والميزانية أولًا، وتحديد الموعد بعد أن تتضح الإجابات." }, correct: true, why: { en: "Winning first means checking the conditions before committing, so the launch confirms a likely success.", ar: "الفوز أولًا يعني التحقق من الظروف قبل الالتزام، فيأتي الإطلاق تأكيدًا لنجاح مرجّح." } },
-          { text: { en: "Announce the date now to build momentum, and solve problems as they come.", ar: "إعلان الموعد الآن لصنع الزخم، وحل المشكلات حين تظهر." }, correct: false, why: { en: "That's fighting first and hoping to win, and a public date makes it hard to back out.", ar: "هذا قتال أولًا ثم أمل في الفوز، والموعد المعلن يصعّب التراجع." } },
+          { text: { en: "Assess hiring, licences and budget first, and set the date once the answers are clear.", ar: "تقييم التوظيف والتراخيص والميزانية أولًا، ثم تحديد الموعد حين تتضح الإجابات." }, correct: true, why: { en: "Winning first means checking the conditions before committing, so the launch confirms a likely success.", ar: "الفوز أولًا يعني التحقق من الظروف قبل الالتزام، فيأتي الإطلاق تأكيدًا لنجاح مرجّح." } },
+          { text: { en: "Announce the Cairo date now to build momentum, and solve hiring and licence problems as they come up.", ar: "إعلان موعد افتتاح فرع القاهرة الآن لصنع الزخم، وحل مشكلات التوظيف والتراخيص حين تظهر." }, correct: false, why: { en: "That's fighting first and hoping to win, and a public date makes it hard to back out.", ar: "هذا قتال أولًا ثم أمل في الفوز، والموعد المعلن يصعّب التراجع." } },
           { text: { en: "Drop the idea. Expanding abroad is always too risky.", ar: "التخلي عن الفكرة، فالتوسع في الخارج محفوف بالمخاطر دائمًا." }, correct: false, why: { en: "Sun Tzu isn't against acting; he's against acting before you've done the sums.", ar: "صن تزو لا يعارض الإقدام، بل يعارض الإقدام قبل الحساب." } },
         ],
       },
@@ -116,7 +116,7 @@ export const artOfWar: Book = {
         situation: { en: "Two of your team leads, Lina and Basel, both want the same senior engineer for their projects. Each has asked you to back them in Sunday's meeting.", ar: "يريد كل من لينا وباسل، وهما قائدا فريقين لديك، المهندسَ الأول نفسه لمشروعه، وطلب كل منهما أن تدعمه في اجتماع الأحد." },
         question: { en: "What's the best approach?", ar: "ما أفضل نهج؟" },
         options: [
-          { text: { en: "Let them argue it out on Sunday; the stronger case should win.", ar: "تتركهما يتجادلان يوم الأحد، فالحجة الأقوى هي التي تفوز." }, correct: false, why: { en: "A public contest leaves one of them feeling defeated, and the rivalry carries into the next project.", ar: "المنافسة العلنية تترك أحدهما يشعر بالهزيمة، ويمتد التنافس إلى المشروع التالي." } },
+          { text: { en: "Let them each present their case on Sunday and argue it out; the stronger case should win.", ar: "تتركهما يعرضان حجتيهما يوم الأحد ويتجادلان، فالحجة الأقوى هي التي تفوز." }, correct: false, why: { en: "A public contest leaves one of them feeling defeated, and the rivalry carries into the next project.", ar: "المنافسة العلنية تترك أحدهما يشعر بالهزيمة، ويمتد التنافس إلى المشروع التالي." } },
           { text: { en: "Decide yourself and announce it, to avoid a fight.", ar: "تقرر بنفسك وتعلن القرار تجنبًا للخلاف." }, correct: false, why: { en: "It avoids the meeting but not the conflict; whoever loses still feels overruled.", ar: "يتجنب الاجتماع لكنه لا يتجنب الخلاف، فمن يخسر سيشعر بأن رأيه أُهمل." } },
           { text: { en: "Meet them together before Sunday and look for a split, like sharing the engineer's time in phases.", ar: "تجتمع بهما قبل الأحد وتبحث معهما عن تقسيم، كأن يُقسَّم وقت المهندس بين المشروعين على مراحل." }, correct: true, why: { en: "Solving it before positions harden can give both a win, so there's no battle left to fight.", ar: "الحل قبل أن تتصلّب المواقف قد يمنح الاثنين فوزًا، فلا تبقى معركة تُخاض." } },
         ],
@@ -151,7 +151,7 @@ export const artOfWar: Book = {
         options: [
           { text: { en: "Cut his price below theirs to win the work.", ar: "يخفض سعره إلى ما دون سعرهم ليفوز بالمشروع." }, correct: false, why: { en: "He'd be attacking their strongest point, and a price war drains the smaller side first.", ar: "سيهاجم أقوى نقاطهم، وحرب الأسعار تستنزف الطرف الأصغر أولًا." } },
           { text: { en: "Pitch what the big agency can't offer: the founder in every meeting and faster turnarounds.", ar: "يعرض ما لا تستطيع الوكالة الكبرى تقديمه: حضور المؤسس في كل اجتماع، وسرعة أكبر في التسليم." }, correct: true, why: { en: "He avoids their strength and flows into the gap their size creates.", ar: "يتجنب مواطن قوتهم، وينساب إلى الثغرة التي يصنعها حجمهم." } },
-          { text: { en: "Withdraw. A small studio can't beat an agency that size.", ar: "ينسحب، فالاستوديو الصغير لا يستطيع هزيمة وكالة بهذا الحجم." }, correct: false, why: { en: "Water doesn't give up at a rock; it looks for the way around.", ar: "الماء لا يستسلم أمام الصخرة، بل يبحث عن طريق حولها." } },
+          { text: { en: "Withdraw. A small studio can't beat an agency that size on a project this big.", ar: "ينسحب، فالاستوديو الصغير لا يستطيع هزيمة وكالة بهذا الحجم في مشروع كبير كهذا." }, correct: false, why: { en: "Water doesn't give up at a rock; it looks for the way around.", ar: "الماء لا يستسلم أمام الصخرة، بل يبحث عن طريق حولها." } },
         ],
       },
     },
@@ -180,7 +180,7 @@ export const artOfWar: Book = {
         options: [
           { text: { en: "Talk to her privately, ask what's behind the delays, offer support and agree a firm date.", ar: "تتحدث معها على انفراد، وتسألها عن سبب التأخير، وتعرض الدعم، وتتفقان على موعد ثابت." }, correct: true, why: { en: "It combines care with a clear expectation, which is exactly the balance Sun Tzu describes.", ar: "يجمع بين الرعاية والتوقع الواضح، وهذا هو التوازن الذي يصفه صن تزو تمامًا." } },
           { text: { en: "Let it go. She's popular, and you don't want to hurt morale.", ar: "تتغاضى عن الأمر، فهي محبوبة ولا تريد أن تضر بمعنويات الفريق." }, correct: false, why: { en: "Kindness without standards is what spoils a team, and the others see the double standard.", ar: "اللطف بلا معايير هو ما يفسد الفريق، والآخرون يرون الكيل بمكيالين." } },
-          { text: { en: "Raise it in the team meeting so everyone knows deadlines matter.", ar: "تثير الأمر في اجتماع الفريق ليعرف الجميع أن المواعيد مهمة." }, correct: false, why: { en: "Calling her out in public enforces the rule but costs you the loyalty that makes people follow.", ar: "انتقادها علنًا يفرض القاعدة، لكنه يكلّفك الولاء الذي يجعل الناس يتبعونك." } },
+          { text: { en: "Raise it in Sunday's team meeting, using her late reports as the example, so everyone knows deadlines matter.", ar: "تثير الأمر في اجتماع الفريق يوم الأحد، وتتخذ تقاريرها المتأخرة مثالًا، ليعرف الجميع أن المواعيد مهمة." }, correct: false, why: { en: "Calling her out in public enforces the rule but costs you the loyalty that makes people follow.", ar: "انتقادها علنًا يفرض القاعدة، لكنه يكلّفك الولاء الذي يجعل الناس يتبعونك." } },
         ],
       },
     },

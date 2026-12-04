@@ -57,7 +57,7 @@ export const neverSplitTheDifference: Book = {
         situation: { en: "A colleague snaps in a meeting: \"Every time we plan something, priorities change the next day.\"", ar: "يقول زميل بانفعال في الاجتماع: «كلما خططنا لشيء تغيرت الأولويات في اليوم التالي»." },
         question: { en: "What's the best first thing to say?", ar: "ما أفضل ما تقوله أولًا؟" },
         options: [
-          { text: { en: "\"That's not true, we've kept most plans this quarter.\"", ar: "«هذا غير صحيح، التزمنا بمعظم الخطط هذا الربع»." }, correct: false, why: { en: "Correcting the facts first makes them defend their feeling instead of hearing you.", ar: "تصحيح الوقائع أولًا يدفعه إلى الدفاع عن شعوره بدل أن يسمعك." } },
+          { text: { en: "\"That's not true. We've kept almost every plan this quarter, and I can show you the tracker.\"", ar: "«هذا غير صحيح، فقد التزمنا بكل الخطط تقريبًا هذا الربع، ويمكنني أن أريك جدول المتابعة»." }, correct: false, why: { en: "Correcting the facts first makes them defend their feeling instead of hearing you.", ar: "تصحيح الوقائع أولًا يدفعه إلى الدفاع عن شعوره بدل أن يسمعك." } },
           { text: { en: "\"It sounds like the constant changes are making it hard to get real work done.\"", ar: "«يبدو أن التغييرات المستمرة تصعّب إنجاز عمل حقيقي»." }, correct: true, why: { en: "A label names the frustration behind the words, so they feel understood and calm down.", ar: "العبارة تسمّي الإحباط الكامن وراء الكلام، فيشعر بأنه مفهوم ويهدأ." } },
           { text: { en: "\"Let's stay positive and focus on the agenda.\"", ar: "«لنبقَ إيجابيين ونركز على جدول الأعمال»." }, correct: false, why: { en: "Brushing the feeling aside tells them it doesn't matter, and it comes back later.", ar: "تجاهل الشعور يخبره بأنه لا يهم، فيعود لاحقًا بقوة أكبر." } },
         ],
@@ -90,8 +90,8 @@ export const neverSplitTheDifference: Book = {
         situation: { en: "A client says: \"Your proposal is good, but the timing doesn't really work for us.\"", ar: "يقول عميل: «عرضكم جيد، لكن التوقيت لا يناسبنا فعلًا»." },
         question: { en: "Which reply will tell you the most?", ar: "أي رد سيكشف لك أكثر؟" },
         options: [
-          { text: { en: "\"We can start whenever suits you.\"", ar: "«يمكننا البدء متى يناسبكم»." }, correct: false, why: { en: "You give ground before you know what the problem with the timing is.", ar: "تتنازل قبل أن تعرف ما مشكلة التوقيت أصلًا." } },
-          { text: { en: "\"Why doesn't the timing work?\"", ar: "«لماذا لا يناسبكم التوقيت؟»" }, correct: false, why: { en: "\"Why\" can sound like an accusation and makes people justify themselves.", ar: "سؤال «لماذا» قد يبدو اتهامًا ويدفع الناس إلى تبرير موقفهم." } },
+          { text: { en: "\"No problem, we can start whenever suits you. Just name the month.\"", ar: "«لا مشكلة، يمكننا البدء متى يناسبكم، حدّدوا الشهر فقط»." }, correct: false, why: { en: "You give ground before you know what the problem with the timing is.", ar: "تتنازل قبل أن تعرف ما مشكلة التوقيت أصلًا." } },
+          { text: { en: "\"Can I ask why the timing doesn't work for you right now?\"", ar: "«هل لي أن أسأل لماذا لا يناسبكم التوقيت حاليًا؟»" }, correct: false, why: { en: "\"Why\" can sound like an accusation and makes people justify themselves.", ar: "سؤال «لماذا» قد يبدو اتهامًا ويدفع الناس إلى تبرير موقفهم." } },
           { text: { en: "\"The timing doesn't work?\" …and then wait.", ar: "«التوقيت لا يناسبكم؟»… ثم انتظر." }, correct: true, why: { en: "The mirror invites them to explain in their own words, and the pause gives them room to.", ar: "المحاكاة تدعوه إلى الشرح بكلماته، والصمت يمنحه المساحة لذلك." } },
         ],
       },
@@ -120,9 +120,9 @@ export const neverSplitTheDifference: Book = {
         situation: { en: "Your manager asks you to take on a big new project on top of everything you already have.", ar: "يطلب منك مديرك تولّي مشروع كبير جديد فوق كل ما لديك من عمل." },
         question: { en: "What's the strongest response?", ar: "ما أقوى رد؟" },
         options: [
-          { text: { en: "\"Sure, I'll find a way.\"", ar: "«بالتأكيد، سأجد طريقة»." }, correct: false, why: { en: "You accept the problem alone, and your manager never sees the trade-off.", ar: "تتحمل المشكلة وحدك، ولا يرى مديرك المقايضة أبدًا." } },
-          { text: { en: "\"I can't, I'm already overloaded.\"", ar: "«لا أستطيع، أنا مثقل بالعمل أصلًا»." }, correct: false, why: { en: "A flat no closes the conversation and can sound unwilling.", ar: "الرفض القاطع يغلق الحوار وقد يبدو تهربًا." } },
-          { text: { en: "\"I'd like to do it well. What would you like me to move to make room for it?\"", ar: "«أريد أن أنجزه جيدًا. ما الذي تريدني أن أؤجله لأفسح له مكانًا؟»" }, correct: true, why: { en: "A \"what\" question shares the problem and makes your manager choose the priority.", ar: "سؤال «ماذا» يشرك مديرك في المشكلة ويجعله يختار الأولوية." } },
+          { text: { en: "\"Sure, leave it with me. I'll find a way to fit it in with everything else.\"", ar: "«بالتأكيد، اتركه لي، وسأجد طريقة أوفّق بها بينه وبين بقية عملي»." }, correct: false, why: { en: "You accept the problem alone, and your manager never sees the trade-off.", ar: "تتحمل المشكلة وحدك، ولا يرى مديرك المقايضة أبدًا." } },
+          { text: { en: "\"I can't take it on. I'm already overloaded with the audit and the Q3 launch.\"", ar: "«لا أستطيع توليه، فأنا مثقل أصلًا بالتدقيق وبإطلاق الربع الثالث»." }, correct: false, why: { en: "A flat no closes the conversation and can sound unwilling.", ar: "الرفض القاطع يغلق الحوار وقد يبدو تهربًا." } },
+          { text: { en: "\"I want to do it well. What should I move to make room for it?\"", ar: "«أريد أن أنجزه جيدًا، فما الذي أؤجله لأفسح له مكانًا؟»" }, correct: true, why: { en: "A \"what\" question shares the problem and makes your manager choose the priority.", ar: "سؤال «ماذا» يشرك مديرك في المشكلة ويجعله يختار الأولوية." } },
         ],
       },
     },
@@ -151,7 +151,7 @@ export const neverSplitTheDifference: Book = {
         situation: { en: "You've spent ten minutes explaining your plan. The other side says: \"Fine, you're right.\" Their arms are crossed.", ar: "أمضيت عشر دقائق تشرح خطتك، فقال الطرف الآخر: «حسنًا، معك حق»، وهو عاقد ذراعيه." },
         question: { en: "What does that tell you, and what next?", ar: "ماذا يعني ذلك، وما خطوتك التالية؟" },
         options: [
-          { text: { en: "They agree. Confirm the next steps and close.", ar: "إنه موافق، فثبّت الخطوات التالية وأنهِ الحديث." }, correct: false, why: { en: "\"You're right\" often means \"please stop\". A deal made now may quietly fall apart.", ar: "«معك حق» تعني غالبًا «توقف من فضلك»، وأي اتفاق الآن قد ينهار بصمت." } },
+          { text: { en: "They've agreed. Confirm the next steps and a start date, and close before the mood shifts.", ar: "لقد وافق، فثبّت الخطوات التالية وموعد البدء، وأنهِ الحديث قبل أن يتغير مزاجه." }, correct: false, why: { en: "\"You're right\" often means \"please stop\". A deal made now may quietly fall apart.", ar: "«معك حق» تعني غالبًا «توقف من فضلك»، وأي اتفاق الآن قد ينهار بصمت." } },
           { text: { en: "Stop selling. Summarise their concerns until they say \"that's right\".", ar: "توقف عن الإقناع، ولخّص مخاوفه حتى يقول «هذا صحيح»." }, correct: true, why: { en: "They haven't felt heard yet. Understanding their view is what turns compliance into agreement.", ar: "لم يشعر بعد بأنك سمعته، وفهم رأيه هو ما يحوّل المجاراة إلى موافقة حقيقية." } },
           { text: { en: "Repeat your strongest argument once more.", ar: "كرر أقوى حججك مرة أخرى." }, correct: false, why: { en: "More pushing deepens resistance; they've stopped listening.", ar: "مزيد من الضغط يعمّق المقاومة، فقد توقف عن الإصغاء." } },
         ],
@@ -183,7 +183,7 @@ export const neverSplitTheDifference: Book = {
         situation: { en: "You have to tell your team that the bonus they were expecting will be delayed by three months.", ar: "عليك أن تخبر فريقك بأن المكافأة التي ينتظرونها ستتأخر ثلاثة أشهر." },
         question: { en: "How do you open?", ar: "كيف تبدأ؟" },
         options: [
-          { text: { en: "\"Good news first: the company had a strong quarter overall.\"", ar: "«لنبدأ بالخبر الجيد: حققت الشركة ربعًا قويًا عمومًا»." }, correct: false, why: { en: "Softening with good news feels like spin once the bad news arrives.", ar: "التمهيد بخبر جيد يبدو تلاعبًا حين يصل الخبر السيئ." } },
+          { text: { en: "\"Good news first: the company had a strong quarter overall, and our team beat its targets.\"", ar: "«لنبدأ بالخبر الجيد: حققت الشركة ربعًا قويًا، وتجاوز فريقنا أهدافه»." }, correct: false, why: { en: "Softening with good news feels like spin once the bad news arrives.", ar: "التمهيد بخبر جيد يبدو تلاعبًا حين يصل الخبر السيئ." } },
           { text: { en: "\"This is going to feel unfair, and some of you will think leadership broke a promise. I'd think that too.\"", ar: "«سيبدو هذا ظلمًا، وسيظن بعضكم أن الإدارة أخلفت وعدها، وكنت سأظن ذلك أيضًا»." }, correct: true, why: { en: "Naming their likely reaction first shows respect and lowers the defensiveness that follows.", ar: "تسمية ردة فعلهم المتوقعة أولًا تظهر الاحترام وتخفف الدفاعية التي تليها." } },
           { text: { en: "\"It's out of my hands, the decision came from above.\"", ar: "«الأمر ليس بيدي، القرار جاء من الأعلى»." }, correct: false, why: { en: "Distancing yourself protects you but leaves their feelings unaddressed.", ar: "التنصل يحميك لكنه يترك مشاعرهم بلا اهتمام." } },
         ],

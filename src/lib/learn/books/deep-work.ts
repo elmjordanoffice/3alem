@@ -51,9 +51,9 @@ export const deepWork: Book = {
         situation: { en: "Faisal, a software engineer in Riyadh, feels busy all day with messages, tickets and quick calls. Yet the new feature he owns hasn't moved in two weeks.", ar: "يشعر فيصل، مهندس البرمجيات في الرياض، بالانشغال طوال اليوم بين الرسائل والتذاكر والمكالمات السريعة، ومع ذلك لم تتقدم الميزة الجديدة التي يتولاها منذ أسبوعين." },
         question: { en: "What does Newport's idea point to?", ar: "إلامَ تشير فكرة نيوبورت؟" },
         options: [
-          { text: { en: "Answer messages even faster so he can clear time later.", ar: "يرد على الرسائل أسرع ليوفر وقتًا لاحقًا." }, correct: false, why: { en: "Faster shallow work still fills the day, and the deep task keeps waiting.", ar: "العمل السطحي الأسرع يملأ اليوم أيضًا، وتبقى المهمة العميقة تنتظر." } },
+          { text: { en: "Answer messages and tickets even faster, so he can clear the afternoon for the feature.", ar: "يرد على الرسائل والتذاكر أسرع، ليتفرغ للميزة في فترة ما بعد الظهر." }, correct: false, why: { en: "Faster shallow work still fills the day, and the deep task keeps waiting.", ar: "العمل السطحي الأسرع يملأ اليوم أيضًا، وتبقى المهمة العميقة تنتظر." } },
           { text: { en: "Protect a daily block for the feature, and batch messages around it.", ar: "يحمي فترة يومية للميزة، ويجمع الرسائل في أوقات حولها." }, correct: true, why: { en: "The feature is deep work. It needs protected, undistracted time, while shallow tasks get batched.", ar: "الميزة عمل عميق يحتاج إلى وقت محمي بلا مشتتات، بينما تُجمع المهام السطحية معًا." } },
-          { text: { en: "Work late every night until the feature is done.", ar: "يسهر في العمل كل ليلة حتى ينجز الميزة." }, correct: false, why: { en: "Extra hours don't fix scattered attention, and tired focus isn't deep.", ar: "الساعات الإضافية لا تعالج الانتباه المشتت، والتركيز مع الإرهاق ليس عميقًا." } },
+          { text: { en: "Work late every night this week, once the messages stop, until the feature is done.", ar: "يسهر في العمل كل ليلة هذا الأسبوع بعد أن تهدأ الرسائل، حتى ينجز الميزة." }, correct: false, why: { en: "Extra hours don't fix scattered attention, and tired focus isn't deep.", ar: "الساعات الإضافية لا تعالج الانتباه المشتت، والتركيز مع الإرهاق ليس عميقًا." } },
         ],
       },
     },
@@ -84,7 +84,7 @@ export const deepWork: Book = {
         situation: { en: "Sherif, an HR manager in Alexandria, starts each day by opening email and reacting to whatever arrives. By the afternoon, the policy draft he promised is still untouched.", ar: "يبدأ شريف، مدير الموارد البشرية في الإسكندرية، كل يوم بفتح البريد والتفاعل مع كل ما يصل. وبحلول العصر، تبقى مسودة السياسة التي وعد بها دون أن يلمسها." },
         question: { en: "Which change fits Newport's advice?", ar: "أي تغيير يتوافق مع نصيحة نيوبورت؟" },
         options: [
-          { text: { en: "Keep reacting, but stay late to write the draft when it's quiet.", ar: "يستمر في التفاعل، ويبقى بعد الدوام ليكتب المسودة في الهدوء." }, correct: false, why: { en: "Pushing deep work into tired evening hours leaves the inbox in charge of his day.", ar: "دفع العمل العميق إلى ساعات المساء المتعبة يُبقي يومه تحت سيطرة البريد." } },
+          { text: { en: "Keep reacting to email as it arrives, but stay late to write the draft once the office is quiet.", ar: "يستمر في التفاعل مع البريد أولًا بأول، ويبقى بعد الدوام ليكتب المسودة حين يهدأ المكتب." }, correct: false, why: { en: "Pushing deep work into tired evening hours leaves the inbox in charge of his day.", ar: "دفع العمل العميق إلى ساعات المساء المتعبة يُبقي يومه تحت سيطرة البريد." } },
           { text: { en: "Write a long to-do list so nothing gets forgotten.", ar: "يكتب قائمة مهام طويلة حتى لا ينسى شيئًا." }, correct: false, why: { en: "A list says what to do, not when. Without blocks, urgent email still wins.", ar: "القائمة تحدد ما يجب فعله لا متى، ومن دون كتل زمنية يظل البريد العاجل هو الغالب." } },
           { text: { en: "Plan the day the evening before, with a morning block for the draft before email.", ar: "يخطط ليومه في المساء السابق، مع كتلة صباحية للمسودة قبل البريد." }, correct: true, why: { en: "Giving the draft a fixed block decides in advance what his best hours are for.", ar: "تخصيص كتلة ثابتة للمسودة يحسم مسبقًا لمن تذهب أفضل ساعاته." } },
         ],
@@ -114,7 +114,7 @@ export const deepWork: Book = {
         options: [
           { text: { en: "Decide in advance when she'll next check her phone, and stay offline until then.", ar: "تحدد مسبقًا موعد تفقدها التالي للهاتف، وتبقى غير متصلة حتى يحين." }, correct: true, why: { en: "Scheduling online time retrains her attention: focus grows as the urge to switch weakens.", ar: "جدولة وقت الاتصال تعيد تدريب انتباهها، فينمو التركيز كلما ضعفت الرغبة في التنقل." } },
           { text: { en: "Accept it. Some people just aren't built for long focus.", ar: "تتقبل الأمر، فبعض الناس ليسوا مهيئين للتركيز الطويل." }, correct: false, why: { en: "Newport treats focus as a skill you train, not a fixed trait.", ar: "يعامل نيوبورت التركيز كمهارة تُدرَّب، لا كسمة ثابتة." } },
-          { text: { en: "Keep the phone nearby but turn the volume down.", ar: "تُبقي الهاتف قريبًا لكن تخفض صوته." }, correct: false, why: { en: "The cue is still within reach, so the checking habit keeps winning.", ar: "الإشارة ما زالت في متناولها، فتظل عادة التفقد هي الغالبة." } },
+          { text: { en: "Keep the phone on the desk, face down and on silent, so she won't miss anything urgent.", ar: "تُبقي الهاتف قريبًا على المكتب مقلوبًا وصامتًا، كي لا يفوتها أي أمر عاجل من العمل." }, correct: false, why: { en: "The cue is still within reach, so the checking habit keeps winning.", ar: "الإشارة ما زالت في متناولها، فتظل عادة التفقد هي الغالبة." } },
         ],
       },
     },
@@ -144,7 +144,7 @@ export const deepWork: Book = {
         situation: { en: "Ahmed, a freelance translator in Cairo, spends about two hours a day on social media. He says he needs it \"in case a client gets in touch\".", ar: "يقضي أحمد، المترجم المستقل في القاهرة، نحو ساعتين يوميًا على وسائل التواصل، ويقول إنه يحتاج إليها «تحسبًا لتواصل أحد العملاء»." },
         question: { en: "What would Newport's approach suggest?", ar: "ماذا يقترح منهج نيوبورت؟" },
         options: [
-          { text: { en: "Keep everything. Any chance of a client makes it worth it.", ar: "يحتفظ بكل شيء، فأي فرصة لعميل تجعل الأمر يستحق العناء." }, correct: false, why: { en: "That's the \"any benefit\" trap: a small possible gain weighed against two hours a day.", ar: "هذا فخ «أي فائدة»: مكسب صغير محتمل في مقابل ساعتين يوميًا." } },
+          { text: { en: "Keep everything. Even one client a year from social media makes it worth it.", ar: "يحتفظ بكل شيء، فحتى عميل واحد في السنة من وسائل التواصل يستحق العناء." }, correct: false, why: { en: "That's the \"any benefit\" trap: a small possible gain weighed against two hours a day.", ar: "هذا فخ «أي فائدة»: مكسب صغير محتمل في مقابل ساعتين يوميًا." } },
           { text: { en: "Find where clients actually contact him, keep only that, and test life without the rest.", ar: "يحدد أين يتواصل معه العملاء فعلًا، ويبقي ذلك وحده، ويجرّب الاستغناء عن البقية." }, correct: true, why: { en: "He keeps the tool that clearly serves his work and drops the ones that cost more than they give.", ar: "يُبقي الأداة التي تخدم عمله بوضوح، ويترك ما تفوق كلفته فائدته." } },
           { text: { en: "Delete every account today and tell everyone why.", ar: "يحذف كل حساباته اليوم ويخبر الجميع بالسبب." }, correct: false, why: { en: "Quitting everything blindly may cut off a real client channel. The point is to choose deliberately.", ar: "ترك كل شيء دون تمييز قد يقطع قناة حقيقية مع العملاء، والمقصود أن يختار عن وعي." } },
         ],
@@ -174,9 +174,9 @@ export const deepWork: Book = {
         situation: { en: "Nadia, a project coordinator in Muscat, leaves work on time but keeps replying to messages until midnight. She wakes up already tired.", ar: "تغادر نادية، منسقة المشاريع في مسقط، عملها في الوقت المحدد، لكنها تواصل الرد على الرسائل حتى منتصف الليل، فتستيقظ متعبة أصلًا." },
         question: { en: "By Newport's logic, what would help her most?", ar: "وفق منطق نيوبورت، ما الذي يفيدها أكثر؟" },
         options: [
-          { text: { en: "End each workday with a fixed shutdown routine, then stay away from work until morning.", ar: "تنهي كل يوم عمل بروتين إنهاء ثابت، ثم تبتعد عن العمل حتى الصباح." }, correct: true, why: { en: "The routine captures open tasks so her mind can rest, and that rest restores her focus.", ar: "الروتين يدوّن المهام المفتوحة ليرتاح ذهنها، وهذه الراحة تجدد تركيزها." } },
-          { text: { en: "Reply at night so her morning inbox is lighter.", ar: "ترد ليلًا لتخفف بريد الصباح." }, correct: false, why: { en: "She trades real rest for a slightly shorter inbox, and her focus pays the price.", ar: "تقايض الراحة الحقيقية ببريد أقصر قليلًا، ويدفع تركيزها الثمن." } },
-          { text: { en: "Turn off notifications, but check the app before bed.", ar: "تطفئ الإشعارات، لكنها تتفقد التطبيق قبل النوم." }, correct: false, why: { en: "Checking before bed reopens every work loop she was trying to close.", ar: "التفقد قبل النوم يعيد فتح كل ما حاولت إغلاقه من أمور العمل." } },
+          { text: { en: "End each workday with a fixed shutdown routine, then leave work alone until morning.", ar: "تنهي كل يوم عمل بروتين إنهاء ثابت، ثم تبتعد عن العمل حتى الصباح." }, correct: true, why: { en: "The routine captures open tasks so her mind can rest, and that rest restores her focus.", ar: "الروتين يدوّن المهام المفتوحة ليرتاح ذهنها، وهذه الراحة تجدد تركيزها." } },
+          { text: { en: "Reply at night, while things are fresh, so her inbox is lighter when she starts in the morning.", ar: "ترد ليلًا والأمور حاضرة في ذهنها، ليكون بريدها أخف حين تبدأ صباحًا." }, correct: false, why: { en: "She trades real rest for a slightly shorter inbox, and her focus pays the price.", ar: "تقايض الراحة الحقيقية ببريد أقصر قليلًا، ويدفع تركيزها الثمن." } },
+          { text: { en: "Turn off notifications for the evening, but check the work app one last time before bed.", ar: "تطفئ الإشعارات في المساء، لكنها تتفقد تطبيق العمل مرة أخيرة قبل أن تنام." }, correct: false, why: { en: "Checking before bed reopens every work loop she was trying to close.", ar: "التفقد قبل النوم يعيد فتح كل ما حاولت إغلاقه من أمور العمل." } },
         ],
       },
     },

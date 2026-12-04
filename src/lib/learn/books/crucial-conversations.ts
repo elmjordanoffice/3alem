@@ -50,8 +50,8 @@ export const crucialConversations: Book = {
         question: { en: "What should you do first?", ar: "ما أول ما تفعله؟" },
         options: [
           { text: { en: "Decide it's not worth the fight and say nothing this time.", ar: "تقرر أن الأمر لا يستحق الخلاف، فلا تقول شيئًا هذه المرة." }, correct: false, why: { en: "That's the either-or trap: silence keeps the peace but gives up what you want.", ar: "هذا فخ «إما… وإما…»: الصمت يحفظ الهدوء، لكنك تتخلى به عمّا تريده." } },
-          { text: { en: "Ask yourself what you want: credit for your work and a good working relationship with Dina. Then open with both.", ar: "تسأل نفسك عمّا تريده: أن يُنسب إليك عملك، وأن تبقى علاقتك بدينا جيدة. ثم تبدأ الحديث بالأمرين." }, correct: true, why: { en: "Naming what you really want stops you from reaching for revenge or retreat.", ar: "تحديد ما تريده حقًا يمنعك من اللجوء إلى الانتقام أو الانسحاب." } },
-          { text: { en: "Tell her straight away that what she did was unprofessional and you won't accept it.", ar: "تقول لها فورًا إن ما فعلته غير مهني ولن تقبل به." }, correct: false, why: { en: "Opening with an attack serves the urge to win, and she'll defend instead of listening.", ar: "البدء بالهجوم يخدم الرغبة في الانتصار، وستدافع عن نفسها بدل أن تصغي." } },
+          { text: { en: "Ask yourself what you want: credit for your work and a good relationship with Dina. Open with both.", ar: "تسأل نفسك عمّا تريده: أن يُنسب إليك عملك وأن تبقى علاقتك بدينا جيدة، ثم تبدأ بالأمرين." }, correct: true, why: { en: "Naming what you really want stops you from reaching for revenge or retreat.", ar: "تحديد ما تريده حقًا يمنعك من اللجوء إلى الانتقام أو الانسحاب." } },
+          { text: { en: "Tell her straight away that passing off your analysis as hers in front of the director was unprofessional, and you won't accept it.", ar: "تقول لها فورًا إن نسبة تحليلك إلى نفسها أمام المدير تصرّف غير مهني، وإنك لن تقبل به أبدًا." }, correct: false, why: { en: "Opening with an attack serves the urge to win, and she'll defend instead of listening.", ar: "البدء بالهجوم يخدم الرغبة في الانتصار، وستدافع عن نفسها بدل أن تصغي." } },
         ],
       },
     },
@@ -80,9 +80,9 @@ export const crucialConversations: Book = {
         situation: { en: "You're giving Ahmed feedback on missed deadlines. He crosses his arms, says \"Fine. Whatever you think,\" and goes quiet.", ar: "تقدّم ملاحظاتك لأحمد عن مواعيد فاتته، فيعقد ذراعيه ويقول: «حسنًا، كما تريد». ثم يصمت." },
         question: { en: "What's the best next step?", ar: "ما أفضل خطوة تالية؟" },
         options: [
-          { text: { en: "Take his \"fine\" as agreement and move on to the action plan.", ar: "تعدّ «حسنًا» موافقة وتنتقل إلى خطة العمل." }, correct: false, why: { en: "He's gone silent, not agreed; a plan built now won't hold.", ar: "لقد صمت ولم يوافق، وأي خطة تُبنى الآن لن تصمد." } },
-          { text: { en: "Go through the examples of missed deadlines again so the point is clear.", ar: "تعيد عرض أمثلة المواعيد الفائتة ليتضح المقصود." }, correct: false, why: { en: "More content won't help while he feels attacked; safety comes first.", ar: "مزيد من المضمون لن يفيد ما دام يشعر بأنه مهاجَم، فالأمان أولًا." } },
-          { text: { en: "Step back: \"I'm not questioning your effort. I want you to succeed here, and I'd like your view on what's getting in the way.\"", ar: "تتراجع خطوة: «لا أشكك في جهدك. أريدك أن تنجح هنا، وأريد أن أسمع رأيك فيما يعيقك»." }, correct: true, why: { en: "It restores purpose and respect, so he can talk again instead of shutting down.", ar: "يعيد الهدف المشترك والاحترام، فيعود إلى الحديث بدل الانغلاق." } },
+          { text: { en: "Take his \"fine\" as agreement and move straight to the action plan, with a new date for each late task.", ar: "تعدّ «حسنًا» موافقة، وتنتقل مباشرة إلى خطة العمل وتحدد موعدًا جديدًا لكل مهمة متأخرة." }, correct: false, why: { en: "He's gone silent, not agreed; a plan built now won't hold.", ar: "لقد صمت ولم يوافق، وأي خطة تُبنى الآن لن تصمد." } },
+          { text: { en: "Go through each missed deadline again, with dates and what slipped, so the point is clear this time.", ar: "تعيد عرض المواعيد الفائتة واحدًا واحدًا بتواريخها وما تأخر بسببها، ليتضح المقصود هذه المرة." }, correct: false, why: { en: "More content won't help while he feels attacked; safety comes first.", ar: "مزيد من المضمون لن يفيد ما دام يشعر بأنه مهاجَم، فالأمان أولًا." } },
+          { text: { en: "Step back: \"I'm not questioning your effort. I want you to succeed. What's getting in the way?\"", ar: "تتراجع خطوة: «لا أشكك في جهدك، وأريدك أن تنجح. ما الذي يعيقك برأيك؟»" }, correct: true, why: { en: "It restores purpose and respect, so he can talk again instead of shutting down.", ar: "يعيد الهدف المشترك والاحترام، فيعود إلى الحديث بدل الانغلاق." } },
         ],
       },
     },
@@ -109,8 +109,8 @@ export const crucialConversations: Book = {
         situation: { en: "Fatima's manager approved a colleague's project and hasn't replied to her proposal in two weeks. She's starting to think he's sidelining her.", ar: "وافق مدير فاطمة على مشروع زميلة لها، ولم يرد على مقترحها منذ أسبوعين، فبدأت تظن أنه يهمّشها." },
         question: { en: "What's the most useful thing for Fatima to do?", ar: "ما أنفع ما تفعله فاطمة؟" },
         options: [
-          { text: { en: "Separate the fact (no reply in two weeks) from her story, and ask him what's holding her proposal up.", ar: "تفصل الحقيقة، وهي عدم الرد منذ أسبوعين، عن قصتها، ثم تسأله عمّا يؤخر مقترحها." }, correct: true, why: { en: "Starting from facts and asking keeps the door open; her story may be wrong.", ar: "البدء بالحقائق والسؤال يُبقي الباب مفتوحًا، فقد تكون قصتها خاطئة." } },
-          { text: { en: "Tell him she feels sidelined and that it isn't fair.", ar: "تخبره بأنها تشعر بالتهميش وأن هذا ليس عدلًا." }, correct: false, why: { en: "She'd be presenting her story as fact, which puts him on the defensive.", ar: "ستعرض قصتها على أنها حقيقة، فيتخذ موقفًا دفاعيًا." } },
+          { text: { en: "Separate the fact (no reply in two weeks) from her story, and ask him what's holding it up.", ar: "تفصل الحقيقة، وهي عدم الرد منذ أسبوعين، عن قصتها، ثم تسأله عمّا يؤخر مقترحها." }, correct: true, why: { en: "Starting from facts and asking keeps the door open; her story may be wrong.", ar: "البدء بالحقائق والسؤال يُبقي الباب مفتوحًا، فقد تكون قصتها خاطئة." } },
+          { text: { en: "Tell him she feels sidelined, since her colleague's project was approved first, and that it isn't fair.", ar: "تخبره بأنها تشعر بالتهميش بعد أن اعتُمد مشروع زميلتها قبل مقترحها، وبأن هذا ليس عدلًا." }, correct: false, why: { en: "She'd be presenting her story as fact, which puts him on the defensive.", ar: "ستعرض قصتها على أنها حقيقة، فيتخذ موقفًا دفاعيًا." } },
           { text: { en: "Accept it, stop sending proposals and focus on her current tasks.", ar: "تتقبل الأمر وتتوقف عن تقديم المقترحات وتركز على مهامها الحالية." }, correct: false, why: { en: "That's the helpless story: she gives up without knowing what actually happened.", ar: "هذه قصة العاجز: تستسلم دون أن تعرف ما حدث فعلًا." } },
         ],
       },
@@ -144,7 +144,7 @@ export const crucialConversations: Book = {
         options: [
           { text: { en: "\"You obviously don't care about this release.\"", ar: "«واضح أن هذا الإصدار لا يهمك»." }, correct: false, why: { en: "It opens with a harsh story stated as fact, so the teammate will only defend himself.", ar: "يبدأ بقصة قاسية يقدّمها على أنها حقيقة، فلن يفعل زميله إلا الدفاع عن نفسه." } },
           { text: { en: "\"I noticed you left early three days this week, and the release is behind. Is something going on?\"", ar: "«لاحظت أنك غادرت مبكرًا ثلاثة أيام هذا الأسبوع، والإصدار متأخر. هل هناك ما يشغلك؟»" }, correct: true, why: { en: "Facts first, then a genuine question, leaves room for an explanation Ziad doesn't know yet.", ar: "البدء بالحقائق ثم بسؤال صادق يترك مجالًا لتفسير لا يعرفه زياد بعد." } },
-          { text: { en: "Say nothing now and bring it up in his annual review.", ar: "لا يقول شيئًا الآن، ويذكر الأمر في تقييمه السنوي." }, correct: false, why: { en: "Silence now and a surprise later damage trust more than an honest talk would.", ar: "الصمت الآن والمفاجأة لاحقًا يضرّان بالثقة أكثر من حديث صريح." } },
+          { text: { en: "Say nothing for now, keep a note of the dates, and bring it up in his annual review.", ar: "لا يقول شيئًا الآن، بل يدوّن التواريخ ويذكر الأمر في تقييمه السنوي." }, correct: false, why: { en: "Silence now and a surprise later damage trust more than an honest talk would.", ar: "الصمت الآن والمفاجأة لاحقًا يضرّان بالثقة أكثر من حديث صريح." } },
         ],
       },
     },
@@ -172,7 +172,7 @@ export const crucialConversations: Book = {
         question: { en: "What should the person leading the meeting do?", ar: "ماذا يفعل من يدير الاجتماع؟" },
         options: [
           { text: { en: "Thank everyone. The honest conversation was the hard part.", ar: "يشكر الجميع، فالمحادثة الصريحة كانت الجزء الأصعب." }, correct: false, why: { en: "Without owners and dates, the agreement fades and the complaint comes back.", ar: "دون مسؤولين ومواعيد يتلاشى الاتفاق وتعود الشكوى." } },
-          { text: { en: "Ask the team to think of ideas and share them sometime next week.", ar: "يطلب من الفريق التفكير في أفكار ومشاركتها في وقت ما الأسبوع القادم." }, correct: false, why: { en: "\"Sometime\" and \"the team\" mean that no one owns it.", ar: "عبارتا «في وقت ما» و«الفريق» تعنيان أن أحدًا لا يتحمل المسؤولية." } },
+          { text: { en: "Ask the team to think of ideas for faster responses and share them sometime next week.", ar: "يطلب من الفريق اقتراح أفكار لتسريع الاستجابة ومشاركتها في وقت ما الأسبوع القادم." }, correct: false, why: { en: "\"Sometime\" and \"the team\" mean that no one owns it.", ar: "عبارتا «في وقت ما» و«الفريق» تعنيان أن أحدًا لا يتحمل المسؤولية." } },
           { text: { en: "\"Before we go: Mona drafts a response-time target by Tuesday, and we review it Wednesday at ten.\"", ar: "«قبل أن نغادر: تُعدّ منى مسودة لهدف زمن الاستجابة قبل الثلاثاء، ونراجعها الأربعاء في العاشرة»." }, correct: true, why: { en: "A named owner, a clear result, a date and a follow-up turn talk into action.", ar: "مسؤول محدد ونتيجة واضحة وموعد ومتابعة، كلها تحوّل الكلام إلى عمل." } },
         ],
       },
