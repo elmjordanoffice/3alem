@@ -18,7 +18,10 @@ export type Day = string;
 
 export interface LearnProfile {
   role: RoleKey | null;
+  /** What the Library leads with (book topics). */
   goals: GoalKey[];
+  /** Skill areas (framework domain keys) the person chose to focus on, in their order. */
+  focus?: string[];
   /** Lessons in the daily set (3, 5 or 8). */
   daily: number;
 }
@@ -46,7 +49,7 @@ export interface LearnProgress {
   days: Day[];
 }
 
-export const DEFAULT_PROFILE: LearnProfile = { role: null, goals: [], daily: 5 };
+export const DEFAULT_PROFILE: LearnProfile = { role: null, goals: [], focus: [], daily: 5 };
 export const DAILY_OPTIONS = [3, 5, 8] as const;
 
 export const emptyProgress = (): LearnProgress => ({ seen: {}, liked: [], saved: [], reviews: {}, stories: {}, days: [] });

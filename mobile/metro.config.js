@@ -14,7 +14,8 @@ const config = getDefaultConfig(projectRoot);
 // whole repo, whose node_modules and .next would make Metro crawl hundreds of
 // thousands of files).
 // Learn's lessons and feed logic (src/lib/learn) are shared the same way: pure TypeScript, no dependencies.
-config.watchFolders = [path.join(repoRoot, "messages"), path.join(repoRoot, "src", "lib", "brand"), path.join(repoRoot, "src", "lib", "learn")];
+// Learn teaches the competency framework (src/lib/framework: names, descriptions, level anchors; pure data).
+config.watchFolders = [path.join(repoRoot, "messages"), path.join(repoRoot, "src", "lib", "brand"), path.join(repoRoot, "src", "lib", "learn"), path.join(repoRoot, "src", "lib", "framework")];
 
 // Packages come from this app's node_modules. (The web app's node_modules sit above
 // this folder but outside Metro's watched roots, so they can never be bundled.)
