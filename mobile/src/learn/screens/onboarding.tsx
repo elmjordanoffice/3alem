@@ -5,8 +5,10 @@ import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, ArrowRight, Check, KeyRound, X } from "lucide-react-native";
-import { GOALS, ROLES, type GoalKey, type RoleKey } from "../../../../src/lib/learn";
+import { ROLES, type RoleKey } from "../../../../src/lib/learn";
 import { DAILY_OPTIONS } from "../../../../src/lib/learn/feed";
+import { goalsForFocus, pathAreas } from "../../../../src/lib/learn/path";
+import { suggestedFocus } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
 import { alpha, fonts, HIT, lift, radius, useTheme } from "../../theme";
 import { haptic } from "../../lib/haptics";
@@ -16,16 +18,20 @@ import { Button } from "../../ui/button";
 import { Entrance } from "../../ui/motion";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
-import { useTx } from "../parts";
-import { useLearn, useLearnActions } from "../state";
+import { areaByKey, areaLook } from "../areas";
+import { AreaAvatar, useFamily, useTx } from "../parts";
+import { MAX_FOCUS, useLearn, useLearnActions } from "../state";
+import { inkOf, tone } from "../tones";
 
 const STEPS = 3;
 
 /**
- * First run, three quick steps, all skippable: what you do (one role), what
- * you want to get better at (one or more goals), and how many lessons a day
- * (3, 5 or 8; five by default). Saved on the device. With `?edit=1` (from
- * You) it opens on the current answers and returns there.
+ * First run, three quick steps, all skippable: what you do (one role); what
+ * you want to get better at (one to three of the framework's eight skill
+ * areas, the role's suggestions picked to start with); and how many lessons a
+ * day (3, 5 or 8; five by default). Saves the focus, and the Library's goals
+ * that go with it. With `?edit=1` (from You) it opens on the current answers
+ * and returns there; `&step=2` opens straight on the skill areas.
  *
  * Candidates who came for an assessment have a way out on the first step:
  * "I have an invitation".
@@ -37,25 +43,49 @@ export function Onboarding() {
   const t = useT("mobile.learn.onboarding");
   const tc = useT("mobile.learn.common");
   const insets = useSafeAreaInsets();
-  const { edit } = useLocalSearchParams<{ edit?: string }>();
-  const editing = edit === "1";
+  const params = useLocalSearchParams<{ edit?: string; step?: string }>();
+  const editing = params.edit === "1";
   const { profile } = useLearn();
   const actions = useLearnActions();
-  const [step, setStep] = React.useState(0);
+  const [step, setStep] = React.useState(params.step === "2" ? 1 : 0);
   const [role, setRole] = React.useState<RoleKey | null>(profile.role);
-  const [goals, setGoals] = React.useState<GoalKey[]>(profile.goals);
+  const hadFocus = Boolean(profile.focus?.length);
+  const [focus, setFocus] = React.useState<string[]>(() => (hadFocus ? profile.focus! : suggestedFocus(profile.role)));
+  // Until the person picks for themselves, the suggestions follow the role.
+  const [picked, setPicked] = React.useState(hadFocus);
+  const [tooMany, setTooMany] = React.useState(false);
   const [daily, setDaily] = React.useState<number>(profile.daily);
   const [barH, setBarH] = React.useState(120);
   const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const suggested = suggestedFocus(role);
+  const areaOrder = React.useMemo(() => pathAreas({ role, focus: [] }), [role]);
+
+  const chooseRole = (r: RoleKey | null) => {
+    setRole(r);
+    if (!picked) setFocus(suggestedFocus(r));
+  };
+  const toggleArea = (key: string) => {
+    setPicked(true);
+    if (focus.includes(key)) {
+      setTooMany(false);
+      setFocus(focus.filter((k) => k !== key));
+    } else if (focus.length >= MAX_FOCUS) {
+      haptic.boundary();
+      setTooMany(true);
+    } else {
+      setTooMany(false);
+      setFocus([...focus, key]);
+    }
+  };
 
   const finish = (skip?: boolean) => {
-    actions.setProfile(skip ? { onboarded: true } : { role, goals, daily, onboarded: true });
+    actions.setProfile(skip ? { onboarded: true } : { role, focus, goals: goalsForFocus(focus), daily, onboarded: true });
     haptic.success();
     if (editing && router.canGoBack()) router.back();
     else router.replace("/");
   };
   const next = () => {
-    if (step === 1 && !goals.length) {
+    if (step === 1 && !focus.length) {
       haptic.boundary();
       return;
     }
@@ -122,7 +152,7 @@ export function Onboarding() {
             <Heading title={t("roleTitle")} body={t("roleBody")} />
             <View style={{ gap: 8 }} accessibilityRole="radiogroup">
               {ROLES.map((r) => (
-                <OptionRow key={r.key} label={tx(r.label)} selected={role === r.key} onPress={() => setRole(role === r.key ? null : r.key)} radio />
+                <OptionRow key={r.key} label={tx(r.label)} selected={role === r.key} onPress={() => chooseRole(role === r.key ? null : r.key)} radio />
               ))}
             </View>
             {!editing ? (
@@ -136,12 +166,11 @@ export function Onboarding() {
           </Entrance>
         ) : step === 1 ? (
           <Entrance key="s1" x={from} style={{ gap: 22 }}>
-            <Heading title={t("goalsTitle")} body={t("goalsBody")} large />
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-              {GOALS.map((g) => {
-                const on = goals.includes(g.key);
-                return <GoalChip key={g.key} label={tx(g.label)} selected={on} onPress={() => setGoals(on ? goals.filter((x) => x !== g.key) : [...goals, g.key])} />;
-              })}
+            <Heading title={t("focusTitle")} body={t("focusBody")} large />
+            <View style={{ gap: 10 }} testID="focus-areas">
+              {areaOrder.map((key) => (
+                <AreaOption key={key} areaKey={key} selected={focus.includes(key)} suggested={suggested.includes(key)} onPress={() => toggleArea(key)} />
+              ))}
             </View>
           </Entrance>
         ) : (
@@ -189,16 +218,16 @@ export function Onboarding() {
       <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }} onLayout={(e) => setBarH(e.nativeEvent.layout.height)}>
         <Glass edge="top" style={{ paddingTop: 14, paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom, 14) + 6 }}>
           <View style={{ width: "100%", maxWidth: 560, alignSelf: "center", gap: 8 }}>
-            {step === 1 && !goals.length ? (
+            {step === 1 && (!focus.length || tooMany) ? (
               <T variant="footnote" tone="tertiary" align="center" accessibilityLiveRegion="polite">
-                {t("goalsNeed")}
+                {focus.length ? t("focusMax") : t("focusNeed")}
               </T>
             ) : null}
             <Button
               variant="primary"
               label={step === STEPS - 1 ? (editing ? tc("save") : t("start")) : t("next")}
               onPress={next}
-              disabled={step === 1 && !goals.length}
+              disabled={step === 1 && !focus.length}
               iconEnd={step < STEPS - 1 ? (rtl ? ArrowLeft : ArrowRight) : undefined}
               full
               testID="onboarding-next"
@@ -246,25 +275,55 @@ function OptionRow({ label, selected, onPress, radio }: { label: string; selecte
   );
 }
 
-/** A goal: a pill that turns violet with a check when chosen (several can be). */
-function GoalChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  const { c } = useTheme();
+/**
+ * A skill area to focus on: its avatar on its tone, the framework's name and
+ * one-line description, "Suggested" for the role's picks, and a check on the
+ * area's tone when chosen (one to three can be).
+ */
+function AreaOption({ areaKey, selected, suggested, onPress }: { areaKey: string; selected: boolean; suggested: boolean; onPress: () => void }) {
+  const { c, dark } = useTheme();
+  const tx = useTx();
+  const fam = useFamily();
+  const t = useT("mobile.learn.onboarding");
+  const area = areaByKey(areaKey);
+  const look = areaLook(areaKey);
+  const ink = inkOf(look.tone, c);
+  if (!area) return null;
+  const name = tx(area.name);
   return (
     <Press
       onPress={() => {
         haptic.select();
         onPress();
       }}
-      depth={0.96}
+      depth={0.985}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
-      accessibilityLabel={label}
-      style={[{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: selected ? c.accent : c.surface, borderWidth: 1, borderColor: selected ? c.accent : c.hairline }, selected ? lift("glow", c) : null]}
+      accessibilityLabel={`${name}. ${tx(area.description)}${suggested ? `. ${t("suggested")}` : ""}`}
+      testID={`focus-${areaKey}`}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.card, backgroundColor: selected ? alpha(tone(look.tone).from, dark ? 0.2 : 0.1) : c.surface, borderWidth: 1.5, borderColor: selected ? ink : "transparent" }}
     >
-      {selected ? <Check size={16} color={c.actionText} strokeWidth={3} /> : null}
-      <T variant="subhead" style={{ color: selected ? c.actionText : c.text }}>
-        {label}
-      </T>
+      <AreaAvatar areaKey={areaKey} size={42} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <T variant="headline" style={{ flexShrink: 1 }}>
+            {name}
+          </T>
+          {suggested ? (
+            <View style={{ paddingHorizontal: 8, height: 21, borderRadius: 11, justifyContent: "center", backgroundColor: dark ? c.surfaceSunken : c.surfaceSubtle }}>
+              <T variant="caption" style={{ color: ink, fontFamily: fam(700) }}>
+                {t("suggested")}
+              </T>
+            </View>
+          ) : null}
+        </View>
+        <T variant="footnote" tone="secondary">
+          {tx(area.description)}
+        </T>
+      </View>
+      <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: selected ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: selected ? tone(look.tone).via : "transparent", alignItems: "center", justifyContent: "center" }}>
+        {selected ? <Check size={16} color="#FFFFFF" strokeWidth={3} /> : null}
+      </View>
     </Press>
   );
 }

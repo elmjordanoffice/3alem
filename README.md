@@ -82,7 +82,7 @@ In a Claude Code cloud environment, add the key as an environment variable in th
 
 ## Mobile app
 
-`mobile/` is the phone app (Expo, React Native), in English and Arabic, light and dark. It opens on **Aalim Learn**: an Instagram-style feed of swipeable lessons from twelve books on negotiation, influence, leadership, power, decisions, money, habits and focus, with stories, practice questions and spaced review (lessons in `src/lib/learn`, shared with the web). Candidates open their invitation in the same app: the week of scenes as a vertical deck, over the candidate API (`/api/m/:token`). See [mobile/README.md](mobile/README.md) to run it in Expo Go or a browser.
+`mobile/` is the phone app (Expo, React Native), in English and Arabic, light and dark. The desktop app assesses skills; the phone app teaches them. **Aalim Learn** teaches the same competency framework the assessment measures: a path through the skill areas you choose, a lesson for each of the 42 sub-skills with practice at Developing, Proficient and Advanced, each skill's five levels shown from the framework, spaced review, and a Library of lessons from twelve books, each tied to the skills it builds (content in `src/lib/learn`, shared with the web). Candidates also open their invitation in the same app: the week of scenes as a vertical deck, over the candidate API (`/api/m/:token`). See [mobile/README.md](mobile/README.md) to run it in Expo Go or a browser.
 
 ## Going live
 

@@ -2,7 +2,7 @@ import { Platform, StyleSheet, View } from "react-native";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { LinearTransition } from "react-native-reanimated";
-import { Compass, House, Target, UserRound, type LucideIcon } from "lucide-react-native";
+import { ChartNoAxesColumnIncreasing, House, Library, UserRound, type LucideIcon } from "lucide-react-native";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { useLocale, useT } from "../i18n";
 import { lift, radius, useTheme } from "../theme";
@@ -12,8 +12,8 @@ import { T } from "../ui/text";
 
 const ICONS: Record<string, { icon: LucideIcon; label: string }> = {
   index: { icon: House, label: "home" },
-  explore: { icon: Compass, label: "explore" },
-  practice: { icon: Target, label: "practice" },
+  skills: { icon: ChartNoAxesColumnIncreasing, label: "skills" },
+  library: { icon: Library, label: "library" },
   you: { icon: UserRound, label: "you" },
 };
 

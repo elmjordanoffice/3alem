@@ -37,9 +37,9 @@ export function nextStory(bookId: string, progress: LearnProgress): string | nul
 export const StoriesRail = React.memo(function StoriesRail({ books, watched }: { books: Book[]; watched: Record<string, string> }) {
   const tx = useTx();
   const t = useT("mobile.learn.story");
-  const th = useT("mobile.learn.home");
+  const tl = useT("mobile.learn.library");
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={th("stories")} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 10, gap: 4 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={tl("stories")} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 10, gap: 4 }}>
       {books.map((b) => {
         const fresh = !watched[b.id];
         const title = tx(b.title);

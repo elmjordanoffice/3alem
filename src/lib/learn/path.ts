@@ -24,6 +24,8 @@ export type PathItem =
   | { kind: "skill-lesson"; key: string; track: SkillTrack; area: DomainDef }
   | { kind: "skill-practice"; key: string; track: SkillTrack; area: DomainDef; level: PracticeLevel; practice: Practice; review: boolean }
   | { kind: "library"; key: string; lesson: Lesson; book: Book; skill: string }
+  /** A book lesson's practice question coming back on the spaced schedule. */
+  | { kind: "book-review"; key: string; lesson: Lesson; book: Book | undefined }
   | { kind: "caught-up"; key: string; page: number; done: number; total: number; more: boolean };
 
 export interface SkillStatus {
@@ -117,20 +119,27 @@ export function nextTracks(profile: Pick<LearnProfile, "role" | "focus">, p: Lea
   return out;
 }
 
-/** Practice to do: due reviews first (most overdue), then the next level of skills learned before today. */
-function practiceQueue(p: LearnProgress, today: Day, profile: Pick<LearnProfile, "role" | "focus">, tracks: SkillTrack[]) {
-  const byId = new Map<string, { track: SkillTrack; level: PracticeLevel }>();
-  for (const t of tracks) for (const l of LEVELS) byId.set(practiceId(t.skill, l), { track: t, level: l });
-  const due = Object.entries(p.reviews)
-    .filter(([id, r]) => r.due <= today && byId.has(id))
+type Queued = { type: "skill"; track: SkillTrack; level: PracticeLevel; review: boolean } | { type: "book"; lesson: Lesson };
+
+/**
+ * Practice to do: due reviews first (most overdue; skill practice and book
+ * lessons alike), then the next level of skills learned before today.
+ */
+function practiceQueue(p: LearnProgress, today: Day, profile: Pick<LearnProfile, "role" | "focus">, tracks: SkillTrack[], library: Lesson[]): Queued[] {
+  const skills = new Map<string, { track: SkillTrack; level: PracticeLevel }>();
+  for (const t of tracks) for (const l of LEVELS) skills.set(practiceId(t.skill, l), { track: t, level: l });
+  const books = new Map(library.map((l) => [l.id, l]));
+  const due: Queued[] = Object.entries(p.reviews)
+    .filter(([id, r]) => r.due <= today && (skills.has(id) || books.has(id)))
     .sort((a, b) => (a[1].due < b[1].due ? -1 : a[1].due > b[1].due ? 1 : 0))
-    .map(([id]) => ({ ...byId.get(id)!, review: true }));
+    .map(([id]): Queued => (skills.has(id) ? { type: "skill", ...skills.get(id)!, review: true } : { type: "book", lesson: books.get(id)! }));
   const order = pathAreas(profile);
-  const levelUps = tracks
+  const levelUps: Queued[] = tracks
     .filter((t) => (p.seen[t.skill] ?? today) < today)
     .sort((a, b) => order.indexOf(areaOf(a.skill)!.key) - order.indexOf(areaOf(b.skill)!.key))
-    .map((t) => ({ track: t, level: skillStatus(p, t.skill).next, review: false }))
-    .filter((x): x is { track: SkillTrack; level: PracticeLevel; review: boolean } => x.level !== null && !p.reviews[practiceId(x.track.skill, x.level)]);
+    .map((t) => ({ track: t, level: skillStatus(p, t.skill).next }))
+    .filter((x): x is { track: SkillTrack; level: PracticeLevel } => x.level !== null && !p.reviews[practiceId(x.track.skill, x.level)])
+    .map((x) => ({ type: "skill", track: x.track, level: x.level, review: false }));
   return [...due, ...levelUps];
 }
 
@@ -147,9 +156,11 @@ export function buildPath(profile: LearnProfile, p: LearnProgress, today: Day, o
   const size = Math.max(1, profile.daily);
   const pages = Math.max(1, opts.pages ?? 1);
   const lessons = nextTracks(profile, p, today, tracks);
-  const queue = practiceQueue(p, today, profile, tracks);
+  const queue = practiceQueue(p, today, profile, tracks, library);
   const usedBooks = new Set<string>();
   const items: PathItem[] = [];
+  const fromQueue = (q: Queued, tag: string): PathItem =>
+    q.type === "skill" ? practiceItem(q.track, q.level, q.review, tag) : { kind: "book-review", key: `r:${q.lesson.id}:${tag}`, lesson: q.lesson, book: bookOf(q.lesson) };
   const practiceItem = (track: SkillTrack, level: PracticeLevel, review: boolean, tag: string): PathItem => ({
     kind: "skill-practice",
     key: `p:${practiceId(track.skill, level)}:${tag}`,
@@ -167,7 +178,7 @@ export function buildPath(profile: LearnProfile, p: LearnProgress, today: Day, o
       items.push({ kind: "skill-lesson", key: `s:${track.skill}`, track, area: areaOf(track.skill)! });
       if (i % 2 === 1) {
         const q = queue.shift();
-        items.push(q ? practiceItem(q.track, q.level, q.review, `${page}:${i}`) : practiceItem(track, 2, false, `${page}:${i}`));
+        items.push(q ? fromQueue(q, `${page}:${i}`) : practiceItem(track, 2, false, `${page}:${i}`));
         if (!libraryPlaced) {
           const pick = libraryFor(set.slice(0, i + 1).map((t) => t.skill), p, today, library, usedBooks);
           if (pick) {
@@ -182,7 +193,7 @@ export function buildPath(profile: LearnProfile, p: LearnProgress, today: Day, o
   }
   if (!items.length) {
     // Every lesson learned: keep climbing levels and reviewing, then say so.
-    for (const q of queue.slice(0, size)) items.push(practiceItem(q.track, q.level, q.review, "all"));
+    for (const q of queue.slice(0, size)) items.push(fromQueue(q, "all"));
     items.push({ kind: "caught-up", key: "done:all", page: 0, done: 0, total: 0, more: false });
   }
   return items;

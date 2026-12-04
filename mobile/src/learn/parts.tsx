@@ -10,7 +10,8 @@ import { useLocale, useT } from "../i18n";
 import { fonts, HIT, lift, radius, useTheme } from "../theme";
 import { Press } from "../ui/press";
 import { T } from "../ui/text";
-import { iconOf, ON_TONE, STORY_RING, tone } from "./tones";
+import { areaLook, bookLook, type Look } from "./areas";
+import { iconOf, inkOf, ON_TONE, STORY_RING, tone } from "./tones";
 
 /** A shared Text in the current language. */
 export function useTx() {
@@ -37,18 +38,20 @@ export function ToneFill({ tone: t, deep, sheen = true }: { tone: Tone | undefin
 }
 
 /**
- * A book's round avatar: its tone and its icon. `ring` draws the story ring
- * round it: a gradient when the story is new, a quiet line once watched.
+ * A round avatar on a tone with its icon: a book, or a skill area. `ring`
+ * draws a ring round it: the story gradient while a book's story is new, a
+ * quiet line once watched, or (for a skill area) a progress arc in the tone's
+ * ink over a quiet track, from the top and clockwise in either language.
  */
-export const BookAvatar = React.memo(function BookAvatar({ book, size = 40, ring = "none" }: { book: Pick<Book, "tone" | "icon"> | undefined; size?: number; ring?: "new" | "seen" | "none" }) {
+export const ToneAvatar = React.memo(function ToneAvatar({ look, size = 40, ring = "none", progress = 0 }: { look: Look; size?: number; ring?: "new" | "seen" | "none" | "progress"; progress?: number }) {
   const { c } = useTheme();
-  const Icon = iconOf(book?.icon);
+  const Icon = look.icon;
   const gap = ring === "none" ? 0 : Math.max(2.5, size * 0.05);
-  const stroke = ring === "new" ? Math.max(2.5, size * 0.045) : Math.max(1.5, size * 0.025);
+  const stroke = ring === "new" || ring === "progress" ? Math.max(2.5, size * 0.05) : Math.max(1.5, size * 0.025);
   const outer = size + (gap + stroke) * 2;
   const inner = (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: tone(book?.tone).via }}>
-      <ToneFill tone={book?.tone} />
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: tone(look.tone).via }}>
+      <ToneFill tone={look.tone} />
       {/* In a View: on the web a bare <svg> would paint under the absolutely placed gradient. */}
       <View>
         <Icon size={Math.round(size * 0.46)} color={ON_TONE.text} strokeWidth={size > 60 ? 1.8 : 2} />
@@ -57,21 +60,42 @@ export const BookAvatar = React.memo(function BookAvatar({ book, size = 40, ring
   );
   if (ring === "none") return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{inner}</View>;
   const r = (outer - stroke) / 2;
+  const len = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(1, progress));
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: outer, height: outer, alignItems: "center", justifyContent: "center" }}>
-      <Svg width={outer} height={outer} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <SvgGradient id="ring" x1="0" y1="1" x2="1" y2="0">
-            <Stop offset="0" stopColor={STORY_RING[0]} />
-            <Stop offset="0.5" stopColor={STORY_RING[1]} />
-            <Stop offset="1" stopColor={STORY_RING[2]} />
-          </SvgGradient>
-        </Defs>
-        <Circle cx={outer / 2} cy={outer / 2} r={r} stroke={ring === "new" ? "url(#ring)" : c.hairlineStrong} strokeWidth={stroke} fill="none" />
-      </Svg>
+      {ring === "progress" ? (
+        // A physical rotation: the arc starts at the top in both directions (a clock face is never mirrored).
+        <Svg width={outer} height={outer} style={[StyleSheet.absoluteFill, { transform: [{ rotate: "-90deg" }] }]}>
+          <Circle cx={outer / 2} cy={outer / 2} r={r} stroke={c.hairlineStrong} strokeWidth={stroke} fill="none" />
+          {p > 0 ? <Circle cx={outer / 2} cy={outer / 2} r={r} stroke={inkOf(look.tone, c)} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - Math.max(p, 0.04))} /> : null}
+        </Svg>
+      ) : (
+        <Svg width={outer} height={outer} style={StyleSheet.absoluteFill}>
+          <Defs>
+            <SvgGradient id="ring" x1="0" y1="1" x2="1" y2="0">
+              <Stop offset="0" stopColor={STORY_RING[0]} />
+              <Stop offset="0.5" stopColor={STORY_RING[1]} />
+              <Stop offset="1" stopColor={STORY_RING[2]} />
+            </SvgGradient>
+          </Defs>
+          <Circle cx={outer / 2} cy={outer / 2} r={r} stroke={ring === "new" ? "url(#ring)" : c.hairlineStrong} strokeWidth={stroke} fill="none" />
+        </Svg>
+      )}
       {inner}
     </View>
   );
+});
+
+/** A book's round avatar: its tone and its icon, with its story ring. */
+export const BookAvatar = React.memo(function BookAvatar({ book, size = 40, ring = "none" }: { book: Pick<Book, "tone" | "icon"> | undefined; size?: number; ring?: "new" | "seen" | "none" }) {
+  const look = React.useMemo(() => bookLook(book), [book]);
+  return <ToneAvatar look={look} size={size} ring={ring} />;
+});
+
+/** A skill area's round avatar, with a ring of progress when `progress` is given (0–1). */
+export const AreaAvatar = React.memo(function AreaAvatar({ areaKey, size = 40, progress }: { areaKey: string; size?: number; progress?: number }) {
+  return <ToneAvatar look={areaLook(areaKey)} size={size} ring={progress === undefined ? "none" : "progress"} progress={progress} />;
 });
 
 /** A small ring of progress (lessons read of a book): a track and an arc that starts at the top. */
@@ -100,23 +124,24 @@ export function ReadTick({ size = 22 }: { size?: number }) {
 }
 
 /**
- * A lesson as a thumbnail: its cover slide in miniature (the book's tone, the
- * lesson's short title, big and bold), 4:5, with a read tick in the corner.
+ * A lesson as a thumbnail: its cover slide in miniature (the tone of its skill
+ * area or book, the lesson's short title, big and bold), 4:5, with a read tick
+ * in the corner.
  */
-export const LessonThumb = React.memo(function LessonThumb({ lesson, book, width, read, onPress, label }: { lesson: Lesson; book: Book | undefined; width: number; read?: boolean; onPress?: () => void; label?: string }) {
+export const LessonThumb = React.memo(function LessonThumb({ lesson, look, width, read, onPress, label }: { lesson: Lesson; look: Look; width: number; read?: boolean; onPress?: () => void; label?: string }) {
   const tx = useTx();
   const fam = useFamily();
   const { rtl } = useLocale();
   const { c } = useTheme();
   const height = Math.round((width * 5) / 4);
-  const Icon = iconOf(book?.icon);
+  const Icon = look.icon;
   const title = tx(lesson.title);
   const size = Math.max(12, Math.min(19, Math.round(width / (title.length > 22 ? 8.4 : 7.2))));
-  const frame = { width, height, borderRadius: 16, backgroundColor: tone(book?.tone).via };
+  const frame = { width, height, borderRadius: 16, backgroundColor: tone(look.tone).via };
   const inner = (
     <>
       <View style={[StyleSheet.absoluteFill, { borderRadius: 16, overflow: "hidden" }]}>
-        <ToneFill tone={book?.tone} />
+        <ToneFill tone={look.tone} />
         <View style={{ position: "absolute", top: -width * 0.18, end: -width * 0.2, opacity: 0.16 }}>
           <Icon size={width * 0.9} color="#FFFFFF" strokeWidth={1.4} />
         </View>
@@ -155,7 +180,7 @@ export const LessonThumb = React.memo(function LessonThumb({ lesson, book, width
 export const BookCover = React.memo(function BookCover({ book, width, read, onPress }: { book: Book; width: number; read: number; onPress: () => void }) {
   const tx = useTx();
   const fam = useFamily();
-  const t = useT("mobile.learn.explore");
+  const t = useT("mobile.learn.library");
   const { rtl } = useLocale();
   const { c } = useTheme();
   const height = Math.round(width * 1.32);
@@ -242,12 +267,12 @@ export function SectionTitle({ children, style, right }: { children: React.React
 }
 
 /** A grid of lesson thumbnails, three across. */
-export function ThumbGrid({ lessons, width, seen, gap = 6, onOpen, labelFor }: { lessons: { lesson: Lesson; book: Book | undefined }[]; width: number; seen: Record<string, string>; gap?: number; onOpen: (lessonId: string) => void; labelFor?: (l: Lesson, i: number) => string }) {
+export function ThumbGrid({ lessons, width, seen, gap = 6, onOpen, labelFor }: { lessons: { lesson: Lesson; look: Look }[]; width: number; seen: Record<string, string>; gap?: number; onOpen: (lessonId: string) => void; labelFor?: (l: Lesson, i: number) => string }) {
   const w = Math.floor((width - gap * 2) / 3);
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap }}>
-      {lessons.map(({ lesson, book }, i) => (
-        <LessonThumb key={lesson.id} lesson={lesson} book={book} width={w} read={Boolean(seen[lesson.id])} onPress={() => onOpen(lesson.id)} label={labelFor?.(lesson, i)} />
+      {lessons.map(({ lesson, look }, i) => (
+        <LessonThumb key={lesson.id} lesson={lesson} look={look} width={w} read={Boolean(seen[lesson.id])} onPress={() => onOpen(lesson.id)} label={labelFor?.(lesson, i)} />
       ))}
     </View>
   );

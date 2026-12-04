@@ -44,6 +44,8 @@ function Shell() {
       <Stack screenOptions={{ headerShown: false, animation: "fade", contentStyle: { backgroundColor: c.canvas } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ animation: "fade", gestureEnabled: false }} />
+        <Stack.Screen name="area/[areaKey]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="skill/[skillKey]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="book/[bookId]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="lesson/[lessonId]" options={{ animation: "slide_from_right" }} />
         {/* Stories open over the feed: a transparent modal, so swiping one down reveals Home underneath. */}

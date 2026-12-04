@@ -2,8 +2,10 @@ import * as React from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import Animated, { Easing, FadeIn, FadeOut, interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
-import { Bookmark, BookOpen, Check, ChevronDown, Ellipsis, Heart, Send, ShieldCheck, Target } from "lucide-react-native";
+import { Bookmark, BookOpen, Check, ChevronDown, ChevronsUp, Ellipsis, Heart, Library, Send, ShieldCheck, Target } from "lucide-react-native";
 import type { Book, Lesson } from "../../../src/lib/learn";
+import type { DomainDef, SubSkillDef } from "../../../src/lib/framework/types";
+import { text, trackOf, type PracticeLevel } from "../../../src/lib/learn/skills";
 import { useLocale, useT } from "../i18n";
 import { HIT, radius, spring, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
@@ -11,9 +13,11 @@ import { Burst } from "../ui/motion";
 import { Press } from "../ui/press";
 import { Sheet } from "../ui/sheet";
 import { T } from "../ui/text";
+import { areaLook, type SlideSource } from "./areas";
 import { announceSlide, Carousel, type CarouselHandle } from "./carousel";
-import { BookAvatar, useFamily, useTx } from "./parts";
-import { PracticeCard } from "./practice";
+import { AreaAvatar, BookAvatar, useFamily, useTx } from "./parts";
+import { PracticeCard, useBookPractice, useSkillPractice } from "./practice";
+import { LevelChip } from "./skill-parts";
 import { shareText } from "./share";
 import { SlideView, slideText } from "./slides";
 import { useLearnActions } from "./state";
@@ -24,7 +28,14 @@ export const POST_RADIUS = 24;
 
 export interface LessonPostProps {
   lesson: Lesson;
-  book: Book | undefined;
+  /** A book lesson: its book. */
+  book?: Book;
+  /** A skill lesson: its area and sub-skill (from the framework), and the person's practice level in it. */
+  area?: DomainDef;
+  sub?: SubSkillDef;
+  level?: 0 | PracticeLevel;
+  /** In the path, a book lesson that builds a skill being learned: that sub-skill's name ("From the library · builds …"). */
+  builds?: string;
   /** The row the post spans (the screen, or the feed's column on a wide screen). */
   rowWidth: number;
   liked: boolean;
@@ -36,22 +47,30 @@ export interface LessonPostProps {
 }
 
 /**
- * A lesson as a post: the book at the top, the slides as a carousel of 4:5
- * cards with a counter and dots, double tap to like, then like, practise,
- * share and save, and the takeaway as the caption. There are no counts of any
- * kind: a like is for the reader alone.
+ * A lesson as a post: where it comes from at the top (a skill lesson: the
+ * area's avatar, the area and the sub-skill, a level chip; a book lesson: the
+ * book), the slides as a carousel of 4:5 cards with a counter and dots,
+ * double tap to like, then like, practise, share and save, and the takeaway
+ * as the caption. There are no counts of any kind: a like is for the reader
+ * alone.
  *
- * Read when the last slide is reached. Memoised: the feed re-renders a post
- * only when its own state changes.
+ * Learned when the last slide is reached (a skill lesson's id is its sub-skill
+ * key). Memoised: the feed re-renders a post only when its own state changes.
  */
-export const LessonPost = React.memo(function LessonPost({ lesson, book, rowWidth, liked, saved, seen, tried, answer }: LessonPostProps) {
+export const LessonPost = React.memo(function LessonPost({ lesson, book, area, sub, level = 0, builds, rowWidth, liked, saved, seen, tried, answer }: LessonPostProps) {
+  const skill = React.useMemo(() => (area && sub ? { area, sub, level } : undefined), [area, sub, level]);
   const { c } = useTheme();
   const tx = useTx();
   const { rtl } = useLocale();
   const t = useT("mobile.learn.post");
   const tp = useT("mobile.learn.practice");
+  const tl = useT("mobile.learn.levels");
   const actions = useLearnActions();
+  const bookProps = useBookPractice();
+  const skillProps = useSkillPractice();
   const count = lesson.slides.length;
+  const source = React.useMemo<SlideSource | undefined>(() => (skill ? { tone: areaLook(skill.area.key).tone, title: text(skill.area.name) } : book), [skill, book]);
+  const owner = skill ? tx(skill.sub.name) : tx(book?.title);
   const cardW = rowWidth - POST_INSET * 2;
   const cardH = Math.round((cardW * 5) / 4);
   const [index, setIndex] = React.useState(0);
@@ -101,63 +120,104 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, rowWidt
 
   const share = React.useCallback(async () => {
     setMenu(false);
-    const from = t("shareFrom", { book: tx(book?.title), author: book?.author ?? "" });
+    const from = skill ? t("shareSkill", { skill: tx(skill.sub.name) }) : t("shareFrom", { book: tx(book?.title), author: book?.author ?? "" });
     const message = `${title}\n\n${tx(lesson.takeaway)}\n\n${from}, ${t("shareVia")}`;
     const r = await shareText(message, title);
     if (r === "copied") {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     }
-  }, [t, tx, book, title, lesson.takeaway]);
+  }, [t, tx, book, skill, title, lesson.takeaway]);
 
   const onTry = React.useCallback(() => actions.tryIt(lesson.id), [actions, lesson.id]);
   const renderSlide = React.useCallback(
-    (i: number) => <SlideView slide={lesson.slides[i]!} book={book} seed={lesson.id} width={cardW} height={cardH} tried={tried} onTry={onTry} />,
-    [lesson, book, cardW, cardH, tried, onTry],
+    (i: number) => <SlideView slide={lesson.slides[i]!} book={source} seed={lesson.id} width={cardW} height={cardH} tried={tried} onTry={onTry} />,
+    [lesson, source, cardW, cardH, tried, onTry],
   );
 
   const current = lesson.slides[index];
   const value = `${t("slideOf", { n: index + 1, total: count })}. ${current ? slideText(current, tx) : ""}`;
-  const openBook = () => {
+  const openOwner = () => {
     setMenu(false);
-    if (book) router.push(`/book/${book.id}`);
+    if (skill) router.push(`/skill/${skill.sub.key}`);
+    else if (book) router.push(`/book/${book.id}`);
   };
+  // The practise sheet: a skill lesson's Developing level, or the book lesson's question.
+  const track = skill ? trackOf(skill.sub.key) : undefined;
+  const practiceProps = skill ? (track ? skillProps(track, 2, false) : null) : bookProps(lesson, book, false);
 
   return (
     <View style={{ width: rowWidth, gap: 10 }} testID={`post-${lesson.id}`}>
-      {/* The book */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: POST_INSET + 2 }}>
-        <Press onPress={openBook} depth={0.97} accessibilityLabel={`${tx(book?.title)}, ${book?.author ?? ""}. ${t("openBook")}`} style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1, minHeight: HIT }}>
-          <BookAvatar book={book} size={36} ring="seen" />
-          <View style={{ flex: 1, gap: 1 }}>
-            <T variant="subhead" numberOfLines={1}>
-              <BookTitle text={tx(book?.title)} variant="subhead" />
-            </T>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <T variant="footnote" tone="tertiary" latin numberOfLines={1} style={{ flexShrink: 1 }}>
-                {book?.author}
+      {builds ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: POST_INSET + 4, marginBottom: -2 }} testID={`library-${lesson.id}`}>
+          <Library size={15} color={c.accentText} strokeWidth={2.2} />
+          <T variant="footnote" tone="accentText" numberOfLines={1} style={{ flex: 1 }}>
+            {t("fromLibrary", { skill: builds })}
+          </T>
+        </View>
+      ) : null}
+      {skill ? (
+        /* The skill: its area, the sub-skill, and where you are in it */
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: POST_INSET + 2 }}>
+          <Press onPress={openOwner} depth={0.97} accessibilityLabel={`${tx(skill.area.name)}, ${owner}. ${t("openSkill")}`} style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1, minHeight: HIT }}>
+            <AreaAvatar areaKey={skill.area.key} size={36} />
+            <View style={{ flex: 1, gap: 1 }}>
+              <T variant="subhead" numberOfLines={1}>
+                <BookTitle text={tx(skill.area.name)} variant="subhead" />
               </T>
-              <T variant="footnote" tone="tertiary">
-                ·
-              </T>
-              <T variant="footnote" tone="tertiary" numberOfLines={1}>
-                {t("minutes", { count: lesson.minutes })}
-              </T>
-              {seen ? (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }} accessibilityLabel={t("read")}>
-                  <T variant="footnote" tone="tertiary">
-                    ·
-                  </T>
-                  <Check size={13} color={c.success} strokeWidth={3} />
-                </View>
-              ) : null}
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <T variant="footnote" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {owner}
+                </T>
+                <T variant="footnote" tone="tertiary">
+                  ·
+                </T>
+                <T variant="footnote" tone="tertiary" numberOfLines={1}>
+                  {t("minutes", { count: lesson.minutes })}
+                </T>
+              </View>
             </View>
-          </View>
-        </Press>
-        <Press onPress={() => setMenu(true)} accessibilityLabel={t("more")} depth={0.9} style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center", borderRadius: HIT / 2 }}>
-          <Ellipsis size={22} color={c.secondary} strokeWidth={2.2} />
-        </Press>
-      </View>
+          </Press>
+          <LevelChip level={skill.level} learned={seen} areaKey={skill.area.key} />
+          <Press onPress={() => setMenu(true)} accessibilityLabel={t("more")} depth={0.9} style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center", borderRadius: HIT / 2, marginStart: -4 }}>
+            <Ellipsis size={22} color={c.secondary} strokeWidth={2.2} />
+          </Press>
+        </View>
+      ) : (
+        /* The book */
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: POST_INSET + 2 }}>
+          <Press onPress={openOwner} depth={0.97} accessibilityLabel={`${tx(book?.title)}, ${book?.author ?? ""}. ${t("openBook")}`} style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1, minHeight: HIT }}>
+            <BookAvatar book={book} size={36} ring="seen" />
+            <View style={{ flex: 1, gap: 1 }}>
+              <T variant="subhead" numberOfLines={1}>
+                <BookTitle text={tx(book?.title)} variant="subhead" />
+              </T>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <T variant="footnote" tone="tertiary" latin numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {book?.author}
+                </T>
+                <T variant="footnote" tone="tertiary">
+                  ·
+                </T>
+                <T variant="footnote" tone="tertiary" numberOfLines={1}>
+                  {t("minutes", { count: lesson.minutes })}
+                </T>
+                {seen ? (
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }} accessibilityLabel={t("read")}>
+                    <T variant="footnote" tone="tertiary">
+                      ·
+                    </T>
+                    <Check size={13} color={c.success} strokeWidth={3} />
+                  </View>
+                ) : null}
+              </View>
+            </View>
+          </Press>
+          <Press onPress={() => setMenu(true)} accessibilityLabel={t("more")} depth={0.9} style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center", borderRadius: HIT / 2 }}>
+            <Ellipsis size={22} color={c.secondary} strokeWidth={2.2} />
+          </Press>
+        </View>
+      )}
 
       {/* The slides */}
       <View style={{ width: rowWidth, height: cardH }}>
@@ -222,21 +282,21 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, rowWidt
       {/* The caption */}
       <View style={{ paddingHorizontal: POST_INSET + 4, gap: 8 }}>
         <T variant="callout">
-          <BookTitle text={tx(book?.title)} />
+          <BookTitle text={owner} />
           {"  "}
           {tx(lesson.takeaway)}
         </T>
         {lesson.caution ? <Caution text={tx(lesson.caution)} label={t("useItWell")} /> : null}
       </View>
 
-      <Sheet visible={menu} onClose={() => setMenu(false)} title={title} subtitle={`${tx(book?.title)} · ${book?.author ?? ""}`}>
+      <Sheet visible={menu} onClose={() => setMenu(false)} title={title} subtitle={skill ? `${owner} · ${tx(skill.area.name)}` : `${tx(book?.title)} · ${book?.author ?? ""}`}>
         <View style={{ gap: 4 }}>
-          <MenuRow icon={BookOpen} label={t("openBook")} onPress={openBook} />
+          {skill ? <MenuRow icon={ChevronsUp} label={t("openSkill")} onPress={openOwner} /> : <MenuRow icon={BookOpen} label={t("openBook")} onPress={openOwner} />}
           <MenuRow icon={Send} label={t("share")} onPress={() => void share()} />
         </View>
       </Sheet>
-      <Sheet visible={practice} onClose={() => setPractice(false)} title={tp("sheetTitle")} subtitle={title}>
-        <PracticeCard lesson={lesson} book={book} review={false} variant="plain" answered={answer} />
+      <Sheet visible={practice} onClose={() => setPractice(false)} title={tp("sheetTitle")} subtitle={skill ? `${title} · ${tl("practice2")}` : title}>
+        {practiceProps ? <PracticeCard {...practiceProps} variant="plain" answered={answer} /> : <View />}
       </Sheet>
     </View>
   );

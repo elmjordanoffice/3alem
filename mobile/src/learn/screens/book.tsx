@@ -10,6 +10,7 @@ import { Button } from "../../ui/button";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
 import { BookAvatar, ScreenBar, SectionTitle, ThumbGrid, ToneFill, useTx } from "../parts";
+import { bookLook } from "../areas";
 import { useLearn } from "../state";
 import { ON_TONE, tone } from "../tones";
 import { FEED_MAX } from "./home";
@@ -130,7 +131,7 @@ export function BookScreen() {
 
           <SectionTitle style={{ marginTop: 6 }}>{t("grid")}</SectionTitle>
           <ThumbGrid
-            lessons={book.lessons.map((lesson) => ({ lesson, book }))}
+            lessons={book.lessons.map((lesson) => ({ lesson, look: bookLook(book) }))}
             width={colW}
             seen={progress.seen}
             onOpen={(id) => router.push(`/lesson/${id}`)}

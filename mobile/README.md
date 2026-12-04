@@ -7,11 +7,12 @@ light theme. By default the app follows the phone's light or dark setting; a
 sun/moon switch on Home flips it in one tap, and You → Theme offers Auto, Light
 or Dark (the choice is kept on the device).
 
-- **Aalim Learn**, what the app opens on: an Instagram-style feed of short,
-  swipeable slide lessons from well-known books on negotiation, influence,
-  power, money, habits and focus, with book stories, practice questions and a
-  profile. Everything stays on the device and it needs no server. See
-  [Learn](#learn) below.
+- **Aalim Learn**, what the app opens on: it teaches **Aalim's skills**, the
+  same competency framework the desktop assessment measures, as paths with
+  levels, in an Instagram-style feed of short, swipeable slide lessons with
+  practice at three levels. The twelve books are one part of it, the Library.
+  Everything stays on the device and it needs no server. See [Learn](#learn)
+  below.
 - **The candidate journey**: a week at a fictional company, one scene at a
   time, as a vertical stack of cards you swipe up through. Reached from an
   invitation link (`/a/<token>`) or by pasting one on `/invite`.
@@ -66,27 +67,32 @@ src/
   app/                 expo-router routes
     _layout.tsx        fonts, splash, providers (theme, locale, session, Learn, gestures), the root stack
     (tabs)/            Learn's tabs under the floating tab bar (the first run goes to /onboarding)
-      index.tsx        Home: streak, stories rail, today, the feed
-      explore.tsx      search, goals, book covers
-      practice.tsx     due reviews and unpractised lessons, one card at a time
-      you.tsx          profile, stats, saved and liked, settings
-    onboarding.tsx     three skippable steps (?edit=1 from You)
+      index.tsx        Home, your path: streak, your skill areas, today, the path
+      skills.tsx       the eight skill areas, in your path's order
+      library.tsx      the books: stories rail, search, topics, book covers
+      you.tsx          profile, stats, your areas, saved and liked, settings
+    onboarding.tsx     three skippable steps (?edit=1 from You; &step=2 opens on the skill areas)
+    area/[areaKey].tsx an area of the framework, like a profile, with its sub-skills
+    skill/[skillKey].tsx  a sub-skill: your level, the five levels, the lesson, three practice levels, books
     story/[bookId].tsx a book's story, full screen (a transparent modal over the feed)
     book/[bookId].tsx  a book, like a profile
-    lesson/[lessonId].tsx  one lesson: the post and its practice
+    lesson/[lessonId].tsx  one lesson (a skill's, by its sub-skill key, or a book's): the post and its practice
     invite.tsx         paste an invitation link, or continue the saved one
     a/[token].tsx      deep / universal link → save token → /assessment
     assessment.tsx     the journey: one screen per server view, inside <Flow>
-  learn/               Aalim Learn (lessons and logic shared from ../src/lib/learn)
-    state.tsx          LearnProvider: profile and progress on the device
-    tones.ts           the six book tones, their icons, the story ring
+  learn/               Aalim Learn (skills, lessons and logic shared from ../src/lib/learn and ../src/lib/framework)
+    state.tsx          LearnProvider: profile (role, focus, goals, lessons a day) and progress on the device
+    tones.ts           the six tones, the books' icons, the story ring
+    areas.ts           each skill area's tone and icon; where a lesson comes from (originOf)
     slides.tsx, fit.tsx  one design per slide kind; text kept inside its card
     carousel.tsx(.web) a post's horizontal slides (direction-aware), double tap to like
-    post.tsx           a lesson as a post: header, carousel, actions, caption
-    practice.tsx       a practice question; caught-up.tsx, the end of a set
-    stories.tsx        the stories rail; parts.tsx: avatars, covers, thumbnails
+    post.tsx           a lesson as a post: its skill area or book, carousel, actions, caption
+    practice.tsx       a practice question (a book's, or a skill's practice level) and the level-up moment
+    skill-parts.tsx    level chip, the areas rail, area cards, sub-skill rows, the level ladder, practice levels
+    caught-up.tsx      the end of a set; stories.tsx: the books' stories rail
+    parts.tsx          avatars (tone, book, area with a progress ring), covers, thumbnails, screen bar
     tab-bar.tsx        the floating tab bar; share.ts: the share sheet, or the clipboard
-    screens/           home, explore, practice-tab, you, onboarding, story, book, lesson
+    screens/           home, skills, area, skill, library, you, onboarding, story, book, lesson
   api/                 client.ts (fetch, timeouts, errors, link parsing), types.ts
   state/
     session.tsx        token + API base URL
@@ -119,36 +125,71 @@ src/
 
 ## Learn
 
-Short lessons from well-known books, written in our own words (each credits
-its book and author), read as a feed of slide posts. The books, the lessons
-and all of the feed's logic come from the web app's `src/lib/learn` (pure
-TypeScript, imported directly; Metro watches it): `BOOKS`, `LESSONS`,
-`bookOf`, `searchLessons` and `publishedLabel`, and from `feed.ts`
-`buildFeed`, `markSeen`, `recordAnswer`, `markStory`, `toggle`, `streak`,
-`stats`, `dueReviews` and `DAILY_OPTIONS`. A book without lessons is still
-being written and stays hidden, so every screen works with one book or twelve.
+The desktop app is Aalim's skills assessment; the phone app is for learning,
+and it teaches the skills of the same competency framework the desktop
+measures. Each of the eight non-technical areas (communication, critical
+thinking, judgment, leadership, management, collaboration, product thinking,
+adaptability) is a path of sub-skills, and each sub-skill is a **skill
+track**: a lesson (Aalim's own teaching, built on the framework's behavioural
+anchors) and practice at three levels named after the framework's own:
+Developing, Proficient and Advanced. Expert, the fifth, is never claimed from
+practice; the app says so and points to a real assessment on the desktop app.
+The twelve books are one part of the app, the **Library**, and a book lesson
+that builds a skill you're learning shows up beside it ("From the library ·
+builds Listening").
 
-- **Onboarding** (first run, skippable): what you do (one role), what you want
-  to get better at (at least one goal), how many lessons a day (3, 5 or 8;
-  five by default). Editable from You.
-- **Home**: the logo and a kind streak chip (one rest day a week is forgiven;
-  the copy never talks of loss), the stories rail (a gradient ring while a
-  book's story is new, a quiet one once watched), "x of N lessons" today, then
-  the feed: lesson posts, a practice question after every second lesson (a due
-  review first), and "You're all caught up" at the end of the set, with
-  practise what's due, keep going (one more page, only when asked) and explore
-  books. Pull to refresh re-reads the day. Due practice comes from a snapshot
-  taken when the feed is built, so answering a review never swaps out the card
-  you just answered.
-- **A post**: the book, the slides as a carousel of 4:5 cards with a "2/6"
-  pill and dots, double tap to like (a heart blooms where you tapped, with a
-  light haptic), like, practise (a sheet), share (the system share sheet with
-  the title, the takeaway and "via Aalim"; the clipboard on a browser without
-  one) and save, the takeaway as the caption, and "Use it well" when the lesson
-  has a caution. A lesson is read once its last slide is reached. Nothing is
-  ever counted.
+All the logic is shared with the web app and imported directly (pure
+TypeScript; Metro watches `src/lib/learn` and `src/lib/framework`):
+
+- `src/lib/learn/skills`: `SKILL_AREAS` (from the framework), `ALL_TRACKS`,
+  `trackOf`, `tracksIn`, `subSkillOf`, `areaOf`, `levelName`, `practiceId`,
+  `ROLE_FOCUS`, `suggestedFocus`, `text`.
+- `src/lib/learn/path.ts`: `buildPath` (the day's path), `skillStatus`,
+  `areaProgress`, `pathAreas`, `goalsForFocus`, `practiceFor`.
+- `src/lib/learn/book-skills.ts`: `bookLessonsFor` (books that go deeper).
+- `src/lib/learn/feed.ts`: `markSeen`, `recordAnswer`, `markStory`, `toggle`,
+  `streak`, `stats`, `dayKey`, `DAILY_OPTIONS`; `src/lib/learn`: `BOOKS`,
+  `LESSONS`, `bookOf`, `searchLessons`, `publishedLabel`.
+- `src/lib/framework/data.ts`: area and sub-skill names, descriptions, "what
+  great looks like", the five level anchors and `LEVEL_NAMES` (bilingual).
+
+Skill tracks are being written; a sub-skill without one is still shown (its
+name, description and levels, "Coming soon"), and every screen works with one
+track or all 42. A book without lessons stays hidden.
+
+- **Onboarding** (first run, skippable): what you do (one role); what you want
+  to get better at: the eight skill areas with the framework's names and
+  one-line descriptions, the role's three (`suggestedFocus`) picked to start
+  with, one to three allowed; how many lessons a day (3, 5 or 8; five by
+  default). Saves `focus`, and `goals = goalsForFocus(focus)` for the Library.
+  Editable from You. A profile saved before skills existed has no focus: the
+  path follows the role, and You offers to choose one.
+- **Home, your path**: the logo, the sun/moon switch and a kind streak chip
+  (one rest day a week is forgiven; the copy never talks of loss); a rail of
+  your skill areas in path order (each a round avatar on its tone with its
+  icon, inside a ring of progress from `areaProgress`) that opens the area;
+  "x of N lessons" today; then the path from `buildPath`: skill lesson posts
+  (the area's avatar and name, the sub-skill, a level chip from
+  `skillStatus`), a practice card after every second lesson labelled with its
+  level ("Developing practice", "Proficient practice", "Advanced practice", or
+  "Review · …"), one library post a day, and "You're all caught up" (keep
+  going, explore skills, open the library). Answers are recorded with
+  `recordAnswer(progress, practiceId(skill, level), …)`; reaching a new level
+  gets a short celebration (a badge on the area's tone pops and bursts, the
+  practice steps fill; a fade under reduced motion). Pull to refresh re-reads
+  the day. Practice comes from a snapshot of the review log taken when the
+  path is built, so answering never swaps out the card you just answered.
+- **A post**: where it comes from (a skill's area, or a book), the slides as a
+  carousel of 4:5 cards with a "2/6" pill and dots, double tap to like (a
+  heart blooms where you tapped, with a light haptic), like, practise (a
+  sheet: a skill's Developing level, or the book lesson's question), share
+  (the system share sheet with the title, the takeaway and "via Aalim"; the
+  clipboard on a browser without one) and save, the takeaway as the caption,
+  and "Use it well" when the lesson has a caution. A lesson is learned once
+  its last slide is reached (`markSeen` with the lesson id; a skill lesson's id
+  is its sub-skill key). Nothing is ever counted.
 - **Slides**, one design per kind: cover (the tone, the lesson's scene art, a
-  kicker pill, a very large title, the book at the foot), idea (on a lifted
+  kicker pill, a very large title, the area or book at the foot), idea (on a lifted
   surface over the tone), steps (big numerals), contrast ("Instead of", muted
   with ✕, above "Try" on the tone with ✓), script (a chat: them on the reading
   start, you on the end), rule (one bold statement on the tone) and apply ("I'll
@@ -173,26 +214,56 @@ being written and stays hidden, so every screen works with one book or twelve.
   unwatched book's story follows. With a screen reader on, pages never advance
   by themselves and there are Previous and Next buttons; on the web, arrows,
   space and Escape.
-- **Explore**: search in either language, goal chips, the books as covers with
-  a small ring of lessons read. **Book**: like a profile (avatar → story;
-  lessons, read and minutes; the big idea; "How we read this book" when the
-  book has a note; the lessons as a grid of covers). **Practice**: due reviews,
-  then lessons read but not yet practised, one full card at a time in the
-  deck's pager. **You**: an initials avatar with an optional name; lessons
-  read, books, day streak and practice accuracy; saved and liked; and the
-  settings (role and goals, lessons a day, language, theme, "I have an
-  invitation", "About these lessons", reset progress).
-- **Healthy by design** (D-059): nothing social is counted, the feed ends and
+- **Skills**: the eight areas in your path's order (your focus first, marked
+  "Your focus"), each a card on its tone with its icon in a ring of progress,
+  the framework's name and description, and "x of y learned · z at
+  Proficient+". **Area** (`/area/[areaKey]`): like a profile (the avatar in its
+  ring; skills, learned and Proficient+), the name and description, "Next
+  lesson", "What great looks like" (the framework's high level) on the tone,
+  and the sub-skills, each with its level chip and next step (learn, practise
+  at a level, done, or coming soon). **Sub-skill** (`/skill/[skillKey]`): the
+  name and description; "Your level" (the practice level from `skillStatus`,
+  named with `levelName`, with five steps whose fifth is only an outline); the
+  five framework levels as a path, reached ones filled, "You're here", each
+  anchor two lines and opening on a tap, and on Expert the honest note that
+  practice can't show it and a real assessment can, on Aalim's desktop app;
+  "Learn" (the lesson); three practice level cards, each locked until the one
+  before is passed (a question opens in place; a passed level shows a check
+  and comes back only when its review is due); "Go deeper" with the book
+  lessons from `bookLessonsFor`.
+- **Library**: the books' stories rail, search in either language, topic chips
+  (the ones that go with your focus first), the books as covers with a small
+  ring of lessons read. **Book**: like a profile (avatar → story; lessons, read
+  and minutes; the big idea; "How we read this book" when the book has a note;
+  the lessons as a grid of covers).
+- **You**: an initials avatar with an optional name; skills learned,
+  sub-skills at Proficient or above, day streak and practice accuracy; "Choose
+  what to focus on" when the profile has no focus; your areas with their
+  progress; saved and liked (skill and book lessons); and the settings (role
+  and focus, lessons a day, language, theme (Auto, Light or Dark), "I have an
+  invitation", "About these lessons", reset progress). "About these lessons":
+  skill lessons are Aalim's own teaching on its framework; book lessons are our
+  summaries of the books' ideas; practice levels are practice, not measured
+  levels.
+- **Area looks** (`learn/areas.ts`): each area takes one of the six book tones
+  (white on every stop and each tone's ink on the theme's surfaces pass AA in
+  light and dark) and a lucide icon: communication violet / message-circle,
+  critical thinking blue / brain, judgment plum / scale, leadership coral /
+  compass, management teal / list-checks, collaboration amber / users, product
+  thinking amber / lightbulb, adaptability violet / shuffle. The two pairs that
+  share a tone never sit side by side in any role's path order.
+- **Healthy by design** (D-059): nothing social is counted, the path ends and
   going further is a choice, the streak is kind, and there are no
   notifications.
 
 | Key | What |
 | --- | --- |
-| `aalim:learn:profile` | role, goals, lessons a day, name, onboarded |
-| `aalim:learn:progress` | `LearnProgress` from `src/lib/learn/feed.ts`: lessons read (by day), liked, saved, the practice schedule, stories watched, days learned |
+| `aalim:learn:profile` | role, focus (one to three skill areas; empty on profiles saved before skills), goals (from the focus, for the Library), lessons a day, name, onboarded |
+| `aalim:learn:progress` | `LearnProgress` from `src/lib/learn/feed.ts`: lessons learned (by day; skill lessons by sub-skill key), liked, saved, the review log (book lessons by id, skill practice by `practiceId(skill, level)`: the lesson id for Developing, `skill@3` and `skill@4`), stories watched, days learned |
 
-Days are local calendar days (`dayKey`). Today's answers, "I'll try it" and
-extra feed pages last for the session only.
+Days are local calendar days (`dayKey`). A practice level is reached by
+answering its question right, in order (`skillStatus`). Today's answers, "I'll
+try it" and extra pages of the path last for the session only.
 
 ### The deck
 

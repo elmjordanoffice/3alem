@@ -8,11 +8,11 @@ import { T } from "../ui/text";
 
 /**
  * The end of a daily set: a check that draws itself, "x of N today", and
- * three choices, none of them pushed: practise what's due, keep going (one
- * more page, only if there are lessons left), or explore the books. The feed
+ * three choices, none of them pushed: keep going (one more page, only if
+ * there are lessons left), explore the skills, or open the library. The feed
  * stops here; going further is the person's choice.
  */
-export const CaughtUpCard = React.memo(function CaughtUpCard({ done, total, more, practise, onPractise, onKeepGoing, onExplore }: { done: number; total: number; more: boolean; practise: boolean; onPractise: () => void; onKeepGoing: () => void; onExplore: () => void }) {
+export const CaughtUpCard = React.memo(function CaughtUpCard({ done, total, more, onKeepGoing, onSkills, onLibrary }: { done: number; total: number; more: boolean; onKeepGoing: () => void; onSkills: () => void; onLibrary: () => void }) {
   const { c } = useTheme();
   const t = useT("mobile.learn.caughtUp");
   const all = total === 0;
@@ -24,7 +24,7 @@ export const CaughtUpCard = React.memo(function CaughtUpCard({ done, total, more
       </View>
       <Entrance delay={120} y={8} style={{ alignItems: "center", gap: 8 }}>
         <T variant="displaySm" align="center" accessibilityRole="header">
-          {all ? t("allTitle") : t("title")}
+          {all ? t("allTitle") : done >= total ? t("title") : t("titleOpen")}
         </T>
         {!all ? (
           <View style={{ alignItems: "center", gap: 10 }}>
@@ -43,9 +43,9 @@ export const CaughtUpCard = React.memo(function CaughtUpCard({ done, total, more
         </T>
       </Entrance>
       <View style={{ alignSelf: "stretch", gap: 10, marginTop: 4 }}>
-        {practise ? <Button variant="action" size="md" label={t("practise")} onPress={onPractise} full /> : null}
-        {more ? <Button variant="secondary" size="md" label={t("keepGoing")} onPress={onKeepGoing} full testID="keep-going" /> : null}
-        <Button variant="ghost" size="md" label={t("explore")} onPress={onExplore} full />
+        {more ? <Button variant="action" size="md" label={t("keepGoing")} onPress={onKeepGoing} full testID="keep-going" /> : null}
+        <Button variant={more ? "secondary" : "action"} size="md" label={t("skills")} onPress={onSkills} full testID="caught-up-skills" />
+        <Button variant="ghost" size="md" label={t("library")} onPress={onLibrary} full testID="caught-up-library" />
       </View>
     </View>
   );

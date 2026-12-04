@@ -3,9 +3,11 @@ import { ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BookMarked, ChevronLeft, ChevronRight, Heart, Info, KeyRound, Pencil, RotateCcw, SlidersHorizontal, type LucideIcon } from "lucide-react-native";
-import { bookOf, goalLabel, lessonById, roleLabel } from "../../../../src/lib/learn";
+import { BookMarked, ChevronLeft, ChevronRight, Crosshair, Heart, Info, KeyRound, Pencil, RotateCcw, SlidersHorizontal, type LucideIcon } from "lucide-react-native";
+import { roleLabel } from "../../../../src/lib/learn";
 import { DAILY_OPTIONS, stats as statsOf, streak as streakOf } from "../../../../src/lib/learn/feed";
+import { areaProgress, pathAreas, skillStatus } from "../../../../src/lib/learn/path";
+import { ALL_TRACKS } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
 import { fonts, HIT, lift, radius, tiles as TILES, useTheme, type TileTone } from "../../theme";
 import { haptic } from "../../lib/haptics";
@@ -15,14 +17,18 @@ import { noOutline, Segmented, Tile, useFieldStyle } from "../../ui/primitives";
 import { Press } from "../../ui/press";
 import { Sheet } from "../../ui/sheet";
 import { T, useTypeSpec } from "../../ui/text";
-import { SectionTitle, ThumbGrid, useTx } from "../parts";
+import { areaByKey, originOf } from "../areas";
+import { AreaAvatar, SectionTitle, ThumbGrid, useTx } from "../parts";
+import { useAreaLine, useAreaShort } from "../skill-parts";
 import { useLearn, useLearnActions } from "../state";
 import { useTabBarSpace } from "../tab-bar";
 import { FEED_MAX } from "./home";
 
 /**
  * You: an initials avatar with an optional name, four numbers that belong to
- * the reader alone (lessons read, books, day streak, practice accuracy), the
+ * the person alone (skills learned, sub-skills at Proficient or above, day
+ * streak, practice accuracy), their skill areas with progress (and, for a
+ * profile saved before skills existed, an offer to choose a focus), the
  * lessons they saved and liked, and the settings. Nothing here is social:
  * there are no followers and no counts from anyone else.
  */
@@ -43,24 +49,32 @@ export function You() {
   const [aboutOpen, setAboutOpen] = React.useState(false);
   const [resetOpen, setResetOpen] = React.useState(false);
 
+  const short = useAreaShort();
+  const line = useAreaLine();
   const s = statsOf(progress);
   const st = streakOf(progress.days, today);
+  const statuses = ALL_TRACKS.map((tr) => skillStatus(progress, tr.skill));
   const tiles: { tone: TileTone; value: string; label: string }[] = [
-    { tone: "violet", value: n(s.lessons), label: t("lessons") },
-    { tone: "blue", value: n(s.books), label: t("books") },
+    { tone: "violet", value: n(statuses.filter((x) => x.learned).length), label: t("skills") },
+    { tone: "blue", value: n(statuses.filter((x) => x.level >= 3).length), label: t("proficient") },
     { tone: "teal", value: n(st.days), label: t("streak") },
     { tone: "coral", value: s.accuracy === null ? "–" : `${n(Math.round(s.accuracy * 100))}%`, label: t("accuracy") },
   ];
+  const focus = profile.focus ?? [];
+  // Your areas: the ones you focus on and any you've started; with neither, the first three of your path.
+  const order = pathAreas(profile);
+  const started = order.filter((k) => focus.includes(k) || areaProgress(progress, k).learned > 0);
+  const yourAreas = started.length ? started : order.slice(0, 3);
   const ids = shelf === "saved" ? progress.saved : progress.liked;
   const shelfLessons = ids
     .slice()
     .reverse()
-    .map((id) => lessonById(id))
-    .filter((l): l is NonNullable<typeof l> => Boolean(l))
-    .map((lesson) => ({ lesson, book: bookOf(lesson) }));
+    .map((id) => originOf(id))
+    .filter((o): o is NonNullable<typeof o> => Boolean(o))
+    .map((o) => ({ lesson: o.lesson, look: o.look }));
   const tileW = Math.floor((colW - 12) / 2);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
-  const roleAndGoals = [profile.role ? tx(roleLabel(profile.role)) : null, ...profile.goals.slice(0, 2).map((g) => tx(goalLabel(g)))].filter(Boolean).join(" · ");
+  const roleAndFocus = [profile.role ? tx(roleLabel(profile.role)) : null, ...focus.map(short)].filter(Boolean).join(" · ");
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-you">
@@ -99,6 +113,51 @@ export function You() {
             ))}
           </View>
 
+          {!focus.length ? (
+            <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 18, gap: 12 }, lift("card", c)]} testID="focus-prompt">
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.accentSubtle, alignItems: "center", justifyContent: "center" }}>
+                  <Crosshair size={20} color={c.accentText} strokeWidth={2.2} />
+                </View>
+                <T variant="headline" style={{ flex: 1 }}>
+                  {t("focusTitle")}
+                </T>
+              </View>
+              <T variant="callout" tone="secondary">
+                {t("focusBody")}
+              </T>
+              <Button variant="action" size="md" label={t("focusCta")} onPress={() => router.push("/onboarding?edit=1&step=2")} full testID="focus-prompt-cta" />
+            </View>
+          ) : null}
+
+          <View style={{ gap: 12 }}>
+            <SectionTitle>{t("areas")}</SectionTitle>
+            <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, overflow: "hidden" }, lift("card", c)]}>
+              {yourAreas.map((k, i) => {
+                const area = areaByKey(k);
+                if (!area) return null;
+                const p = areaProgress(progress, k);
+                return (
+                  <React.Fragment key={k}>
+                    {i ? <Divider /> : null}
+                    <Press onPress={() => router.push(`/area/${k}`)} depth={0.99} accessibilityLabel={`${tx(area.name)}. ${line(p)}`} testID={`you-area-${k}`} style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 70, paddingHorizontal: 14, paddingVertical: 10 }}>
+                      <AreaAvatar areaKey={k} size={42} progress={p.share} />
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <T variant="headline" numberOfLines={1}>
+                          {tx(area.name)}
+                        </T>
+                        <T variant="footnote" tone="secondary" numberOfLines={1}>
+                          {line(p)}
+                        </T>
+                      </View>
+                      <Chevron size={18} color={c.tertiary} />
+                    </Press>
+                  </React.Fragment>
+                );
+              })}
+            </View>
+          </View>
+
           <View style={{ gap: 14 }}>
             <Segmented
               label={`${t("saved")} / ${t("liked")}`}
@@ -124,7 +183,7 @@ export function You() {
           <View style={{ gap: 12 }}>
             <SectionTitle>{t("settings")}</SectionTitle>
             <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, overflow: "hidden" }, lift("card", c)]}>
-              <Row icon={SlidersHorizontal} label={t("roleGoals")} value={roleAndGoals} onPress={() => router.push("/onboarding?edit=1")} chevron={Chevron} />
+              <Row icon={SlidersHorizontal} label={t("roleFocus")} value={roleAndFocus} onPress={() => router.push("/onboarding?edit=1")} chevron={Chevron} testID="you-role-focus" />
               <Divider />
               <View style={{ padding: 16, gap: 10 }}>
                 <T variant="headline">{t("daily")}</T>
@@ -181,11 +240,21 @@ export function You() {
       <NameSheet visible={nameOpen} onClose={() => setNameOpen(false)} initial={profile.name} onSave={(name) => actions.setProfile({ name })} />
 
       <Sheet visible={aboutOpen} onClose={() => setAboutOpen(false)} title={t("about")}>
-        <T variant="body">{t("aboutBody1")}</T>
-        <T variant="body">{t("aboutBody2")}</T>
-        <T variant="body" tone="secondary">
-          {t("aboutBody3")}
-        </T>
+        <View style={{ gap: 4 }}>
+          <T variant="headline">{t("aboutSkills")}</T>
+          <T variant="body">{t("aboutBody1")}</T>
+        </View>
+        <View style={{ gap: 4 }}>
+          <T variant="headline">{t("aboutBooks")}</T>
+          <T variant="body">{t("aboutBody2")}</T>
+          <T variant="body" tone="secondary">
+            {t("aboutBody3")}
+          </T>
+        </View>
+        <View style={{ gap: 4 }}>
+          <T variant="headline">{t("aboutLevels")}</T>
+          <T variant="body">{t("aboutBody4")}</T>
+        </View>
       </Sheet>
 
       <Sheet

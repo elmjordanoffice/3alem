@@ -4,11 +4,17 @@ import { kv } from "../lib/storage";
 // Shared with the web app (metro.config.js watches ../src/lib/learn): the lessons and the feed's logic.
 import { DAILY_OPTIONS, DEFAULT_PROFILE, dayKey, emptyProgress, markSeen, markStory, recordAnswer, toggle, type Day, type LearnProfile, type LearnProgress } from "../../../src/lib/learn/feed";
 import { GOAL_KEYS, ROLE_KEYS } from "../../../src/lib/learn";
+import { SKILL_AREAS } from "../../../src/lib/learn/skills";
+
+/** How many skill areas someone can focus on at once. */
+export const MAX_FOCUS = 3;
+const AREA_KEYS = SKILL_AREAS.map((a) => a.key);
 
 /**
- * Learn's state on the device: who the person is (role, goals, how many
- * lessons a day, an optional name) and what they have done (lessons read,
- * likes, saves, practice, stories watched, the days they learned). Kept with
+ * Learn's state on the device: who the person is (role, the skill areas they
+ * focus on, the Library's goals that follow from them, how many lessons a day,
+ * an optional name) and what they have done (lessons learned, likes, saves,
+ * practice and its levels, stories watched, the days they learned). Kept with
  * `kv` under `aalim:learn:profile` and `aalim:learn:progress`; all the logic
  * is the shared feed's (pure functions: state in, state out).
  *
@@ -33,7 +39,10 @@ export interface LearnState {
   progress: LearnProgress;
   /** The local day, refreshed when the app comes back to the foreground. */
   today: Day;
-  /** Practice answered today, by lesson: the option chosen (so a card shows its answer wherever it appears). */
+  /**
+   * Practice answered today, by review-log id (a book lesson's id, or `practiceId(skill, level)` for a skill's
+   * practice levels): the option chosen, so a card shows its answer wherever it appears.
+   */
   answers: Record<string, number>;
   /** Lessons whose "I'll try it" was tapped today. */
   tried: Record<string, true>;
@@ -43,10 +52,10 @@ export interface LearnState {
 
 export interface LearnActions {
   setProfile: (patch: Partial<Profile>) => void;
-  /** A lesson read to its last slide. */
+  /** A lesson read to its last slide (a skill lesson's id is its sub-skill key). */
   read: (lessonId: string) => void;
-  /** A practice answer: records it for spaced practice and remembers the choice for today. */
-  answer: (lessonId: string, choice: number, correct: boolean) => void;
+  /** A practice answer under its review-log id: records it for spaced practice (and levels) and remembers the choice for today. */
+  answer: (practiceId: string, choice: number, correct: boolean) => void;
   watchStory: (bookId: string) => void;
   toggleLike: (lessonId: string) => void;
   toggleSave: (lessonId: string) => void;
@@ -68,6 +77,8 @@ function cleanProfile(raw: Partial<Profile> | null): Profile {
   return {
     role: raw.role && ROLE_KEYS.includes(raw.role) ? raw.role : null,
     goals: Array.isArray(raw.goals) ? raw.goals.filter((g) => GOAL_KEYS.includes(g)) : [],
+    // Profiles saved before skills existed have no focus: the path then follows the role (You offers to choose).
+    focus: Array.isArray(raw.focus) ? [...new Set(raw.focus.filter((k) => AREA_KEYS.includes(k)))].slice(0, MAX_FOCUS) : [],
     daily,
     name: typeof raw.name === "string" ? raw.name.slice(0, 40) : "",
     onboarded: Boolean(raw.onboarded),

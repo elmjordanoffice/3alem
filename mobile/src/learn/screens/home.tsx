@@ -4,8 +4,9 @@ import { router, useScrollToTop } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronRight, ChevronLeft, KeyRound, Moon, Sprout, Sun } from "lucide-react-native";
-import { LESSONS } from "../../../../src/lib/learn";
-import { buildFeed, dueReviews, streak as streakOf, type FeedItem, type LearnProgress } from "../../../../src/lib/learn/feed";
+import { streak as streakOf, type LearnProgress } from "../../../../src/lib/learn/feed";
+import { buildPath, pathAreas, skillStatus, type PathItem } from "../../../../src/lib/learn/path";
+import { practiceId, subSkillOf } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
 import { fonts, lift, radius, useTheme } from "../../theme";
 import { useSession } from "../../state/session";
@@ -16,9 +17,10 @@ import { Press } from "../../ui/press";
 import { Sheet } from "../../ui/sheet";
 import { T } from "../../ui/text";
 import { CaughtUpCard } from "../caught-up";
+import { useTx } from "../parts";
 import { LessonPost } from "../post";
-import { PracticeCard } from "../practice";
-import { storyBooks, StoriesRail } from "../stories";
+import { PracticeCard, useBookPractice, useSkillPractice } from "../practice";
+import { AreaRail } from "../skill-parts";
 import { useLearn, useLearnActions } from "../state";
 import { useTabBarSpace } from "../tab-bar";
 
@@ -26,26 +28,33 @@ import { useTabBarSpace } from "../tab-bar";
 export const FEED_MAX = 560;
 
 /**
- * Home: the logo and a kind streak, the stories rail, today's progress, then
- * the feed from `buildFeed`: lesson posts, practice cards and "You're all
- * caught up". Nothing scrolls forever; another page is added only when the
- * person asks for it.
+ * Home, your path: the logo, the light/dark switch and a kind streak; the
+ * rail of your skill areas in path order (each with its ring of progress);
+ * today's set; then the path from `buildPath`: skill lesson posts, practice
+ * cards labelled with their level (a due review first, then the next level of
+ * a skill learned before today, else the check for the lesson just read), one
+ * book lesson a day from the library that builds a skill being learned, and
+ * "You're all caught up". Nothing scrolls forever; another page is added only
+ * when the person asks for it.
  *
- * Practice that is due is read from a snapshot taken when the feed is built
- * (on opening, on refresh, on a new day), so answering a review never swaps
- * the card you just answered for another.
+ * Practice is read from a snapshot of the review log taken when the path is
+ * built (on opening, on refresh, on a new day), so answering never swaps the
+ * card you just answered for another.
  */
 export function Home() {
   const { c, dark } = useTheme();
   const { dir } = useLocale();
+  const tx = useTx();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
   const learn = useLearn();
   const actions = useLearnActions();
+  const skillPractice = useSkillPractice();
+  const bookPractice = useBookPractice();
   const { profile, progress, today, pages, answers, tried } = learn;
   const rowWidth = Math.min(width, FEED_MAX);
-  const list = React.useRef<FlatList<FeedItem>>(null);
+  const list = React.useRef<FlatList<PathItem>>(null);
   useScrollToTop(list);
 
   const [snap, setSnap] = React.useState<{ day: string; reviews: LearnProgress["reviews"] }>(() => ({ day: today, reviews: progress.reviews }));
@@ -57,9 +66,8 @@ export function Home() {
     if (!Object.keys(progress.reviews).length && Object.keys(snap.reviews).length) setSnap({ day: today, reviews: progress.reviews });
   }, [progress.reviews]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const feed = React.useMemo(() => buildFeed(profile, { ...progress, reviews: snap.reviews }, today, { pages }), [profile, progress, snap.reviews, today, pages]);
-  const toPractise = React.useMemo(() => dueReviews(progress, today).length + LESSONS.filter((l) => progress.seen[l.id] && !progress.reviews[l.id]).length, [progress, today]);
-  const todaySet = feed.find((i): i is Extract<FeedItem, { kind: "caught-up" }> => i.kind === "caught-up" && i.page === 0);
+  const path = React.useMemo(() => buildPath(profile, { ...progress, reviews: snap.reviews }, today, { pages }), [profile, progress, snap.reviews, today, pages]);
+  const todaySet = path.find((i): i is Extract<PathItem, { kind: "caught-up" }> => i.kind === "caught-up" && i.page === 0);
 
   const [refreshing, setRefreshing] = React.useState(false);
   const refresh = () => {
@@ -78,14 +86,44 @@ export function Home() {
     [actions],
   );
 
-  const renderItem = React.useCallback<ListRenderItem<FeedItem>>(
+  const renderItem = React.useCallback<ListRenderItem<PathItem>>(
     ({ item, index }) => {
       switch (item.kind) {
-        case "lesson":
+        case "skill-lesson": {
+          const id = item.track.skill;
+          return (
+            <LessonPost
+              lesson={item.track.lesson}
+              area={item.area}
+              sub={subSkillOf(id)}
+              level={skillStatus(progress, id).level}
+              rowWidth={rowWidth}
+              liked={progress.liked.includes(id)}
+              saved={progress.saved.includes(id)}
+              seen={Boolean(progress.seen[id])}
+              tried={Boolean(tried[id])}
+              answer={answers[id]}
+            />
+          );
+        }
+        case "skill-practice":
+          return (
+            <View style={{ width: rowWidth }}>
+              <PracticeCard {...skillPractice(item.track, item.level, item.review)} answered={answers[practiceId(item.track.skill, item.level)]} />
+            </View>
+          );
+        case "book-review":
+          return (
+            <View style={{ width: rowWidth }}>
+              <PracticeCard {...bookPractice(item.lesson, item.book, true)} answered={answers[item.lesson.id]} />
+            </View>
+          );
+        case "library":
           return (
             <LessonPost
               lesson={item.lesson}
               book={item.book}
+              builds={tx(subSkillOf(item.skill)?.name)}
               rowWidth={rowWidth}
               liked={progress.liked.includes(item.lesson.id)}
               saved={progress.saved.includes(item.lesson.id)}
@@ -94,46 +132,32 @@ export function Home() {
               answer={answers[item.lesson.id]}
             />
           );
-        case "practice":
-          return (
-            <View style={{ width: rowWidth }}>
-              <PracticeCard lesson={item.lesson} book={item.book} review={item.review} answered={answers[item.lesson.id]} />
-            </View>
-          );
         case "caught-up":
           return (
             <View style={{ width: rowWidth }}>
               <CaughtUpCard
                 done={item.done}
                 total={item.total}
-                more={item.more && index === feed.length - 1}
-                practise={toPractise > 0}
-                onPractise={() => router.navigate("/practice")}
+                more={item.more && index === path.length - 1}
                 onKeepGoing={() => keepGoing(index)}
-                onExplore={() => router.navigate("/explore")}
+                onSkills={() => router.navigate("/skills")}
+                onLibrary={() => router.navigate("/library")}
               />
             </View>
           );
       }
     },
-    [rowWidth, progress, tried, answers, toPractise, feed.length, keepGoing],
+    [rowWidth, progress, tried, answers, path.length, keepGoing, skillPractice, bookPractice, tx],
   );
 
-  const header = (
-    <HomeHeader
-      done={todaySet?.done ?? 0}
-      total={todaySet?.total ?? 0}
-      toPractise={toPractise}
-      rowWidth={rowWidth}
-    />
-  );
+  const header = <HomeHeader done={todaySet?.done ?? 0} total={todaySet?.total ?? 0} rowWidth={rowWidth} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-home">
       <StatusBar style={dark ? "light" : "dark"} />
       <FlatList
         ref={list}
-        data={feed}
+        data={path}
         keyExtractor={(i) => i.key}
         renderItem={renderItem}
         ListHeaderComponent={header}
@@ -158,14 +182,14 @@ function Separator() {
   return <View style={{ height: 30 }} />;
 }
 
-/** The top of Home: the logo and the streak, a waiting assessment, the stories, and today's set. */
-function HomeHeader({ done, total, toPractise, rowWidth }: { done: number; total: number; toPractise: number; rowWidth: number }) {
+/** The top of Home: the logo, the theme switch and the streak, a waiting assessment, your skill areas, and today's set. */
+function HomeHeader({ done, total, rowWidth }: { done: number; total: number; rowWidth: number }) {
   const { c, dark, setScheme } = useTheme();
   const { rtl } = useLocale();
   const t = useT("mobile.learn.home");
   const { token } = useSession();
   const { progress, profile, today } = useLearn();
-  const books = React.useMemo(() => storyBooks(progress, profile), [progress, profile]);
+  const areas = React.useMemo(() => pathAreas(profile), [profile]);
   const s = React.useMemo(() => streakOf(progress.days, today), [progress.days, today]);
   const [streakOpen, setStreakOpen] = React.useState(false);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
@@ -219,9 +243,9 @@ function HomeHeader({ done, total, toPractise, rowWidth }: { done: number; total
         </Press>
       ) : null}
 
-      {books.length ? <StoriesRail books={books} watched={progress.stories} /> : null}
+      <AreaRail areas={areas} progress={progress} />
 
-      {total ? <TodayStrip done={done} total={total} toPractise={toPractise} /> : null}
+      {total ? <TodayStrip done={done} total={total} /> : null}
 
       <Sheet visible={streakOpen} onClose={() => setStreakOpen(false)} title={t("streakTitle")} subtitle={s.days ? t("streak", { count: s.days }) : undefined}>
         <T variant="body" tone="secondary">
@@ -239,8 +263,8 @@ function HomeHeader({ done, total, toPractise, rowWidth }: { done: number; total
   );
 }
 
-/** Today's set at a glance: "2 of 5 lessons", a segment per lesson, and what's waiting in Practice. */
-function TodayStrip({ done, total, toPractise }: { done: number; total: number; toPractise: number }) {
+/** Today's set at a glance: "2 of 5 lessons" and a segment per lesson. The set ends; practice levels come between its lessons. */
+function TodayStrip({ done, total }: { done: number; total: number }) {
   const { c } = useTheme();
   const t = useT("mobile.learn.home");
   const finished = done >= total;
@@ -251,13 +275,6 @@ function TodayStrip({ done, total, toPractise }: { done: number; total: number; 
         <T variant="subhead" tone="secondary" style={{ flex: 1 }} numberOfLines={1}>
           {finished ? "" : t("todayCount", { done, total })}
         </T>
-        {toPractise ? (
-          <Press onPress={() => router.navigate("/practice")} depth={0.95} hitSlop={8} accessibilityLabel={t("toPractise", { count: toPractise })} style={{ minHeight: 28, justifyContent: "center" }}>
-            <T variant="footnote" tone="accentText">
-              {t("toPractise", { count: toPractise })}
-            </T>
-          </Press>
-        ) : null}
       </View>
       <View style={{ flexDirection: "row", gap: 5 }}>
         {Array.from({ length: total }, (_, i) => (
@@ -266,6 +283,9 @@ function TodayStrip({ done, total, toPractise }: { done: number; total: number; 
           </View>
         ))}
       </View>
+      <T variant="footnote" tone="tertiary">
+        {t("todayPractice")}
+      </T>
     </View>
   );
 }

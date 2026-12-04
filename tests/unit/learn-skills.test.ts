@@ -133,6 +133,12 @@ describe("Learn path", () => {
     expect(practice && practice.kind === "skill-practice" && [`communication.listening:3`, `leadership.ownership:2`]).toContain(practice && practice.kind === "skill-practice" ? `${practice.track.skill}:${practice.level}` : "");
   });
 
+  it("brings book practice back on its schedule too", () => {
+    const p = recordAnswer(emptyProgress(), "never-split-the-difference.mirror", true, DAY);
+    const later = buildPath(manager, p, addDays(DAY, 3), { tracks: TRACKS });
+    expect(later.find((i) => i.kind === "book-review")).toMatchObject({ lesson: { id: "never-split-the-difference.mirror" } });
+  });
+
   it("when every lesson is learned, keeps the practice going and says so", () => {
     let p = emptyProgress();
     for (const t of TRACKS) p = markSeen(p, t.skill, "2026-11-01");

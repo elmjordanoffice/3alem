@@ -3,7 +3,8 @@ import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { ArrowLeft, ArrowRight, Check, Quote, Sparkles, X } from "lucide-react-native";
-import type { Book, Slide, Text as Tx } from "../../../src/lib/learn";
+import type { Slide, Text as Tx } from "../../../src/lib/learn";
+import type { SlideSource } from "./areas";
 import { useLocale, useT } from "../i18n";
 import { alpha, lift, spring, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
@@ -16,9 +17,10 @@ import { inkOf, ON_TONE, tone } from "./tones";
 
 /**
  * A lesson's slides, one design per kind. Type is the hero: big, heavy and
- * tight, on the book's tone or on paper with the tone as accent.
+ * tight, on the source's tone (a skill area's or a book's) or on paper with
+ * the tone as accent.
  *
- * - cover: the tone, the lesson's scene art, a kicker pill, a very large title, the book at the foot.
+ * - cover: the tone, the lesson's scene art, a kicker pill, a very large title, the area or book at the foot.
  * - idea: the title and body on a lifted surface, over the tone.
  * - steps: big numerals in the tone, one step to a row.
  * - contrast: "Instead of" (muted, ✕) above "Try" (on the tone, ✓).
@@ -33,7 +35,8 @@ import { inkOf, ON_TONE, tone } from "./tones";
 
 export interface SlideProps {
   slide: Slide;
-  book: Book | undefined;
+  /** The tone and the name at the foot: a skill area for skill lessons, the book for book lessons and stories. */
+  book: SlideSource | undefined;
   /** Seeds the cover's art. */
   seed: string;
   width: number;
@@ -132,7 +135,7 @@ function useScale(width: number, variant: "post" | "story" = "post") {
 }
 
 /** The tone, full: covers and rules. Deep: the darker two stops, for the idea's ground and the last slide. */
-function ToneGround({ book, deep }: { book: Book | undefined; deep?: boolean }) {
+function ToneGround({ book, deep }: { book: SlideSource | undefined; deep?: boolean }) {
   const s = tone(book?.tone);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -143,7 +146,7 @@ function ToneGround({ book, deep }: { book: Book | undefined; deep?: boolean }) 
 }
 
 /** Paper: the theme's surface, washed with the book's tone from the top corner. */
-function PaperGround({ book }: { book: Book | undefined }) {
+function PaperGround({ book }: { book: SlideSource | undefined }) {
   const { c, dark } = useTheme();
   const s = tone(book?.tone);
   return (
@@ -166,8 +169,8 @@ function GlassPill({ label, u, icon }: { label: string; u: number; icon?: React.
   );
 }
 
-/** The book at the foot of a tone slide. */
-function BookFoot({ book, u, trailing }: { book: Book | undefined; u: number; trailing?: React.ReactNode }) {
+/** The source (the skill area or the book) at the foot of a tone slide. */
+function BookFoot({ book, u, trailing }: { book: SlideSource | undefined; u: number; trailing?: React.ReactNode }) {
   const tx = useTx();
   const type = useSlideType();
   return (
