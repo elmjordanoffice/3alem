@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALL_BOOKS } from "@/lib/learn/books";
 import { BOOKS, bookOf, publishedLabel, searchLessons, type Book, type Lesson } from "@/lib/learn";
-import { LIMITS, lessonProblems, slideProblems, textProblems } from "./learn-rules";
+import { LIMITS, lessonProblems, longestCorrectShare, slideProblems, textProblems } from "./learn-rules";
 import { addDays, buildFeed, dueReviews, emptyProgress, markSeen, rank, recordAnswer, relevance, stats, streak, type LearnProfile } from "@/lib/learn/feed";
 
 function bookProblems(b: Book): string[] {
@@ -41,6 +41,10 @@ describe("Learn content", () => {
     const positions = ALL_BOOKS.flatMap((b) => b.lessons.map((l) => l.practice.options.findIndex((o) => o.correct)));
     const counts = [0, 1, 2].map((p) => positions.filter((x) => x === p).length);
     expect(Math.max(...counts)).toBeLessThanOrEqual(Math.ceil(positions.length * 0.5));
+  });
+
+  it("the correct answer isn't usually the longest (so it can't be guessed by length)", () => {
+    expect(longestCorrectShare(ALL_BOOKS.flatMap((b) => b.lessons.map((l) => l.practice)))).toBeLessThanOrEqual(0.45);
   });
 
   it("finds lessons in either language and shows dates", () => {

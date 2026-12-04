@@ -81,3 +81,17 @@ export function practiceProblems(p: Practice, where: string): string[] {
   p.options.forEach((o, i) => out.push(...textProblems(o.text, `${where}.options[${i}].text`, LIMITS.option), ...textProblems(o.why, `${where}.options[${i}].why`, LIMITS.why)));
   return out;
 }
+
+/**
+ * Share of questions whose correct option is the strictly longest, in either
+ * language. With three options chance is about a third; much more and people
+ * can pass by picking the longest answer instead of learning anything.
+ */
+export function longestCorrectShare(questions: Practice[]): number {
+  if (!questions.length) return 0;
+  const longest = (p: Practice, lang: "en" | "ar") => {
+    const c = p.options.find((o) => o.correct);
+    return Boolean(c) && p.options.every((o) => o === c || o.text[lang].length < c!.text[lang].length);
+  };
+  return questions.filter((p) => longest(p, "en") || longest(p, "ar")).length / questions.length;
+}

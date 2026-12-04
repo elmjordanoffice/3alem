@@ -5,7 +5,7 @@ import { addDays, emptyProgress, markSeen, recordAnswer, type LearnProfile } fro
 import { areaProgress, buildPath, goalsForFocus, nextTracks, pathAreas, skillStatus } from "@/lib/learn/path";
 import { ALL_TRACKS, SKILL_AREAS, areaOf, isSkillLesson, levelName, practiceId, suggestedFocus, trackOf, type SkillTrack } from "@/lib/learn/skills";
 import { BANK } from "@/lib/itembank";
-import { lessonProblems, practiceProblems } from "./learn-rules";
+import { lessonProblems, longestCorrectShare, practiceProblems } from "./learn-rules";
 
 const SUB_SKILLS = SKILL_AREAS.flatMap((a) => a.subSkills.map((s) => s.key));
 
@@ -35,6 +35,11 @@ describe("Skill tracks", () => {
     const positions = ALL_TRACKS.flatMap((t) => [t.lesson.practice, t.proficient, t.advanced].map((p) => p.options.findIndex((o) => o.correct)));
     const counts = [0, 1, 2].map((p) => positions.filter((x) => x === p).length);
     expect(Math.max(...counts)).toBeLessThanOrEqual(Math.ceil(positions.length * 0.5));
+  });
+
+  it("the correct answer isn't usually the longest (so it can't be guessed by length)", () => {
+    const questions = ALL_TRACKS.flatMap((t) => [t.lesson.practice, t.proficient, t.advanced]);
+    expect(longestCorrectShare(questions)).toBeLessThanOrEqual(0.45);
   });
 
   it("never reuses the hiring assessment's scenarios (no shared run of eight words)", () => {
