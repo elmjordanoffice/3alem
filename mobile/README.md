@@ -69,7 +69,7 @@ src/
     (tabs)/            Learn's tabs under the floating tab bar (the first run goes to /onboarding)
       index.tsx        Home, your path: streak, your skill areas, today, the path
       skills.tsx       the eight skill areas, in your path's order
-      library.tsx      the books: stories rail, search, topics, book covers
+      library.tsx      the books: search, topics, book covers
       you.tsx          profile, stats, your areas, saved and liked, settings
     onboarding.tsx     three skippable steps (?edit=1 from You; &step=2 opens on the skill areas)
     area/[areaKey].tsx an area of the framework, like a profile, with its sub-skills
@@ -88,8 +88,8 @@ src/
     carousel.tsx(.web) a post's horizontal slides (direction-aware), double tap to like
     post.tsx           a lesson as a post: its skill area or book, carousel, actions, caption
     practice.tsx       a practice question (a book's, or a skill's practice level) and the level-up moment
-    skill-parts.tsx    level chip, the areas rail, area cards, sub-skill rows, the level ladder, practice levels
-    caught-up.tsx      the end of a set; stories.tsx: the books' stories rail
+    skill-parts.tsx    level chip, area cards, sub-skill rows, the level ladder, practice levels
+    caught-up.tsx      the end of a set; stories.tsx: which book's story plays next
     parts.tsx          avatars (tone, book, area with a progress ring), covers, thumbnails, screen bar
     tab-bar.tsx        the floating tab bar; share.ts: the share sheet, or the clipboard
     screens/           home, skills, area, skill, library, you, onboarding, story, book, lesson
@@ -165,9 +165,7 @@ track or all 42. A book without lessons stays hidden.
   Editable from You. A profile saved before skills existed has no focus: the
   path follows the role, and You offers to choose one.
 - **Home, your path**: the logo, the sun/moon switch and a kind streak chip
-  (one rest day a week is forgiven; the copy never talks of loss); a rail of
-  your skill areas in path order (each a round avatar on its tone with its
-  icon, inside a ring of progress from `areaProgress`) that opens the area;
+  (one rest day a week is forgiven; the copy never talks of loss);
   "x of N lessons" today; then the path from `buildPath`: skill lesson posts
   (the area's avatar and name, the sub-skill, a level chip from
   `skillStatus`), a practice card after every second lesson labelled with its
@@ -231,7 +229,7 @@ track or all 42. A book without lessons stays hidden.
   before is passed (a question opens in place; a passed level shows a check
   and comes back only when its review is due); "Go deeper" with the book
   lessons from `bookLessonsFor`.
-- **Library**: the books' stories rail, search in either language, topic chips
+- **Library**: search in either language, topic chips
   (the ones that go with your focus first), the books as covers with a small
   ring of lessons read. **Book**: like a profile (avatar → story; lessons, read
   and minutes; the big idea; "How we read this book" when the book has a note;

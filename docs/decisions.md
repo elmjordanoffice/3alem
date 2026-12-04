@@ -250,3 +250,5 @@ All motion is CSS or Reanimated, uses springs and short eases, and goes still un
 - **Your path:** you pick up to three areas (suggested from your role); Home teaches them a few lessons a day, interleaved, then the rest in the order that suits your role.
 - **The books** become the Library tab, and each book lesson is tied to the sub-skills it builds, so one appears beside today's skills ("From the library") and on each skill's page ("Go deeper").
 - **Kept apart from the assessment:** practice questions are written for learning and never taken from the hiring scenario bank; a test fails on any shared run of eight words, so nobody can rehearse the assessment in the app. *(Learn)*
+
+**D-072: No story circles in the phone app.** The owner asked to remove the round "stories" circles. Home no longer has the rail of skill areas (the Skills tab lists them) and the Library no longer has the books' rail. A book's one-minute story still opens from its page ("Watch story"). *(Learn)*

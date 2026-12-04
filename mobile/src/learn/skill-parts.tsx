@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import Animated, { FadeIn, interpolate, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUp, Clock, Info, Lock, Sparkles } from "lucide-react-native";
@@ -13,13 +13,13 @@ import { alpha, fonts, HIT, lift, radius, useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Press } from "../ui/press";
 import { T } from "../ui/text";
-import { areaByKey, areaLook } from "./areas";
-import { AreaAvatar, ProgressRing, ToneFill, useFamily, useTx } from "./parts";
+import { areaLook } from "./areas";
+import { ProgressRing, ToneFill, useFamily, useTx } from "./parts";
 import { PracticeCard, useSkillPractice } from "./practice";
 import { useLearn } from "./state";
 import { inkOf, ON_TONE, tone } from "./tones";
 
-/** A short name for a skill area where space is tight (the rail's captions). */
+/** A short name for a skill area where space is tight. */
 export function useAreaShort() {
   const t = useT("mobile.learn.areaShort");
   return React.useCallback((key: string) => t(key), [t]);
@@ -52,45 +52,6 @@ export function LevelChip({ level, learned, areaKey }: { level: 0 | PracticeLeve
     </View>
   );
 }
-
-/**
- * Home's rail: the person's skill areas in path order, each a round avatar on
- * its tone with its icon and a ring of progress (`areaProgress`), opening the
- * area's page.
- */
-export const AreaRail = React.memo(function AreaRail({ areas, progress }: { areas: string[]; progress: LearnProgress }) {
-  const tx = useTx();
-  const { rtl } = useLocale();
-  const short = useAreaShort();
-  const t = useT("mobile.learn.home");
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={t("areas")} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 10, gap: 4 }} testID="area-rail">
-      {areas.map((key) => {
-        const area = areaByKey(key);
-        if (!area) return null;
-        const p = areaProgress(progress, key);
-        const name = tx(area.name);
-        return (
-          <Press
-            key={key}
-            testID={`area-${key}`}
-            onPress={() => router.push(`/area/${key}`)}
-            depth={0.94}
-            accessibilityLabel={p.total ? t("areaA11y", { area: name, learned: p.learned, total: p.total }) : t("areaSoon", { area: name })}
-            style={{ width: 96, alignItems: "center", gap: 6, paddingVertical: 2 }}
-          >
-            <AreaAvatar areaKey={key} size={62} progress={p.share} />
-            {/* Two lines at most, broken between words ("Critical / thinking"), never inside one. */}
-            <T variant="caption" tone={p.total ? "text" : "tertiary"} numberOfLines={2} align="center" style={[{ width: 94 }, !rtl && { fontSize: 11.5, lineHeight: 15 }]}>
-              {short(key)}
-            </T>
-          </Press>
-        );
-      })}
-      <View style={{ width: 6 }} />
-    </ScrollView>
-  );
-});
 
 /**
  * A skill area on the Skills tab: its tone, its icon inside a ring of

@@ -13,15 +13,13 @@ import { Press } from "../../ui/press";
 import { T, useTypeSpec } from "../../ui/text";
 import { bookLook } from "../areas";
 import { BookCover, LessonThumb, SectionTitle, useTx } from "../parts";
-import { storyBooks, StoriesRail } from "../stories";
 import { useLearn } from "../state";
 import { useTabBarSpace } from "../tab-bar";
 import { FEED_MAX } from "./home";
 
 /**
- * The Library: the twelve books as one part of the app. Their stories rail at
- * the top (each book in a minute), search every book lesson (in either
- * language), filter by topic (led by the goals that go with the person's
+ * The Library: the twelve books as one part of the app. Search every book
+ * lesson (in either language), filter by topic (led by the goals that go with the person's
  * focus), and browse the books as covers, each with a small ring of the
  * lessons read. Works the same with one book or twelve.
  */
@@ -35,7 +33,6 @@ export function Library() {
   const bottom = useTabBarSpace();
   const { width } = useWindowDimensions();
   const { progress, profile } = useLearn();
-  const stories = React.useMemo(() => storyBooks(progress, profile), [progress, profile]);
   const [q, setQ] = React.useState("");
   const [goal, setGoal] = React.useState<GoalKey | null>(null);
   const [focused, setFocused] = React.useState(false);
@@ -65,13 +62,6 @@ export function Library() {
             {t("intro")}
           </T>
         </View>
-        {stories.length ? (
-          <View style={{ alignSelf: "stretch", alignItems: "center", marginBottom: 16 }}>
-            <View style={{ width: Math.min(width, FEED_MAX) }}>
-              <StoriesRail books={stories} watched={progress.stories} />
-            </View>
-          </View>
-        ) : null}
         <View style={{ width: colW, gap: 16 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50, paddingHorizontal: 14, borderRadius: radius.field, backgroundColor: c.field, borderWidth: focused ? 2 : 0, borderColor: c.accent }}>
             <Search size={19} color={c.tertiary} strokeWidth={2.2} />

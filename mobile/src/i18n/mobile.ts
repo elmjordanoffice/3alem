@@ -114,7 +114,7 @@ export const mobileEn = {
       library: "Library",
       you: "You",
     },
-    /** Short names of the skill areas, for the rail's small captions only (everywhere else uses the framework's names). */
+    /** Short names of the skill areas, where space is tight (everywhere else uses the framework's names). */
     areaShort: {
       communication: "Communication",
       "critical-thinking": "Critical thinking",
@@ -138,9 +138,6 @@ export const mobileEn = {
       reachedBody: "Reached in practice for {skill}.",
     },
     home: {
-      areas: "Your skills",
-      areaA11y: "{area}: {learned} of {total} learned",
-      areaSoon: "{area}: lessons on the way",
       streak: "{count, plural, one {# day} other {# days}}",
       streakA11y: "Learning streak: {count, plural, one {# day} other {# days}}",
       streakStart: "Start today",
@@ -511,9 +508,6 @@ export const mobileAr: Shape<typeof mobileEn> = {
       reachedBody: "بلغته بالتمرين على مهارة «{skill}».",
     },
     home: {
-      areas: "مهاراتك",
-      areaA11y: "{area}: تعلّمت {learned} من {total}",
-      areaSoon: "{area}: الدروس في الطريق",
       streak: "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
       streakA11y: "سلسلة التعلّم: {count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
       streakStart: "ابدأ اليوم",

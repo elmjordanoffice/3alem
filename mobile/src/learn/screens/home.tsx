@@ -5,7 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronRight, ChevronLeft, KeyRound, Moon, Sprout, Sun } from "lucide-react-native";
 import { streak as streakOf, type LearnProgress } from "../../../../src/lib/learn/feed";
-import { buildPath, pathAreas, skillStatus, type PathItem } from "../../../../src/lib/learn/path";
+import { buildPath, skillStatus, type PathItem } from "../../../../src/lib/learn/path";
 import { practiceId, subSkillOf } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
 import { fonts, lift, radius, useTheme } from "../../theme";
@@ -20,7 +20,6 @@ import { CaughtUpCard } from "../caught-up";
 import { useTx } from "../parts";
 import { LessonPost } from "../post";
 import { PracticeCard, useBookPractice, useSkillPractice } from "../practice";
-import { AreaRail } from "../skill-parts";
 import { useLearn, useLearnActions } from "../state";
 import { useTabBarSpace } from "../tab-bar";
 
@@ -28,8 +27,7 @@ import { useTabBarSpace } from "../tab-bar";
 export const FEED_MAX = 560;
 
 /**
- * Home, your path: the logo, the light/dark switch and a kind streak; the
- * rail of your skill areas in path order (each with its ring of progress);
+ * Home, your path: the logo, the light/dark switch and a kind streak;
  * today's set; then the path from `buildPath`: skill lesson posts, practice
  * cards labelled with their level (a due review first, then the next level of
  * a skill learned before today, else the check for the lesson just read), one
@@ -182,14 +180,13 @@ function Separator() {
   return <View style={{ height: 30 }} />;
 }
 
-/** The top of Home: the logo, the theme switch and the streak, a waiting assessment, your skill areas, and today's set. */
+/** The top of Home: the logo, the theme switch and the streak, a waiting assessment, and today's set. */
 function HomeHeader({ done, total, rowWidth }: { done: number; total: number; rowWidth: number }) {
   const { c, dark, setScheme } = useTheme();
   const { rtl } = useLocale();
   const t = useT("mobile.learn.home");
   const { token } = useSession();
-  const { progress, profile, today } = useLearn();
-  const areas = React.useMemo(() => pathAreas(profile), [profile]);
+  const { progress, today } = useLearn();
   const s = React.useMemo(() => streakOf(progress.days, today), [progress.days, today]);
   const [streakOpen, setStreakOpen] = React.useState(false);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
@@ -243,7 +240,6 @@ function HomeHeader({ done, total, rowWidth }: { done: number; total: number; ro
         </Press>
       ) : null}
 
-      <AreaRail areas={areas} progress={progress} />
 
       {total ? <TodayStrip done={done} total={total} /> : null}
 
