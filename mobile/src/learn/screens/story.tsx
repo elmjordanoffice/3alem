@@ -36,7 +36,7 @@ const durationFor = (chars: number) => Math.max(5000, Math.min(15000, 3000 + cha
  */
 export function StoryViewer() {
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
-  // Stories are immersive: always on Night's dark ground, like the stories people know. A new book (the next story
+  // Stories are immersive: always on a dark ground, like the stories people know. A new book (the next story
   // after the last page) is a fresh viewer, starting at its first page.
   return (
     <DarkTheme>
@@ -216,7 +216,7 @@ function Story() {
   return (
     <View style={{ flex: 1, direction: dir }} testID="screen-story">
       <StatusBar style="light" hidden={!wide} />
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#0B0A1F" }, scrim]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#0E0D0C" }, scrim]} />
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <Animated.View style={[{ width: frameW, height: frameH, overflow: "hidden", backgroundColor: c.canvas }, frame]}>
           <GestureDetector gesture={gesture}>
@@ -228,8 +228,8 @@ function Story() {
           </GestureDetector>
 
           {/* Soft shade under the chrome, so white bars and buttons read on any page (paper in the light theme too). */}
-          <LinearGradient pointerEvents="none" colors={["rgba(8,6,28,0.42)", "rgba(8,6,28,0)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: chromeTop + 24, opacity: held ? 0 : 1 }} />
-          <LinearGradient pointerEvents="none" colors={["rgba(8,6,28,0)", "rgba(8,6,28,0.38)"]} style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: chromeBottom + 20, opacity: held ? 0 : 1 }} />
+          <LinearGradient pointerEvents="none" colors={["rgba(14,13,12,0.42)", "rgba(14,13,12,0)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: chromeTop + 24, opacity: held ? 0 : 1 }} />
+          <LinearGradient pointerEvents="none" colors={["rgba(14,13,12,0)", "rgba(14,13,12,0.38)"]} style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: chromeBottom + 20, opacity: held ? 0 : 1 }} />
           {/* The chrome sits beside the gesture area, not inside it, so its buttons never count as taps on the page. */}
           <View pointerEvents="box-none" style={{ position: "absolute", top: (wide ? 0 : insets.top) + 8, left: 0, right: 0, paddingHorizontal: 10, gap: 10, opacity: held ? 0 : 1 }}>
             <View style={{ flexDirection: "row", gap: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

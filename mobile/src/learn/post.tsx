@@ -23,8 +23,8 @@ import { SlideView, slideText } from "./slides";
 import { useLearnActions } from "./state";
 
 /** Space between a post's cards and the screen's sides. */
-export const POST_INSET = 12;
-export const POST_RADIUS = 24;
+export const POST_INSET = 16;
+export const POST_RADIUS = 20;
 
 export interface LessonPostProps {
   lesson: Lesson;
@@ -150,8 +150,8 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
     <View style={{ width: rowWidth, gap: 10 }} testID={`post-${lesson.id}`}>
       {builds ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: POST_INSET + 4, marginBottom: -2 }} testID={`library-${lesson.id}`}>
-          <Library size={15} color={c.accentText} strokeWidth={2.2} />
-          <T variant="footnote" tone="accentText" numberOfLines={1} style={{ flex: 1 }}>
+          <Library size={15} color={c.secondary} strokeWidth={2.2} />
+          <T variant="footnote" tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
             {t("fromLibrary", { skill: builds })}
           </T>
         </View>
@@ -238,7 +238,7 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
           testID={`carousel-${lesson.id}`}
         />
         <View pointerEvents="none" style={{ position: "absolute", top: 12, end: POST_INSET + 12 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <View style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: "rgba(14,12,40,0.55)", alignItems: "center", justifyContent: "center" }}>
+          <View style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: "rgba(28,27,34,0.38)", alignItems: "center", justifyContent: "center" }}>
             <T latin variant="caption" style={{ color: "#FFFFFF", fontVariant: ["tabular-nums"], letterSpacing: 0.3 }}>{`${index + 1}/${count}`}</T>
           </View>
         </View>
@@ -253,7 +253,7 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
           </Animated.View>
         </View>
         {copied ? (
-          <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(200)} pointerEvents="none" style={{ position: "absolute", bottom: 16, alignSelf: "center", paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: "rgba(14,12,40,0.78)", alignItems: "center", justifyContent: "center" }}>
+          <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(200)} pointerEvents="none" style={{ position: "absolute", bottom: 16, alignSelf: "center", paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: "rgba(28,27,34,0.82)", alignItems: "center", justifyContent: "center" }}>
             <T variant="footnote" style={{ color: "#FFFFFF" }} accessibilityLiveRegion="polite">
               {t("copied")}
             </T>
@@ -367,13 +367,13 @@ function SaveButton({ saved, onPress, label }: { saved: boolean; onPress: () => 
   );
 }
 
-/** Where you are in the slides: a dot per slide, the current one violet and a little larger. */
+/** Where you are in the slides: a dot per slide, the current one ink and a little larger. */
 function Dots({ count, index }: { count: number; index: number }) {
   const { c } = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {Array.from({ length: count }, (_, i) => (
-        <Dot key={i} on={i === index} color={i === index ? c.accentText : c.hairlineStrong} />
+        <Dot key={i} on={i === index} color={i === index ? c.text : c.hairlineStrong} />
       ))}
     </View>
   );
@@ -396,8 +396,8 @@ function Caution({ text, label }: { text: string; label: string }) {
   return (
     <View style={{ borderRadius: radius.field, backgroundColor: c.surfaceSubtle }}>
       <Press onPress={() => setOpen((o) => !o)} accessibilityLabel={label} accessibilityState={{ expanded: open }} depth={0.99} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: HIT, paddingHorizontal: 14 }}>
-        <ShieldCheck size={18} color={c.accentText} strokeWidth={2} />
-        <T variant="subhead" style={{ flex: 1, color: c.accentText }}>
+        <ShieldCheck size={18} color={c.text} strokeWidth={2} />
+        <T variant="subhead" style={{ flex: 1, color: c.text }}>
           {label}
         </T>
         <Animated.View style={chevron}>

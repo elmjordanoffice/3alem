@@ -339,7 +339,7 @@ function DeckCard({
     if (d > 0 && i > 0) return { opacity: 0.1 * Math.min(d, 1) };
     return { opacity: 0 };
   });
-  // Night lifts the card with a soft shadow (iOS); the shadow sits on the unclipped outer view, the content is
+  // The card is lifted with a soft shadow (iOS); the shadow sits on the unclipped outer view, the content is
   // clipped to the corners inside it. Android skips it: elevation would fight the stack's own depth.
   return (
     <Animated.View style={[frame, { borderRadius: CARD_RADIUS, backgroundColor: c.surface }, Platform.OS === "ios" ? shadow("card", c) : null, card]}>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { FlatList, Platform, RefreshControl, StyleSheet, useWindowDimensions, View, type ListRenderItem } from "react-native";
+import { FlatList, Platform, RefreshControl, useWindowDimensions, View, type ListRenderItem } from "react-native";
 import { router, useScrollToTop } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,9 +8,8 @@ import { streak as streakOf, type LearnProgress } from "../../../../src/lib/lear
 import { buildPath, skillStatus, type PathItem } from "../../../../src/lib/learn/path";
 import { practiceId, subSkillOf } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
-import { fonts, lift, radius, useTheme } from "../../theme";
+import { fonts, radius, useTheme } from "../../theme";
 import { useSession } from "../../state/session";
-import { Glass } from "../../deck/chrome";
 import { Symbol } from "../../ui/brand";
 import { Button } from "../../ui/button";
 import { Press } from "../../ui/press";
@@ -170,66 +169,71 @@ export function Home() {
         onScrollToIndexFailed={(e) => list.current?.scrollToOffset({ offset: e.averageItemLength * e.index, animated: true })}
         refreshControl={Platform.OS === "web" ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.accentText} colors={[c.accent]} progressBackgroundColor={c.surface} />}
       />
-      {/* Frosted glass under the status bar, so the feed passes beneath it softly. */}
-      {insets.top ? <Glass edge="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top }} /> : null}
+      {/* Paper under the status bar, so the feed passes beneath it cleanly. */}
+      {insets.top ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top, backgroundColor: c.canvas }} /> : null}
     </View>
   );
 }
 
 function Separator() {
-  return <View style={{ height: 30 }} />;
+  return <View style={{ height: 36 }} />;
 }
 
-/** The top of Home: the logo, the theme switch and the streak, a waiting assessment, and today's set. */
+/** Today's date in the reader's language (Latin digits in Arabic too). */
+function useToday() {
+  const { locale } = useLocale();
+  const { today } = useLearn();
+  return React.useMemo(() => {
+    try {
+      return new Date(`${today}T12:00:00`).toLocaleDateString(locale === "ar" ? "ar-u-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+    } catch {
+      return "";
+    }
+  }, [locale, today]);
+}
+
+/** The top of Home: the mark and today's date, the streak and the theme switch, a waiting assessment, then "Today" and how far through the set you are. */
 function HomeHeader({ done, total, rowWidth }: { done: number; total: number; rowWidth: number }) {
   const { c, dark, setScheme } = useTheme();
   const { rtl } = useLocale();
   const t = useT("mobile.learn.home");
   const { token } = useSession();
   const { progress, today } = useLearn();
+  const date = useToday();
   const s = React.useMemo(() => streakOf(progress.days, today), [progress.days, today]);
   const [streakOpen, setStreakOpen] = React.useState(false);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
   return (
-    <View style={{ width: rowWidth, gap: 16, paddingBottom: 22 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, minHeight: 48 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessible accessibilityRole="header" accessibilityLabel="Aalim">
-          <Symbol size={32} />
-          {/* The wordmark in the reader's script: aalim in Plus Jakarta Sans, عالم in Readex Pro (never tracked). */}
-          {rtl ? (
-            <T variant="title2" style={{ fontFamily: fonts.arabic[700], fontSize: 24, lineHeight: 34 }}>
-              عالم
-            </T>
-          ) : (
-            <T variant="title2" latin style={{ fontFamily: fonts.sans[800], letterSpacing: -0.6 }}>
-              aalim
-            </T>
-          )}
+    <View style={{ width: rowWidth, gap: 20, paddingBottom: 28 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, minHeight: 48 }}>
+        <View accessible accessibilityRole="image" accessibilityLabel="Aalim">
+          <Symbol size={28} />
         </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          {/* One tap between light and dark (the full choice, including Auto, which follows the phone, is in You). */}
-          <Press
-            onPress={() => setScheme(dark ? "light" : "dark")}
-            depth={0.92}
-            accessibilityRole="button"
-            accessibilityLabel={dark ? t("toLight") : t("toDark")}
-            testID="theme-toggle"
-            style={[{ width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: c.surface }, lift("card", c)]}
-          >
-            {dark ? <Sun size={19} color={c.text} strokeWidth={2.2} /> : <Moon size={18} color={c.text} strokeWidth={2.2} />}
-          </Press>
-          <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={[{ flexDirection: "row", alignItems: "center", gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.surface }, lift("card", c)]}>
-            <Sprout size={17} color={s.learnedToday ? c.teal : c.tertiary} strokeWidth={2.3} />
-            <T variant="subhead" style={{ color: c.text }}>
-              {s.days ? t("streak", { count: s.days }) : t("streakStart")}
-            </T>
-          </Press>
-        </View>
+        <T variant="subhead" tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
+          {date}
+        </T>
+        <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: c.hairline }}>
+          <Sprout size={16} color={s.learnedToday ? c.success : c.tertiary} strokeWidth={2.3} />
+          <T variant="footnote" style={{ color: c.text }}>
+            {s.days ? t("streak", { count: s.days }) : t("streakStart")}
+          </T>
+        </Press>
+        {/* One tap between light and dark (the full choice, including Auto, which follows the phone, is in You). */}
+        <Press
+          onPress={() => setScheme(dark ? "light" : "dark")}
+          depth={0.92}
+          accessibilityRole="button"
+          accessibilityLabel={dark ? t("toLight") : t("toDark")}
+          testID="theme-toggle"
+          style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: c.hairline }}
+        >
+          {dark ? <Sun size={18} color={c.text} strokeWidth={2} /> : <Moon size={17} color={c.text} strokeWidth={2} />}
+        </Press>
       </View>
 
       {token ? (
-        <Press onPress={() => router.push("/assessment")} depth={0.98} accessibilityLabel={`${t("invite")}. ${t("inviteGo")}`} testID="invite-banner" style={{ marginHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 14, borderRadius: radius.field, backgroundColor: c.accentSubtle }}>
-          <KeyRound size={18} color={c.accentText} strokeWidth={2.2} />
+        <Press onPress={() => router.push("/assessment")} depth={0.98} accessibilityLabel={`${t("invite")}. ${t("inviteGo")}`} testID="invite-banner" style={{ marginHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 16, borderRadius: radius.field, backgroundColor: c.surface, borderWidth: 1, borderColor: c.hairline }}>
+          <KeyRound size={18} color={c.text} strokeWidth={2.2} />
           <T variant="subhead" style={{ flex: 1, color: c.text }} numberOfLines={1}>
             {t("invite")}
           </T>
@@ -240,8 +244,12 @@ function HomeHeader({ done, total, rowWidth }: { done: number; total: number; ro
         </Press>
       ) : null}
 
-
-      {total ? <TodayStrip done={done} total={total} /> : null}
+      <View style={{ paddingHorizontal: 20, gap: 14 }}>
+        <T variant="display" accessibilityRole="header">
+          {total && done >= total ? t("todayDone") : t("today")}
+        </T>
+        {total ? <TodayStrip done={done} total={total} /> : null}
+      </View>
 
       <Sheet visible={streakOpen} onClose={() => setStreakOpen(false)} title={t("streakTitle")} subtitle={s.days ? t("streak", { count: s.days }) : undefined}>
         <T variant="body" tone="secondary">
@@ -259,28 +267,17 @@ function HomeHeader({ done, total, rowWidth }: { done: number; total: number; ro
   );
 }
 
-/** Today's set at a glance: "2 of 5 lessons" and a segment per lesson. The set ends; practice levels come between its lessons. */
+/** Today's set at a glance: one line that fills as lessons are read, and "2 of 5 lessons". The set ends. */
 function TodayStrip({ done, total }: { done: number; total: number }) {
   const { c } = useTheme();
   const t = useT("mobile.learn.home");
-  const finished = done >= total;
   return (
-    <View style={[{ marginHorizontal: 12, borderRadius: radius.card, backgroundColor: c.surface, paddingHorizontal: 16, paddingVertical: 14, gap: 10 }, lift("card", c)]} accessible accessibilityLabel={`${t("today")}: ${t("todayCount", { done, total })}`} testID="today-strip">
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <T variant="headline">{finished ? t("todayDone") : t("today")}</T>
-        <T variant="subhead" tone="secondary" style={{ flex: 1 }} numberOfLines={1}>
-          {finished ? "" : t("todayCount", { done, total })}
-        </T>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }} accessible accessibilityLabel={`${t("today")}: ${t("todayCount", { done, total })}`} testID="today-strip">
+      <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c.surfaceSunken, overflow: "hidden" }}>
+        <View style={{ width: `${(Math.min(done, total) / total) * 100}%`, height: "100%", borderRadius: 3, backgroundColor: c.text }} />
       </View>
-      <View style={{ flexDirection: "row", gap: 5 }}>
-        {Array.from({ length: total }, (_, i) => (
-          <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < done ? c.accent : c.surfaceSunken, overflow: "hidden" }}>
-            {i < done ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.accent }]} /> : null}
-          </View>
-        ))}
-      </View>
-      <T variant="footnote" tone="tertiary">
-        {t("todayPractice")}
+      <T variant="footnote" tone="secondary" style={{ fontVariant: ["tabular-nums"] }}>
+        {t("todayCount", { done, total })}
       </T>
     </View>
   );

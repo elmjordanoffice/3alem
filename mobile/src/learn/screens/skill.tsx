@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { ScrollView, useWindowDimensions, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,10 +13,10 @@ import { HIT, lift, radius, useTheme } from "../../theme";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
 import { areaLook, bookLook } from "../areas";
-import { AreaAvatar, LessonThumb, ScreenBar, SectionTitle, ToneFill, useFamily, useTx } from "../parts";
+import { AreaAvatar, LessonThumb, ScreenBar, SectionTitle, useFamily, useTx } from "../parts";
 import { LevelLadder, PracticeLevels } from "../skill-parts";
 import { useLearn } from "../state";
-import { inkOf, ON_TONE, tone } from "../tones";
+import { inkOf } from "../tones";
 import { FEED_MAX } from "./home";
 
 /**
@@ -68,9 +68,9 @@ export function SkillScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-skill">
       <StatusBar style={dark ? "light" : "dark"} />
-      <ScreenBar title={tx(sub.name)} />
+      <ScreenBar />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <View style={{ width: colW, gap: 18, paddingTop: 8 }}>
+        <View style={{ width: colW, gap: 20, paddingTop: 0 }}>
           {/* The skill, and the area it belongs to */}
           <View style={{ gap: 10 }}>
             <Press onPress={() => router.push(`/area/${area.key}`)} depth={0.97} accessibilityLabel={tx(area.name)} style={{ flexDirection: "row", alignItems: "center", gap: 10, alignSelf: "flex-start", minHeight: HIT }}>
@@ -89,27 +89,20 @@ export function SkillScreen() {
           </View>
 
           {/* Your level */}
-          <View style={[{ borderRadius: radius.card, backgroundColor: tone(look.tone).via }, lift("raised", c, tone(look.tone).glow)]} accessible accessibilityLabel={`${t("yourLevel")}: ${levelText}. ${levelBody}`} testID="your-level">
-            <View style={[StyleSheet.absoluteFill, { borderRadius: radius.card, overflow: "hidden" }]}>
-              <ToneFill tone={look.tone} />
+          <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 20, gap: 10 }, lift("card", c)]} accessible accessibilityLabel={`${t("yourLevel")}: ${levelText}. ${levelBody}`} testID="your-level">
+            <T variant="label" tone="tertiary">
+              {t("yourLevel")}
+            </T>
+            <T variant="displayMd">{levelText}</T>
+            <View style={{ flexDirection: "row", gap: 5, marginTop: 2 }}>
+              {[1, 2, 3, 4, 5].map((l) => (
+                // The fifth is only an outline: practice can't fill Expert.
+                <View key={l} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: l === 5 ? "transparent" : st.level >= 2 && l <= st.level ? ink : c.surfaceSunken, borderWidth: l === 5 ? 1.5 : 0, borderStyle: "dashed", borderColor: c.hairlineStrong }} />
+              ))}
             </View>
-            <View style={{ padding: 20, gap: 12 }}>
-              <T variant="label" style={{ color: ON_TONE.soft }}>
-                {t("yourLevel")}
-              </T>
-              <T variant="displayMd" style={{ color: ON_TONE.text }}>
-                {levelText}
-              </T>
-              <View style={{ flexDirection: "row", gap: 5 }}>
-                {[1, 2, 3, 4, 5].map((l) => (
-                  // The fifth is only an outline: practice can't fill Expert.
-                  <View key={l} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: l === 5 ? "transparent" : st.level >= 2 && l <= st.level ? "#FFFFFF" : ON_TONE.glass, borderWidth: l === 5 ? 1.5 : 0, borderStyle: "dashed", borderColor: ON_TONE.soft }} />
-                ))}
-              </View>
-              <T variant="subhead" style={{ color: ON_TONE.reading }}>
-                {levelBody}
-              </T>
-            </View>
+            <T variant="subhead" tone="secondary">
+              {levelBody}
+            </T>
           </View>
 
           {/* The five levels */}
@@ -190,16 +183,17 @@ export function SkillScreen() {
 /** A book lesson in a list: its thumbnail, title, book and takeaway. */
 function BookLessonRow({ lesson, read }: { lesson: Lesson; read: boolean }) {
   const { c } = useTheme();
+  const ink = (b: ReturnType<typeof bookOf>) => inkOf(b?.tone, c);
   const tx = useTx();
   const book = bookOf(lesson);
   return (
-    <Press onPress={() => router.push(`/lesson/${lesson.id}`)} depth={0.98} accessibilityLabel={`${tx(lesson.title)}, ${tx(book?.title)}`} style={{ flexDirection: "row", gap: 14, alignItems: "center", minHeight: HIT, padding: 10, borderRadius: radius.card, backgroundColor: c.surface }}>
+    <Press onPress={() => router.push(`/lesson/${lesson.id}`)} depth={0.98} accessibilityLabel={`${tx(lesson.title)}, ${tx(book?.title)}`} style={[{ flexDirection: "row", gap: 14, alignItems: "center", minHeight: HIT, padding: 10, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}>
       <LessonThumb lesson={lesson} look={bookLook(book)} width={64} read={read} />
       <View style={{ flex: 1, gap: 3 }}>
         <T variant="headline" numberOfLines={2}>
           {tx(lesson.title)}
         </T>
-        <T variant="footnote" tone="accentText" numberOfLines={1}>
+        <T variant="footnote" numberOfLines={1} style={{ color: ink(book) }}>
           {tx(book?.title)}
         </T>
         <T variant="footnote" tone="secondary" numberOfLines={2}>

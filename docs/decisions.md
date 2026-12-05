@@ -252,3 +252,10 @@ All motion is CSS or Reanimated, uses springs and short eases, and goes still un
 - **Kept apart from the assessment:** practice questions are written for learning and never taken from the hiring scenario bank; a test fails on any shared run of eight words, so nobody can rehearse the assessment in the app. *(Learn)*
 
 **D-072: No story circles in the phone app.** The owner asked to remove the round "stories" circles. Home no longer has the rail of skill areas (the Skills tab lists them) and the Library no longer has the books' rail. A book's one-minute story still opens from its page ("Watch story"). *(Learn)*
+
+**D-073: Paper, the phone app's own look.** The owner didn't like the phone app's design. Of three directions shown (Paper, Bold, Quiet dark), Paper was built: the phone app is a daily coach for reading short lessons, so it should feel calm and bookish rather than like a dashboard.
+- **Palette:** warm paper (`#F6F3EE`) and ink (`#1C1B22`) in light, which is now the default when the phone states no preference; a warm near-black dark theme designed on its own terms (four surface levels, hairlines instead of shadows). Buttons are ink (paper in dark); the brand violet is kept for links only; flat fills everywhere, with no glows or decorative gradients.
+- **Type:** a serif for headlines and lesson titles (Fraunces; Noto Naskh Arabic in Arabic) over the existing Plus Jakarta Sans and Readex Pro.
+- **Colour is content:** each skill area has its own muted hue (terracotta, blue, plum, green, slate, teal, violet, ochre; books use the first six), with white text passing AA on every fill, and its own geometric motif. The motif replaces scene art on lesson covers, book covers and headers, and mirrors in Arabic.
+- **Quieter chrome:** a docked tab bar with labels instead of a floating one; white cards with thin progress bars instead of saturated blocks and progress rings; the habit rules of D-059 are unchanged.
+- **Scope:** the phone app only. The candidate deck in the phone app picks up the new tokens (ink hero, paper cards) with no change to its flow; the desktop app keeps its own look. *(Learn)*

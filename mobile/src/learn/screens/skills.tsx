@@ -26,7 +26,7 @@ export function Skills() {
   const bottom = useTabBarSpace();
   const { width } = useWindowDimensions();
   const { profile, progress } = useLearn();
-  const colW = Math.min(width, FEED_MAX) - 24;
+  const colW = Math.min(width, FEED_MAX) - 32;
   const areas = React.useMemo(() => pathAreas(profile).map(areaByKey).filter((a): a is NonNullable<typeof a> => Boolean(a)), [profile]);
   const focus = profile.focus ?? [];
 
@@ -34,9 +34,9 @@ export function Skills() {
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-skills">
       <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <View style={{ width: colW, gap: 14 }}>
-          <View style={{ gap: 4, paddingHorizontal: 4, marginBottom: 4 }}>
-            <T variant="title" accessibilityRole="header">
+        <View style={{ width: colW, gap: 12 }}>
+          <View style={{ gap: 6, marginBottom: 8 }}>
+            <T variant="display" accessibilityRole="header">
               {t("title")}
             </T>
             <T variant="subhead" tone="secondary">

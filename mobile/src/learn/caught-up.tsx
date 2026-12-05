@@ -17,9 +17,9 @@ export const CaughtUpCard = React.memo(function CaughtUpCard({ done, total, more
   const t = useT("mobile.learn.caughtUp");
   const all = total === 0;
   return (
-    <View testID="caught-up" style={[{ marginHorizontal: 12, backgroundColor: c.surface, borderRadius: radius.card, paddingHorizontal: 22, paddingTop: 28, paddingBottom: 20, alignItems: "center", gap: 16 }, lift("card", c)]}>
-      <View style={[{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }, lift("glow", c)]}>
-        <DrawnCheck size={40} color="#FFFFFF" strokeWidth={3} delay={150} duration={420} />
+    <View testID="caught-up" style={[{ marginHorizontal: 16, backgroundColor: c.surface, borderRadius: radius.card, paddingHorizontal: 24, paddingTop: 32, paddingBottom: 20, alignItems: "center", gap: 16 }, lift("card", c)]}>
+      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
+        <DrawnCheck size={40} color={c.actionText} strokeWidth={3} delay={150} duration={420} />
         <View style={{ position: "absolute", top: 4, end: 4, width: 14, height: 14, borderRadius: 7, backgroundColor: palette.coral, borderWidth: 3, borderColor: c.surface }} />
       </View>
       <Entrance delay={120} y={8} style={{ alignItems: "center", gap: 8 }}>

@@ -47,19 +47,20 @@ interface Spec {
 }
 
 /**
- * The type scale. Latin: Plus Jakarta Sans, headings heavy (700–800) and
- * tight, with a slight negative letter-spacing; small uppercase eyebrows are
- * the only spaced-out type. Arabic: Readex Pro, line height of at least 1.6,
- * headings at its heaviest (700), and never any letter-spacing.
+ * The type scale. Headlines are a serif at one weight (Fraunces for Latin,
+ * Noto Naskh Arabic for Arabic), a little tight in Latin; everything people
+ * read and tap is Plus Jakarta Sans (Latin) or Readex Pro (Arabic). Small
+ * uppercase eyebrows are the only spaced-out type. Arabic gets a line height
+ * of at least 1.6 and never any letter-spacing.
  */
 const LATIN: Record<Variant, Spec> = {
-  display: { family: fonts.sans[800], size: 32, line: 36, tracking: -0.9, maxScale: 1.25 },
-  displayMd: { family: fonts.sans[800], size: 27, line: 31, tracking: -0.7, maxScale: 1.25 },
-  displaySm: { family: fonts.sans[800], size: 21, line: 26, tracking: -0.4, maxScale: 1.3 },
-  title: { family: fonts.sans[800], size: 28, line: 33, tracking: -0.7, maxScale: 1.5 },
-  title2: { family: fonts.sans[700], size: 21, line: 27, tracking: -0.35, maxScale: 1.6 },
+  display: { family: fonts.serif[600], size: 34, line: 39, tracking: -0.6, maxScale: 1.25 },
+  displayMd: { family: fonts.serif[600], size: 28, line: 33, tracking: -0.45, maxScale: 1.25 },
+  displaySm: { family: fonts.serif[600], size: 22, line: 27, tracking: -0.25, maxScale: 1.3 },
+  title: { family: fonts.serif[600], size: 30, line: 35, tracking: -0.5, maxScale: 1.5 },
+  title2: { family: fonts.serif[600], size: 22, line: 28, tracking: -0.2, maxScale: 1.6 },
   prompt: { family: fonts.sans[700], size: 21, line: 28, tracking: -0.35, maxScale: 1.6 },
-  headline: { family: fonts.sans[700], size: 17, line: 23, tracking: -0.2, maxScale: 1.8 },
+  headline: { family: fonts.sans[700], size: 16, line: 22, tracking: -0.1, maxScale: 1.8 },
   body: { family: fonts.sans[400], size: 17, line: 26, maxScale: 2 },
   bodyStrong: { family: fonts.sans[600], size: 17, line: 25, tracking: -0.1, maxScale: 2 },
   callout: { family: fonts.sans[400], size: 16, line: 24, maxScale: 2 },
@@ -71,13 +72,13 @@ const LATIN: Record<Variant, Spec> = {
 };
 
 const ARABIC: Record<Variant, Spec> = {
-  display: { family: fonts.arabic[700], size: 31, line: 48, maxScale: 1.25 },
-  displayMd: { family: fonts.arabic[700], size: 27, line: 42, maxScale: 1.25 },
-  displaySm: { family: fonts.arabic[700], size: 22, line: 35, maxScale: 1.3 },
-  title: { family: fonts.arabic[700], size: 27, line: 42, maxScale: 1.5 },
-  title2: { family: fonts.arabic[600], size: 20, line: 33, maxScale: 1.6 },
+  display: { family: fonts.serifArabic[700], size: 31, line: 52, maxScale: 1.25 },
+  displayMd: { family: fonts.serifArabic[700], size: 27, line: 45, maxScale: 1.25 },
+  displaySm: { family: fonts.serifArabic[700], size: 22, line: 37, maxScale: 1.3 },
+  title: { family: fonts.serifArabic[700], size: 28, line: 47, maxScale: 1.5 },
+  title2: { family: fonts.serifArabic[700], size: 21, line: 35, maxScale: 1.6 },
   prompt: { family: fonts.arabic[600], size: 20, line: 34, maxScale: 1.6 },
-  headline: { family: fonts.arabic[600], size: 16.5, line: 28, maxScale: 1.8 },
+  headline: { family: fonts.arabic[600], size: 16, line: 27, maxScale: 1.8 },
   body: { family: fonts.arabic[400], size: 17, line: 30, maxScale: 2 },
   bodyStrong: { family: fonts.arabic[500], size: 17, line: 30, maxScale: 2 },
   callout: { family: fonts.arabic[400], size: 16, line: 28, maxScale: 2 },

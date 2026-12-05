@@ -392,7 +392,7 @@ function Chart({ chart }: { chart: ChartMaterial }) {
   const labelFont = rtl ? fonts.arabic[400] : fonts.sans[400];
   const every = Math.ceil(data.length / 7);
   const summary = chart.series.map((s) => `${s.label}: ${data.map((d) => `${d[chart.xKey]} ${d[s.key] ?? ""}`).join(", ")}`).join(". ");
-  // Night's glowing data: bars fade from their colour into the card; lines sit on a soft wash of theirs.
+  // Data: bars fade from their colour into the card; lines sit on a soft wash of theirs.
   const gid = `chart${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   return (

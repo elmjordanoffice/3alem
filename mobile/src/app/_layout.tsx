@@ -6,7 +6,7 @@ import * as SystemUI from "expo-system-ui";
 import { useFonts } from "expo-font";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-// Night's faces, one file per weight (the package index would bundle every weight and italic).
+// The faces, one file per weight (the package index would bundle every weight and italic).
 import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
 import { PlusJakartaSans_500Medium } from "@expo-google-fonts/plus-jakarta-sans/500Medium";
 import { PlusJakartaSans_600SemiBold } from "@expo-google-fonts/plus-jakarta-sans/600SemiBold";
@@ -16,6 +16,10 @@ import { ReadexPro_400Regular } from "@expo-google-fonts/readex-pro/400Regular";
 import { ReadexPro_500Medium } from "@expo-google-fonts/readex-pro/500Medium";
 import { ReadexPro_600SemiBold } from "@expo-google-fonts/readex-pro/600SemiBold";
 import { ReadexPro_700Bold } from "@expo-google-fonts/readex-pro/700Bold";
+// Paper's headline serifs: Fraunces (Latin) and Noto Naskh Arabic.
+import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces/600SemiBold";
+import { NotoNaskhArabic_600SemiBold } from "@expo-google-fonts/noto-naskh-arabic/600SemiBold";
+import { NotoNaskhArabic_700Bold } from "@expo-google-fonts/noto-naskh-arabic/700Bold";
 import { LocaleProvider, useLocale } from "../i18n";
 import { loadScheme, ThemeProvider, useTheme } from "../theme";
 import { SessionProvider } from "../state/session";
@@ -66,6 +70,9 @@ export default function RootLayout() {
     ReadexPro_500Medium,
     ReadexPro_600SemiBold,
     ReadexPro_700Bold,
+    Fraunces_600SemiBold,
+    NotoNaskhArabic_600SemiBold,
+    NotoNaskhArabic_700Bold,
   });
   // The saved theme choice, read before the first frame so a light pick never flashes dark.
   const [schemeReady, setSchemeReady] = React.useState(false);

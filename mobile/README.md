@@ -2,10 +2,15 @@
 
 Two things in one app. Expo SDK 58, React Native 0.88 (New Architecture),
 expo-router, Reanimated 4 and Gesture Handler 3. English and Arabic (full RTL).
-The look is Night, as on the web: dark indigo and a lavender-and-white
-light theme. By default the app follows the phone's light or dark setting; a
-sun/moon switch on Home flips it in one tap, and You → Theme offers Auto, Light
-or Dark (the choice is kept on the device).
+The look is **Paper** (D-073): a calm daily coach. Warm paper and ink in the
+light theme, a warm near-black in the dark one (designed, not inverted: four
+surface levels, hairlines instead of shadows); flat colour, no glow; a serif
+for headlines (Fraunces, and Noto Naskh Arabic in Arabic) over Plus Jakarta Sans
+and Readex Pro; ink buttons (paper in dark). Colour is content: each skill area
+and book has one muted hue with its own geometric motif, which replaces artwork
+on covers. By default the app follows the phone's light or dark setting (light
+when it says nothing); a sun/moon switch on Home flips it in one tap, and You →
+Theme offers Auto, Light or Dark (the choice is kept on the device).
 
 - **Aalim Learn**, what the app opens on: it teaches **Aalim's skills**, the
   same competency framework the desktop assessment measures, as paths with
@@ -66,7 +71,7 @@ Checks: `npx tsc --noEmit`, `npx expo-doctor`, `npx expo export --platform web`.
 src/
   app/                 expo-router routes
     _layout.tsx        fonts, splash, providers (theme, locale, session, Learn, gestures), the root stack
-    (tabs)/            Learn's tabs under the floating tab bar (the first run goes to /onboarding)
+    (tabs)/            Learn's tabs above the docked tab bar (the first run goes to /onboarding)
       index.tsx        Home, your path: streak, your skill areas, today, the path
       skills.tsx       the eight skill areas, in your path's order
       library.tsx      the books: search, topics, book covers
@@ -82,7 +87,8 @@ src/
     assessment.tsx     the journey: one screen per server view, inside <Flow>
   learn/               Aalim Learn (skills, lessons and logic shared from ../src/lib/learn and ../src/lib/framework)
     state.tsx          LearnProvider: profile (role, focus, goals, lessons a day) and progress on the device
-    tones.ts           the six tones, the books' icons, the story ring
+    tones.ts           the eight hues (fill, motif tints, ink and wash per theme), the books' icons
+    motif.tsx          each hue's geometric motif for covers (mirrored in Arabic)
     areas.ts           each skill area's tone and icon; where a lesson comes from (originOf)
     slides.tsx, fit.tsx  one design per slide kind; text kept inside its card
     carousel.tsx(.web) a post's horizontal slides (direction-aware), double tap to like
@@ -90,8 +96,8 @@ src/
     practice.tsx       a practice question (a book's, or a skill's practice level) and the level-up moment
     skill-parts.tsx    level chip, area cards, sub-skill rows, the level ladder, practice levels
     caught-up.tsx      the end of a set; stories.tsx: which book's story plays next
-    parts.tsx          avatars (tone, book, area with a progress ring), covers, thumbnails, screen bar
-    tab-bar.tsx        the floating tab bar; share.ts: the share sheet, or the clipboard
+    parts.tsx          avatars (tone, book, area), progress bar and ring, covers, thumbnails, screen bar
+    tab-bar.tsx        the docked tab bar; share.ts: the share sheet, or the clipboard
     screens/           home, skills, area, skill, library, you, onboarding, story, book, lesson
   api/                 client.ts (fetch, timeouts, errors, link parsing), types.ts
   state/
@@ -118,8 +124,8 @@ src/
                        paused, complete (+ recap, feedback, fairness), state screens, AI sheet
   ui/                  type scale, buttons, press feedback, sheet, brand mark, primitives,
                        motion (drawn check, entrances, burst, count-up)
-  theme/               Night tokens (dark default, light), shadows (lift), fonts
-                       (Plus Jakarta Sans, Readex Pro), reduced motion, larger text
+  theme/               Paper tokens (light default, warm dark), shadows (lift), fonts
+                       (Fraunces, Noto Naskh Arabic, Plus Jakarta Sans, Readex Pro), reduced motion, larger text
   i18n/                translator over ../messages/*.json + mobile-only copy (all of Learn's under `learn`)
 ```
 
@@ -186,12 +192,13 @@ track or all 42. A book without lessons stays hidden.
   and "Use it well" when the lesson has a caution. A lesson is learned once
   its last slide is reached (`markSeen` with the lesson id; a skill lesson's id
   is its sub-skill key). Nothing is ever counted.
-- **Slides**, one design per kind: cover (the tone, the lesson's scene art, a
-  kicker pill, a very large title, the area or book at the foot), idea (on a lifted
-  surface over the tone), steps (big numerals), contrast ("Instead of", muted
-  with ✕, above "Try" on the tone with ✓), script (a chat: them on the reading
-  start, you on the end), rule (one bold statement on the tone) and apply ("I'll
-  try it", which answers back with a drawn check). Sizes start from the text's
+- **Slides**, one design per kind: cover (the flat hue and its motif, a
+  kicker, a large serif title, the area or book at the foot), idea (on paper: a
+  kicker, a serif title and the body), steps (serif numerals), contrast
+  ("Instead of" with ✕ and a quiet edge, above "Try" with ✓ and an ink edge),
+  script (a chat: them on the reading start, you on the end), rule (one serif
+  statement on the hue) and apply ("Try it today", "I'll try it", which answers
+  back with a drawn check). Sizes start from the text's
   length and a `FitBox` steps the type down if it would still overflow, so no
   slide scrolls or clips at any phone size, in either language or with larger
   text (checked at 320, 360 and 390pt wide in both languages with the longest
@@ -213,12 +220,12 @@ track or all 42. A book without lessons stays hidden.
   by themselves and there are Previous and Next buttons; on the web, arrows,
   space and Escape.
 - **Skills**: the eight areas in your path's order (your focus first, marked
-  "Your focus"), each a card on its tone with its icon in a ring of progress,
-  the framework's name and description, and "x of y learned · z at
-  Proficient+". **Area** (`/area/[areaKey]`): like a profile (the avatar in its
-  ring; skills, learned and Proficient+), the name and description, "Next
-  lesson", "What great looks like" (the framework's high level) on the tone,
-  and the sub-skills, each with its level chip and next step (learn, practise
+  "Your focus"), each a white card with its avatar on its hue, the
+  framework's name and description, a thin progress bar and "x of y learned ·
+  z at Proficient+". **Area** (`/area/[areaKey]`): a header on the area's hue
+  with its motif, name and description; skills, learned and Proficient+ with a
+  progress bar; "Next lesson"; "What great looks like" (the framework's high
+  level) as a quote; and the sub-skills, each with its level chip and next step (learn, practise
   at a level, done, or coming soon). **Sub-skill** (`/skill/[skillKey]`): the
   name and description; "Your level" (the practice level from `skillStatus`,
   named with `levelName`, with five steps whose fifth is only an outline); the
@@ -230,10 +237,11 @@ track or all 42. A book without lessons stays hidden.
   and comes back only when its review is due); "Go deeper" with the book
   lessons from `bookLessonsFor`.
 - **Library**: search in either language, topic chips
-  (the ones that go with your focus first), the books as covers with a small
-  ring of lessons read. **Book**: like a profile (avatar → story; lessons, read
-  and minutes; the big idea; "How we read this book" when the book has a note;
-  the lessons as a grid of covers).
+  (the ones that go with your focus first), the books as covers (the hue and
+  its motif, the title in the serif) with a small ring of lessons read.
+  **Book**: a cover-style header (tap it for the story); lessons, read and
+  minutes; "Watch story"; the big idea as a quote; "How we read this book" when
+  the book has a note; the lessons as a grid of covers.
 - **You**: an initials avatar with an optional name; skills learned,
   sub-skills at Proficient or above, day streak and practice accuracy; "Choose
   what to focus on" when the profile has no focus; your areas with their
@@ -243,13 +251,13 @@ track or all 42. A book without lessons stays hidden.
   skill lessons are Aalim's own teaching on its framework; book lessons are our
   summaries of the books' ideas; practice levels are practice, not measured
   levels.
-- **Area looks** (`learn/areas.ts`): each area takes one of the six book tones
-  (white on every stop and each tone's ink on the theme's surfaces pass AA in
-  light and dark) and a lucide icon: communication violet / message-circle,
-  critical thinking blue / brain, judgment plum / scale, leadership coral /
-  compass, management teal / list-checks, collaboration amber / users, product
-  thinking amber / lightbulb, adaptability violet / shuffle. The two pairs that
-  share a tone never sit side by side in any role's path order.
+- **Area looks** (`learn/areas.ts`): each area has its own hue (white text on
+  every fill and each hue's ink on the theme's surfaces pass AA in light and
+  dark), a motif and a lucide icon: communication terracotta / message-circle,
+  critical thinking blue / brain, judgment plum / scale, leadership green /
+  compass, management slate / list-checks, collaboration teal / users, product
+  thinking violet / lightbulb, adaptability ochre / shuffle. Books use the first
+  six hues (their `tone`).
 - **Healthy by design** (D-059): nothing social is counted, the path ends and
   going further is a choice, the streak is kind, and there are no
   notifications.

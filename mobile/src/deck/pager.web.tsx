@@ -226,7 +226,7 @@ export const Pager = React.forwardRef<PagerHandle, PagerProps>(function Pager({ 
 
   let body: React.ReactNode = null;
   if (layout && cards) {
-    // Night: each card lifted off the canvas by the web app's own card shadow.
+    // Each card is lifted off the canvas by a soft card shadow.
     const vars = { "--deck-top": `${cards.top}px`, "--deck-hold": `${layout.cardH - 28}px`, "--deck-canvas": c.canvas, boxShadow: String(lift("card", c).boxShadow ?? ""), backgroundColor: c.surface } as React.CSSProperties;
     body = (
       <div ref={el} data-pager="true" style={{ ...scroller, scrollPaddingTop: cards.top }}>

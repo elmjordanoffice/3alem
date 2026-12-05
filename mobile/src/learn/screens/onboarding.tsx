@@ -1,8 +1,7 @@
 import * as React from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, ArrowRight, Check, KeyRound, X } from "lucide-react-native";
 import { ROLES, type RoleKey } from "../../../../src/lib/learn";
@@ -21,7 +20,7 @@ import { T } from "../../ui/text";
 import { areaByKey, areaLook } from "../areas";
 import { AreaAvatar, useFamily, useTx } from "../parts";
 import { MAX_FOCUS, useLearn, useLearnActions } from "../state";
-import { inkOf, tone } from "../tones";
+import { inkOf, tone, washOf } from "../tones";
 
 const STEPS = 3;
 
@@ -106,8 +105,6 @@ export function Onboarding() {
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-onboarding">
       <StatusBar style={dark ? "light" : "dark"} />
-      {/* Night's soft violet light from the top. */}
-      <LinearGradient pointerEvents="none" colors={[alpha(c.accent, dark ? 0.32 : 0.16), alpha(c.accent, 0)]} locations={[0, 0.55]} style={StyleSheet.absoluteFill} />
 
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 }}>
         <View style={{ width: HIT }}>
@@ -140,7 +137,7 @@ export function Onboarding() {
               <View style={{ gap: 14 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                   <Symbol size={34} />
-                  <T variant="label" tone="accentText">
+                  <T variant="label" tone="secondary">
                     {t("eyebrow")}
                   </T>
                 </View>
@@ -191,20 +188,20 @@ export function Onboarding() {
                     accessibilityState={{ selected: on, checked: on }}
                     accessibilityLabel={`${t("dailyCount", { count: d })}. ${t(`daily${d}`)}. ${t("dailyMinutes", { count: d * 2 })}`}
                     testID={`daily-${d}`}
-                    style={[{ flexDirection: "row", alignItems: "center", gap: 16, padding: 18, borderRadius: radius.card, backgroundColor: on ? c.accent : c.surface, borderWidth: on ? 0 : 1, borderColor: c.hairline }, on ? lift("glow", c) : lift("card", c)]}
+                    style={[{ flexDirection: "row", alignItems: "center", gap: 16, padding: 18, borderRadius: radius.card, backgroundColor: on ? c.accent : c.surface, borderWidth: on ? 0 : 1, borderColor: c.hairline }, on ? null : lift("card", c)]}
                   >
-                    <T latin style={{ fontFamily: fonts.sans[800], fontSize: 40, lineHeight: 44, letterSpacing: -1.2, color: on ? c.actionText : c.accentText, width: 46, textAlign: "center", fontVariant: ["tabular-nums"] }}>
+                    <T latin style={{ fontFamily: fonts.serif[600], fontSize: 40, lineHeight: 46, letterSpacing: -0.8, color: on ? c.actionText : c.text, width: 46, textAlign: "center", fontVariant: ["tabular-nums"] }}>
                       {n(d)}
                     </T>
                     <View style={{ flex: 1, gap: 2 }}>
                       <T variant="headline" style={{ color: on ? c.actionText : c.text }}>
                         {t(`daily${d}`)}
                       </T>
-                      <T variant="footnote" style={{ color: on ? "rgba(255,255,255,0.85)" : c.secondary }}>
+                      <T variant="footnote" style={{ color: on ? alpha(c.actionText, 0.8) : c.secondary }}>
                         {`${t("dailyCount", { count: d })} · ${t("dailyMinutes", { count: d * 2 })}`}
                       </T>
                     </View>
-                    <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: on ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: on ? "#FFFFFF" : "transparent", alignItems: "center", justifyContent: "center" }}>
+                    <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: on ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: on ? c.actionText : "transparent", alignItems: "center", justifyContent: "center" }}>
                       {on ? <Check size={16} color={c.accent} strokeWidth={3} /> : null}
                     </View>
                   </Press>
@@ -252,7 +249,7 @@ function Heading({ title, body, large }: { title: string; body: string; large?: 
   );
 }
 
-/** A role: a row with a round mark that fills violet when chosen. */
+/** A role: a row with a round mark that fills ink when chosen. */
 function OptionRow({ label, selected, onPress, radio }: { label: string; selected: boolean; onPress: () => void; radio?: boolean }) {
   const { c } = useTheme();
   return (
@@ -267,7 +264,7 @@ function OptionRow({ label, selected, onPress, radio }: { label: string; selecte
       accessibilityLabel={label}
       style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 54, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.field, backgroundColor: selected ? c.accentSubtle : c.surface, borderWidth: 1.5, borderColor: selected ? c.accent : "transparent" }}
     >
-      <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: selected ? 6 : 1.5, borderColor: selected ? c.accent : c.hairlineStrong, backgroundColor: selected ? "#FFFFFF" : "transparent" }} />
+      <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: selected ? 6 : 1.5, borderColor: selected ? c.accent : c.hairlineStrong, backgroundColor: selected ? c.surface : "transparent" }} />
       <T variant="callout" style={{ flex: 1 }}>
         {label}
       </T>
@@ -301,7 +298,7 @@ function AreaOption({ areaKey, selected, suggested, onPress }: { areaKey: string
       accessibilityState={{ checked: selected }}
       accessibilityLabel={`${name}. ${tx(area.description)}${suggested ? `. ${t("suggested")}` : ""}`}
       testID={`focus-${areaKey}`}
-      style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.card, backgroundColor: selected ? alpha(tone(look.tone).from, dark ? 0.2 : 0.1) : c.surface, borderWidth: 1.5, borderColor: selected ? ink : "transparent" }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.card, backgroundColor: selected ? washOf(look.tone, c) : c.surface, borderWidth: 1.5, borderColor: selected ? ink : "transparent" }}
     >
       <AreaAvatar areaKey={areaKey} size={42} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -321,7 +318,7 @@ function AreaOption({ areaKey, selected, suggested, onPress }: { areaKey: string
           {tx(area.description)}
         </T>
       </View>
-      <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: selected ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: selected ? tone(look.tone).via : "transparent", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: selected ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: selected ? tone(look.tone).fill : "transparent", alignItems: "center", justifyContent: "center" }}>
         {selected ? <Check size={16} color="#FFFFFF" strokeWidth={3} /> : null}
       </View>
     </Press>

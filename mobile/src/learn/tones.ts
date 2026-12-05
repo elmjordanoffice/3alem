@@ -3,39 +3,73 @@ import type { IconKey, Tone } from "../../../src/lib/learn";
 import type { Colors } from "../theme";
 
 /**
- * A book's colour in the app: its cover, its story ring, the bold slides of
- * its lessons. Six deep gradients in Night's family (violet, a navy blue,
- * teal, coral, plum and a burnt amber), lit from the top corner. White text
- * is AA (4.5:1) on every stop, so a slide's text can sit anywhere on it.
+ * Colour is content in Paper: each skill area and each book has one flat,
+ * muted colour (a lesson's cover, its bold slides, its avatar). Eight hues,
+ * one per skill area; books use the first six (their `tone`). White text is
+ * AA (4.5:1) on every fill, so a slide's text can sit anywhere on it.
  *
- * `ink` is the tone as text and marks on the theme's own surfaces (AA on the
- * dark surface and on white), `wash` a quiet tint of it for slide grounds.
+ * `ink` is the hue as text and marks on the theme's own surfaces (AA on paper
+ * and white, and on the dark surfaces), `wash` a quiet tint of it for grounds,
+ * `tint1`/`tint2` two lighter steps of the fill for the cover's motif.
  */
+export type Hue = Tone | "green" | "slate";
+
 export interface ToneSpec {
+  /** The flat fill. `from`, `via` and `to` are the same colour, kept for callers. */
+  fill: string;
   from: string;
   via: string;
   to: string;
+  tint1: string;
+  tint2: string;
   ink: { dark: string; light: string };
-  /** The tone's glow under a lifted control. */
+  wash: { dark: string; light: string };
+  /** Kept for callers: Paper draws no glow. */
   glow: string;
 }
 
-export const TONES: Record<Tone, ToneSpec> = {
-  violet: { from: "#7060EC", via: "#5544D2", to: "#3B2CAE", ink: { dark: "#B3A8FF", light: "#4636C2" }, glow: "#6C5CE7" },
-  blue: { from: "#3A5FCE", via: "#2747AB", to: "#152C7A", ink: { dark: "#9DB6FF", light: "#22449F" }, glow: "#3558C4" },
-  teal: { from: "#0F8377", via: "#0C6D64", to: "#08504A", ink: { dark: "#5FE0D2", light: "#0A7A6F" }, glow: "#12A597" },
-  coral: { from: "#D2375F", via: "#BE2D53", to: "#961C40", ink: { dark: "#FF8AA0", light: "#B8284F" }, glow: "#FF5C7C" },
-  plum: { from: "#9346BE", via: "#7731A3", to: "#55207C", ink: { dark: "#DCA8F5", light: "#7A2FA3" }, glow: "#9346BE" },
-  amber: { from: "#B65A0C", via: "#9A4A08", to: "#733505", ink: { dark: "#FFC562", light: "#8A5600" }, glow: "#D9821E" },
+/** `a` mixed toward `b` by `t` (0–1), as #RRGGBB. */
+function mix(a: string, b: string, t: number) {
+  const p = (h: string) => [0, 2, 4].map((i) => parseInt(h.replace("#", "").slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i]! - v) * t).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+
+const spec = (fill: string, inkDark: string): ToneSpec => ({
+  fill,
+  from: fill,
+  via: fill,
+  to: fill,
+  tint1: mix(fill, "#FFFFFF", 0.13),
+  tint2: mix(fill, "#FFFFFF", 0.27),
+  ink: { light: fill, dark: inkDark },
+  wash: { light: mix(fill, "#FFFFFF", 0.88), dark: mix(fill, "#1E1C19", 0.78) },
+  glow: fill,
+});
+
+export const TONES: Record<Hue, ToneSpec> = {
+  /** Terracotta. */
+  coral: spec("#B5482F", "#E8907C"),
+  blue: spec("#2E5A96", "#8FB2E6"),
+  plum: spec("#7A3E73", "#D9A0D2"),
+  green: spec("#2E6A49", "#86C7A2"),
+  slate: spec("#47566F", "#A9B7CF"),
+  teal: spec("#1D6B66", "#6FCBC3"),
+  violet: spec("#5847C4", "#B3A8FF"),
+  /** Ochre. */
+  amber: spec("#8F5E10", "#E2B35E"),
 };
 
-export const tone = (t: Tone | undefined): ToneSpec => TONES[t ?? "violet"] ?? TONES.violet;
+export const tone = (t: Hue | undefined): ToneSpec => TONES[t ?? "violet"] ?? TONES.violet;
 
-/** The tone as text or a mark on the theme's surfaces. */
-export const inkOf = (t: Tone | undefined, c: Colors) => tone(t).ink[c.scheme];
+/** The hue as text or a mark on the theme's surfaces. */
+export const inkOf = (t: Hue | undefined, c: Colors) => tone(t).ink[c.scheme];
 
-/** Text on a tone: white for titles, white a touch softer for reading, softer still for the quiet parts. */
-export const ON_TONE = { text: "#FFFFFF", reading: "rgba(255,255,255,0.93)", soft: "rgba(255,255,255,0.8)", glass: "rgba(255,255,255,0.15)", glassStrong: "rgba(255,255,255,0.22)", edge: "rgba(255,255,255,0.22)" } as const;
+/** A quiet tint of the hue, for a ground on the theme's surfaces. */
+export const washOf = (t: Hue | undefined, c: Colors) => tone(t).wash[c.scheme];
+
+/** Text on a fill: white for titles, white a touch softer for reading, softer still for the quiet parts. */
+export const ON_TONE = { text: "#FFFFFF", reading: "rgba(255,255,255,0.94)", soft: "rgba(255,255,255,0.82)", glass: "rgba(255,255,255,0.16)", glassStrong: "rgba(255,255,255,0.24)", edge: "rgba(255,255,255,0.26)" } as const;
 
 /** A book's icon key, drawn with lucide. */
 const ICONS: Record<IconKey, LucideIcon> = {
@@ -54,6 +88,3 @@ const ICONS: Record<IconKey, LucideIcon> = {
 };
 
 export const iconOf = (k: IconKey | undefined): LucideIcon => (k ? ICONS[k] : undefined) ?? BookOpen;
-
-/** The ring round an unwatched story: coral into lavender into violet, Night's take on the familiar gradient. */
-export const STORY_RING = ["#FF5C7C", "#B07CFF", "#6C5CE7"] as const;

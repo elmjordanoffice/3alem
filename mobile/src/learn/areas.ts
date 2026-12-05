@@ -1,30 +1,28 @@
 import { Brain, Compass, Lightbulb, ListChecks, MessageCircle, Scale, Shuffle, Sparkles, Users, type LucideIcon } from "lucide-react-native";
 import type { DomainDef, SubSkillDef } from "../../../src/lib/framework/types";
-import { bookOf, lessonById, type Book, type Lesson, type Text, type Tone } from "../../../src/lib/learn";
+import { bookOf, lessonById, type Book, type Lesson, type Text } from "../../../src/lib/learn";
 import { areaOf, isSkillLesson, SKILL_AREAS, subSkillOf, text, trackOf, type SkillTrack } from "../../../src/lib/learn/skills";
-import { iconOf } from "./tones";
+import { iconOf, type Hue } from "./tones";
 
 /**
- * How a skill area looks in the app: one of the six book tones (so white text
- * on it, and its ink on the theme's surfaces, pass contrast in light and dark
- * alike) and a lucide icon. Eight areas share six tones; the two pairs that
- * share one (communication and adaptability, collaboration and product
- * thinking) never sit side by side in any role's path order.
+ * How a skill area looks in the app: its own flat hue (white text on it, and
+ * its ink on the theme's surfaces, pass contrast in light and dark alike), the
+ * motif its covers carry, and a lucide icon.
  */
 export interface Look {
-  tone: Tone;
+  tone: Hue;
   icon: LucideIcon;
 }
 
 export const AREA_LOOKS: Record<string, Look> = {
-  communication: { tone: "violet", icon: MessageCircle },
+  communication: { tone: "coral", icon: MessageCircle },
   "critical-thinking": { tone: "blue", icon: Brain },
   judgment: { tone: "plum", icon: Scale },
-  leadership: { tone: "coral", icon: Compass },
-  management: { tone: "teal", icon: ListChecks },
-  collaboration: { tone: "amber", icon: Users },
-  "product-thinking": { tone: "amber", icon: Lightbulb },
-  adaptability: { tone: "violet", icon: Shuffle },
+  leadership: { tone: "green", icon: Compass },
+  management: { tone: "slate", icon: ListChecks },
+  collaboration: { tone: "teal", icon: Users },
+  "product-thinking": { tone: "violet", icon: Lightbulb },
+  adaptability: { tone: "amber", icon: Shuffle },
 };
 
 export const areaLook = (key: string | undefined): Look => (key ? AREA_LOOKS[key] : undefined) ?? { tone: "violet", icon: Sparkles };
@@ -35,7 +33,7 @@ export const areaByKey = (key: string): DomainDef | undefined => SKILL_AREAS.fin
 
 /** What a lesson's slides draw on: a tone, and the name at the foot of its bold slides (the book, or the skill area). */
 export interface SlideSource {
-  tone: Tone;
+  tone: Hue;
   title: Text;
 }
 

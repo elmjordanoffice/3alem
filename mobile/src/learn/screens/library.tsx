@@ -7,7 +7,7 @@ import { Library as LibraryIcon, Search, X } from "lucide-react-native";
 import { BOOKS, GOALS, LESSONS, bookOf, searchLessons, type GoalKey, type Lesson } from "../../../../src/lib/learn";
 import { ALL_BOOKS } from "../../../../src/lib/learn/books";
 import { useLocale, useT } from "../../i18n";
-import { HIT, radius, useTheme } from "../../theme";
+import { HIT, lift, radius, useTheme } from "../../theme";
 import { Chip, noOutline } from "../../ui/primitives";
 import { Press } from "../../ui/press";
 import { T, useTypeSpec } from "../../ui/text";
@@ -15,6 +15,7 @@ import { bookLook } from "../areas";
 import { BookCover, LessonThumb, SectionTitle, useTx } from "../parts";
 import { useLearn } from "../state";
 import { useTabBarSpace } from "../tab-bar";
+import { inkOf } from "../tones";
 import { FEED_MAX } from "./home";
 
 /**
@@ -54,8 +55,8 @@ export function Library() {
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-library">
       <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <View style={{ width: colW, gap: 4, marginBottom: 14 }}>
-          <T variant="title" accessibilityRole="header">
+        <View style={{ width: colW, gap: 6, marginBottom: 16 }}>
+          <T variant="display" accessibilityRole="header">
             {t("title")}
           </T>
           <T variant="subhead" tone="secondary">
@@ -138,7 +139,7 @@ function ComingSoon({ width }: { width: number }) {
   const { c } = useTheme();
   const t = useT("mobile.learn.library");
   return (
-    <View accessible accessibilityLabel={`${t("more")}. ${t("moreBody")}`} style={{ width, height: Math.round(width * 1.32), borderRadius: radius.card, borderWidth: 1.5, borderStyle: "dashed", borderColor: c.hairlineStrong, padding: 14, justifyContent: "space-between" }}>
+    <View accessible accessibilityLabel={`${t("more")}. ${t("moreBody")}`} style={{ width, height: Math.round(width * 1.36), borderRadius: radius.card, borderWidth: 1.5, borderStyle: "dashed", borderColor: c.hairlineStrong, padding: 14, justifyContent: "space-between" }}>
       <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.surfaceSunken, alignItems: "center", justifyContent: "center" }}>
         <LibraryIcon size={19} color={c.tertiary} strokeWidth={2} />
       </View>
@@ -161,13 +162,13 @@ function LessonRow({ lesson, read }: { lesson: Lesson; read: boolean }) {
   const book = bookOf(lesson);
   const open = () => router.push(`/lesson/${lesson.id}`);
   return (
-    <Press onPress={open} depth={0.98} accessibilityLabel={`${tx(lesson.title)}, ${tx(book?.title)}`} style={{ flexDirection: "row", gap: 14, alignItems: "center", minHeight: HIT, padding: 10, borderRadius: radius.card, backgroundColor: c.surface }}>
+    <Press onPress={open} depth={0.98} accessibilityLabel={`${tx(lesson.title)}, ${tx(book?.title)}`} style={[{ flexDirection: "row", gap: 14, alignItems: "center", minHeight: HIT, padding: 10, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}>
       <LessonThumb lesson={lesson} look={bookLook(book)} width={64} read={read} />
       <View style={{ flex: 1, gap: 3 }}>
         <T variant="headline" numberOfLines={2}>
           {tx(lesson.title)}
         </T>
-        <T variant="footnote" tone="accentText" numberOfLines={1}>
+        <T variant="footnote" numberOfLines={1} style={{ color: inkOf(book?.tone, c) }}>
           {tx(book?.title)}
         </T>
         <T variant="footnote" tone="secondary" numberOfLines={2}>

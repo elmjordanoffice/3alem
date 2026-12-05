@@ -1,5 +1,5 @@
 import * as React from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { router } from "expo-router";
 import Animated, { FadeIn, interpolate, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUp, Clock, Info, Lock, Sparkles } from "lucide-react-native";
@@ -9,15 +9,15 @@ import type { LearnProgress } from "../../../src/lib/learn/feed";
 import { areaProgress, skillStatus, type SkillStatus } from "../../../src/lib/learn/path";
 import { levelName, practiceId, trackOf, type PracticeLevel, type SkillTrack } from "../../../src/lib/learn/skills";
 import { useLocale, useT } from "../i18n";
-import { alpha, fonts, HIT, lift, radius, useTheme } from "../theme";
+import { fonts, HIT, lift, radius, useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Press } from "../ui/press";
 import { T } from "../ui/text";
 import { areaLook } from "./areas";
-import { ProgressRing, ToneFill, useFamily, useTx } from "./parts";
+import { ProgressBar, ToneAvatar, ToneFill, useFamily, useTx } from "./parts";
 import { PracticeCard, useSkillPractice } from "./practice";
 import { useLearn } from "./state";
-import { inkOf, ON_TONE, tone } from "./tones";
+import { inkOf, tone, washOf } from "./tones";
 
 /** A short name for a skill area where space is tight. */
 export function useAreaShort() {
@@ -36,7 +36,7 @@ export function useAreaLine() {
  * or "Learned" once its lesson is done, or "New". On the area's tone, quietly.
  */
 export function LevelChip({ level, learned, areaKey }: { level: 0 | PracticeLevel; learned: boolean; areaKey: string }) {
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const tx = useTx();
   const tl = useT("mobile.learn.levels");
   const look = areaLook(areaKey);
@@ -44,7 +44,7 @@ export function LevelChip({ level, learned, areaKey }: { level: 0 | PracticeLeve
   const label = level ? tx(levelName(level)) : learned ? tl("chipLearned") : tl("chipNew");
   const Icon = level ? ChevronsUp : learned ? Check : Sparkles;
   return (
-    <View accessible accessibilityLabel={level ? tl("chipA11y", { level: label }) : label} style={{ flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13, backgroundColor: alpha(tone(look.tone).from, dark ? 0.24 : 0.12) }}>
+    <View accessible accessibilityLabel={level ? tl("chipA11y", { level: label }) : label} style={{ flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: washOf(look.tone, c) }}>
       <Icon size={13} color={ink} strokeWidth={2.6} />
       <T variant="caption" numberOfLines={1} style={{ color: ink }}>
         {label}
@@ -54,61 +54,52 @@ export function LevelChip({ level, learned, areaKey }: { level: 0 | PracticeLeve
 }
 
 /**
- * A skill area on the Skills tab: its tone, its icon inside a ring of
- * progress, the framework's name and description, and "x of y learned · z at
- * Proficient+". A small "Your focus" pill on the areas the person chose.
+ * A skill area on the Skills tab: a white card with the area's avatar (its
+ * flat hue), the framework's name in the serif and its description, a thin bar
+ * of progress in the area's ink and "x of y learned · z at Proficient+". The
+ * areas the person chose say so above the name.
  */
 export const AreaCard = React.memo(function AreaCard({ area, progress, focus }: { area: DomainDef; progress: LearnProgress; focus: boolean }) {
   const { c } = useTheme();
   const { rtl } = useLocale();
   const tx = useTx();
-  const fam = useFamily();
   const t = useT("mobile.learn.skills");
   const line = useAreaLine();
   const look = areaLook(area.key);
   const p = areaProgress(progress, area.key);
-  const Icon = look.icon;
   const Chevron = rtl ? ChevronLeft : ChevronRight;
   const name = tx(area.name);
+  const ink = inkOf(look.tone, c);
   return (
     <Press
       onPress={() => router.push(`/area/${area.key}`)}
       depth={0.98}
       accessibilityLabel={`${name}. ${focus ? `${t("focus")}. ` : ""}${line(p)}`}
       testID={`area-card-${area.key}`}
-      style={[{ borderRadius: radius.card, backgroundColor: tone(look.tone).via }, lift("glow", c, tone(look.tone).glow)]}
+      style={[{ borderRadius: radius.card, backgroundColor: c.surface, flexDirection: "row", alignItems: "flex-start", gap: 16, padding: 16 }, lift("card", c)]}
     >
-      <View style={[StyleSheet.absoluteFill, { borderRadius: radius.card, overflow: "hidden" }]}>
-        <ToneFill tone={look.tone} />
-        <View style={{ position: "absolute", top: -26, end: -30, opacity: 0.12 }}>
-          <Icon size={150} color="#FFFFFF" strokeWidth={1.3} />
-        </View>
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 16 }}>
-        <ProgressRing size={60} progress={p.share} color="#FFFFFF" track="rgba(255,255,255,0.26)" strokeWidth={3.5}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: ON_TONE.glass, alignItems: "center", justifyContent: "center" }}>
-            <Icon size={21} color={ON_TONE.text} strokeWidth={2} />
-          </View>
-        </ProgressRing>
-        <View style={{ flex: 1, gap: 4 }}>
-          {focus ? (
-            <View style={{ alignSelf: "flex-start", paddingHorizontal: 8, height: 22, borderRadius: 11, justifyContent: "center", backgroundColor: ON_TONE.glassStrong }}>
-              <T variant="caption" style={{ color: ON_TONE.text }}>
-                {t("focus")}
-              </T>
-            </View>
-          ) : null}
-          <T numberOfLines={2} style={{ color: ON_TONE.text, fontFamily: fam(800), fontSize: 18, lineHeight: rtl ? 29 : 22, letterSpacing: rtl ? 0 : -0.3 }}>
-            {name}
+      <ToneAvatar look={look} size={56} />
+      <View style={{ flex: 1, gap: 4 }}>
+        {focus ? (
+          <T variant="label" style={{ color: ink }}>
+            {t("focus")}
           </T>
-          <T variant="footnote" numberOfLines={2} style={{ color: ON_TONE.reading }}>
-            {tx(area.description)}
-          </T>
-          <T variant="footnote" numberOfLines={1} style={{ color: ON_TONE.text, fontFamily: fam(600), marginTop: 2 }}>
+        ) : null}
+        <T variant="displaySm" numberOfLines={2} style={{ fontSize: rtl ? 20 : 20, lineHeight: rtl ? 34 : 25 }}>
+          {name}
+        </T>
+        <T variant="footnote" tone="secondary" numberOfLines={2}>
+          {tx(area.description)}
+        </T>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 }}>
+          <ProgressBar progress={p.share} color={ink} track={c.surfaceSunken} height={4} style={{ flex: 1 }} />
+          <T variant="caption" tone="tertiary" numberOfLines={1}>
             {line(p)}
           </T>
         </View>
-        <Chevron size={20} color={ON_TONE.soft} strokeWidth={2.2} />
+      </View>
+      <View style={{ alignSelf: "center" }}>
+        <Chevron size={20} color={c.tertiary} strokeWidth={2.2} />
       </View>
     </Press>
   );
@@ -151,7 +142,7 @@ export function SubSkillRow({ sub, areaKey }: { sub: SubSkillDef; areaKey: strin
       testID={`sub-${sub.key}`}
       style={[{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 72, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}
     >
-      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: step.kind === "soon" ? c.surfaceSunken : step.kind === "done" ? ink : alpha(tone(look.tone).from, dark ? 0.26 : 0.13) }}>
+      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: step.kind === "soon" ? c.surfaceSunken : step.kind === "done" ? ink : washOf(look.tone, c) }}>
         <Mark size={19} color={step.kind === "soon" ? c.tertiary : step.kind === "done" ? (dark ? c.canvas : "#FFFFFF") : ink} strokeWidth={2.4} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
@@ -186,7 +177,7 @@ export function LevelLadder({ sub, areaKey, level }: { sub: SubSkillDef; areaKey
 }
 
 function Rung({ sub, areaKey, level, reached, here, last }: { sub: SubSkillDef; areaKey: string; level: Level; reached: boolean; here: boolean; last: boolean }) {
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const tx = useTx();
   const fam = useFamily();
   const t = useT("mobile.learn.skill");
@@ -205,7 +196,7 @@ function Rung({ sub, areaKey, level, reached, here, last }: { sub: SubSkillDef; 
       <View style={{ width: 32, alignItems: "center" }}>
         <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: reached ? tone(look.tone).via : c.surface, borderWidth: reached ? 0 : 1.5, borderColor: here ? ink : c.hairlineStrong, overflow: "hidden" }}>
           {reached ? <ToneFill tone={look.tone} sheen={false} /> : null}
-          <T latin variant="footnote" style={{ color: reached ? "#FFFFFF" : c.secondary, fontFamily: fonts.sans[800] }}>
+          <T latin variant="footnote" style={{ color: reached ? "#FFFFFF" : c.secondary, fontFamily: fonts.sans[700] }}>
             {level}
           </T>
         </View>
@@ -225,7 +216,7 @@ function Rung({ sub, areaKey, level, reached, here, last }: { sub: SubSkillDef; 
             {name}
           </T>
           {here ? (
-            <View style={{ paddingHorizontal: 8, height: 22, borderRadius: 11, justifyContent: "center", backgroundColor: alpha(tone(look.tone).from, dark ? 0.26 : 0.13) }}>
+            <View style={{ paddingHorizontal: 8, height: 22, borderRadius: 11, justifyContent: "center", backgroundColor: washOf(look.tone, c) }}>
               <T variant="caption" style={{ color: ink, fontFamily: fam(700) }}>
                 {t("here")}
               </T>
@@ -241,7 +232,7 @@ function Rung({ sub, areaKey, level, reached, here, last }: { sub: SubSkillDef; 
         </T>
         {level === 5 ? (
           <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start", marginTop: 6, padding: 10, borderRadius: radius.control, backgroundColor: c.surfaceSubtle }}>
-            <Info size={15} color={c.accentText} strokeWidth={2.2} style={{ marginTop: 3 }} />
+            <Info size={15} color={c.secondary} strokeWidth={2.2} style={{ marginTop: 3 }} />
             <T variant="footnote" tone="secondary" style={{ flex: 1 }}>
               {t("expertNote")}
             </T>
@@ -283,7 +274,7 @@ export function PracticeLevels({ track, areaKey }: { track: SkillTrack | undefin
 type LevelState = "locked" | "open" | "reached" | "due";
 
 function LevelCard({ track, level, areaKey, state, learned, expanded, onOpen }: { track: SkillTrack | undefined; level: PracticeLevel; areaKey: string; state: LevelState; learned: boolean; expanded: boolean; onOpen: () => void }) {
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const tx = useTx();
   const t = useT("mobile.learn.skill");
   const tl = useT("mobile.learn.levels");
@@ -299,14 +290,14 @@ function LevelCard({ track, level, areaKey, state, learned, expanded, onOpen }: 
   return (
     <View testID={`level-card-${level}`} style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 16, gap: 14, opacity: state === "locked" ? 0.78 : 1 }, lift("card", c)]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }} accessible accessibilityLabel={`${title}. ${status}`}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: state === "reached" || state === "due" ? tone(look.tone).via : state === "open" ? alpha(tone(look.tone).from, dark ? 0.26 : 0.13) : c.surfaceSunken }}>
+        <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: state === "reached" || state === "due" ? tone(look.tone).via : state === "open" ? washOf(look.tone, c) : c.surfaceSunken }}>
           {state === "reached" || state === "due" ? <ToneFill tone={look.tone} sheen={false} /> : null}
-          {/* In a View: on the web a bare <svg> would paint under the absolutely placed gradient. */}
+          {/* In a View: on the web a bare <svg> would paint under the absolutely placed fill. */}
           <View>
             {state === "locked" ? (
               <Lock size={17} color={c.tertiary} strokeWidth={2.4} />
             ) : state === "open" ? (
-              <T latin variant="headline" style={{ color: ink, fontFamily: fonts.sans[800] }}>
+              <T latin variant="headline" style={{ color: ink, fontFamily: fonts.sans[700] }}>
                 {level}
               </T>
             ) : (

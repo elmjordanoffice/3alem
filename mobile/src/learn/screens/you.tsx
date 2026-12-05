@@ -9,19 +9,20 @@ import { DAILY_OPTIONS, stats as statsOf, streak as streakOf } from "../../../..
 import { areaProgress, pathAreas, skillStatus } from "../../../../src/lib/learn/path";
 import { ALL_TRACKS } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
-import { fonts, HIT, lift, radius, tiles as TILES, useTheme, type TileTone } from "../../theme";
+import { HIT, lift, radius, useTheme, type TileTone } from "../../theme";
 import { haptic } from "../../lib/haptics";
 import { Avatar } from "../../ui/avatar";
 import { Button } from "../../ui/button";
-import { noOutline, Segmented, Tile, useFieldStyle } from "../../ui/primitives";
+import { noOutline, Segmented, useFieldStyle } from "../../ui/primitives";
 import { Press } from "../../ui/press";
 import { Sheet } from "../../ui/sheet";
 import { T, useTypeSpec } from "../../ui/text";
-import { areaByKey, originOf } from "../areas";
-import { AreaAvatar, SectionTitle, ThumbGrid, useTx } from "../parts";
+import { areaByKey, areaLook, originOf } from "../areas";
+import { AreaAvatar, ProgressBar, SectionTitle, ThumbGrid, useTx } from "../parts";
 import { useAreaLine, useAreaShort } from "../skill-parts";
 import { useLearn, useLearnActions } from "../state";
 import { useTabBarSpace } from "../tab-bar";
+import { inkOf } from "../tones";
 import { FEED_MAX } from "./home";
 
 /**
@@ -72,7 +73,6 @@ export function You() {
     .map((id) => originOf(id))
     .filter((o): o is NonNullable<typeof o> => Boolean(o))
     .map((o) => ({ lesson: o.lesson, look: o.look }));
-  const tileW = Math.floor((colW - 12) / 2);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
   const roleAndFocus = [profile.role ? tx(roleLabel(profile.role)) : null, ...focus.map(short)].filter(Boolean).join(" · ");
 
@@ -82,9 +82,7 @@ export function You() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width: colW, gap: 22 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-            <View style={[{ borderRadius: 40 }, lift("glow", c)]}>
-              <Avatar name={profile.name || t("title")} size={76} />
-            </View>
+            <Avatar name={profile.name || t("title")} size={72} />
             <View style={{ flex: 1, gap: 4 }}>
               <T variant="title" numberOfLines={1} accessibilityRole="header">
                 {profile.name || t("title")}
@@ -98,18 +96,21 @@ export function You() {
             </View>
           </View>
 
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-            {tiles.map((x) => (
-              <Tile key={x.label} tone={x.tone} style={{ width: tileW, padding: 16, gap: 4 }}>
-                <View accessible accessibilityLabel={`${x.value} ${x.label}`}>
-                  <T latin style={{ color: TILES[x.tone].text, fontFamily: fonts.sans[800], fontSize: 30, lineHeight: 36, letterSpacing: -0.8, fontVariant: ["tabular-nums"] }}>
-                    {x.value}
-                  </T>
-                  <T variant="footnote" style={{ color: TILES[x.tone].text }}>
-                    {x.label}
-                  </T>
-                </View>
-              </Tile>
+          <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, flexDirection: "row", flexWrap: "wrap" }, lift("card", c)]}>
+            {tiles.map((x, i) => (
+              <View
+                key={x.label}
+                accessible
+                accessibilityLabel={`${x.value} ${x.label}`}
+                style={{ width: "50%", paddingVertical: 16, paddingHorizontal: 18, gap: 2, borderColor: c.hairline, borderTopWidth: i >= 2 ? 1 : 0, borderStartWidth: i % 2 ? 1 : 0 }}
+              >
+                <T variant="displayMd" latin style={{ fontVariant: ["tabular-nums"] }}>
+                  {x.value}
+                </T>
+                <T variant="footnote" tone="secondary">
+                  {x.label}
+                </T>
+              </View>
             ))}
           </View>
 
@@ -117,7 +118,7 @@ export function You() {
             <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 18, gap: 12 }, lift("card", c)]} testID="focus-prompt">
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.accentSubtle, alignItems: "center", justifyContent: "center" }}>
-                  <Crosshair size={20} color={c.accentText} strokeWidth={2.2} />
+                  <Crosshair size={20} color={c.text} strokeWidth={2.2} />
                 </View>
                 <T variant="headline" style={{ flex: 1 }}>
                   {t("focusTitle")}
@@ -141,14 +142,17 @@ export function You() {
                   <React.Fragment key={k}>
                     {i ? <Divider /> : null}
                     <Press onPress={() => router.push(`/area/${k}`)} depth={0.99} accessibilityLabel={`${tx(area.name)}. ${line(p)}`} testID={`you-area-${k}`} style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 70, paddingHorizontal: 14, paddingVertical: 10 }}>
-                      <AreaAvatar areaKey={k} size={42} progress={p.share} />
-                      <View style={{ flex: 1, gap: 2 }}>
+                      <AreaAvatar areaKey={k} size={42} />
+                      <View style={{ flex: 1, gap: 4 }}>
                         <T variant="headline" numberOfLines={1}>
                           {tx(area.name)}
                         </T>
-                        <T variant="footnote" tone="secondary" numberOfLines={1}>
-                          {line(p)}
-                        </T>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                          <ProgressBar progress={p.share} color={inkOf(areaLook(k).tone, c)} track={c.surfaceSunken} height={4} style={{ flex: 1, maxWidth: 96 }} />
+                          <T variant="footnote" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+                            {line(p)}
+                          </T>
+                        </View>
                       </View>
                       <Chevron size={18} color={c.tertiary} />
                     </Press>

@@ -8,7 +8,7 @@ import { CARD_RADIUS } from "./pager-context";
 export type CardTone = "paper" | "hero";
 
 /**
- * A card's own fill and edge (the pager clips it to the card's corners). Night
+ * A card's own fill and edge (the pager clips it to the card’s corners). Paper
  * lifts cards with light, not lines: in dark mode only the top edge catches a
  * little light; in light mode paper keeps a faint ring, as on the web.
  */

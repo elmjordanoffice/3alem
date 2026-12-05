@@ -1,6 +1,5 @@
 import * as React from "react";
 import { Platform, StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { Check, type LucideIcon } from "lucide-react-native";
 import Animated, { useAnimatedStyle, withSpring, withTiming } from "react-native-reanimated";
 import { useLocale } from "../i18n";
@@ -16,8 +15,8 @@ export const hairline = StyleSheet.hairlineWidth * 2;
 export const noOutline = Platform.OS === "web" ? ({ outlineWidth: 0, outlineStyle: "none" } as unknown as { outlineWidth: number }) : null;
 
 /**
- * A card: the surface colour, round corners, lifted off the canvas by a soft
- * shadow rather than a line. `subtle` and `sunken` are quieter wells that sit
+ * A card: a white sheet on the paper (a lighter surface in the dark), round
+ * corners, barely lifted. `subtle` and `sunken` are quieter wells that sit
  * flat (inside a card, or for asides). Shadows need the card unclipped: put
  * anything that must be clipped to the corners in an inner view.
  */
@@ -27,49 +26,29 @@ export function Card({ children, style, padded = true, tone = "surface" }: { chi
   return <View style={[{ backgroundColor: bg, borderRadius: radius.card }, tone === "surface" && lift("card", c), padded && { padding: 20 }, style]}>{children}</View>;
 }
 
-/** The highlight card's fill: violet, top to bottom, lit from its top corner. Absolute: put it first, inside a clipped view. */
+/** The highlight card's fill: flat ink. Absolute: put it first, inside a clipped view. */
 export function HeroFill() {
   const { c } = useTheme();
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <LinearGradient colors={[c.heroFrom, c.heroVia, c.heroTo]} locations={[0, 0.55, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={["rgba(255,255,255,0.13)", "rgba(255,255,255,0)"]} locations={[0, 0.6]} start={{ x: 0.1, y: 0 }} end={{ x: 0.7, y: 0.9 }} style={StyleSheet.absoluteFill} />
-      {/* Light catching the top edge. */}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, backgroundColor: "rgba(255,255,255,0.18)" }} />
-    </View>
-  );
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.heroVia }]} />;
 }
 
 /**
- * The raised highlight card: what to look at first on a screen. A violet
- * gradient with a violet glow under it; text on it is white (heroText) or
- * lavender (heroSecondary), both AA on every stop.
+ * The highlight card: what to look at first on a screen. Flat ink (a lifted
+ * warm surface in the dark); text on it is heroText or heroSecondary, both AA.
  */
 export function HeroCard({ children, style, padded = true, testID }: { children?: React.ReactNode; style?: StyleProp<ViewStyle>; padded?: boolean; testID?: string }) {
   const { c } = useTheme();
   return (
-    <View testID={testID} style={[{ borderRadius: radius.card, backgroundColor: c.heroVia }, lift("raised", c), style]}>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius.card, overflow: "hidden" }]}>
-        <HeroFill />
-      </View>
+    <View testID={testID} style={[{ borderRadius: radius.card, backgroundColor: c.heroVia }, style]}>
       <View style={padded ? { padding: 22 } : undefined}>{children}</View>
     </View>
   );
 }
 
-/** A stat tile: a bold gradient block glowing in its own colour, with a soft sheen of light across the top. */
+/** A stat tile: a flat block of one content colour. */
 export function Tile({ tone, children, style }: { tone: TileTone; children?: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { c } = useTheme();
   const t = tiles[tone];
-  return (
-    <View style={[{ borderRadius: 20, backgroundColor: t.to }, lift("glow", c, t.glow), style]}>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 20, overflow: "hidden" }]}>
-        <LinearGradient colors={[t.from, t.to]} style={StyleSheet.absoluteFill} />
-        <LinearGradient colors={["rgba(255,255,255,0.2)", "rgba(255,255,255,0)"]} locations={[0, 0.5]} start={{ x: 0.3, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
-      </View>
-      {children}
-    </View>
-  );
+  return <View style={[{ borderRadius: 20, backgroundColor: t.to }, style]}>{children}</View>;
 }
 
 /** A round badge for an icon: a violet wash (accent), a quiet well (sunken), or white glass on the highlight card (hero). */
@@ -143,7 +122,7 @@ export function CheckRow({ checked, onChange, label, description, disabled, test
   );
 }
 
-/** A pill-shaped segmented control: the chosen segment is a violet pill. */
+/** A pill-shaped segmented control: the chosen segment is a white pill on a sunken track. */
 export function Segmented<V extends string>({ value, options, onChange, label }: { value: V; options: { value: V; label: string; lang?: string }[]; onChange: (v: V) => void; label: string }) {
   const { c } = useTheme();
   return (
@@ -161,9 +140,9 @@ export function Segmented<V extends string>({ value, options, onChange, label }:
               if (!on) haptic.select();
               onChange(o.value);
             }}
-            style={[{ flex: 1, height: 38, paddingHorizontal: 8, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.accent : "transparent" }, on && lift("glow", c)]}
+            style={[{ flex: 1, height: 38, paddingHorizontal: 8, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.surface : "transparent" }, on && lift("card", c)]}
           >
-            <T variant="subhead" align="center" numberOfLines={1} style={[{ color: on ? c.actionText : c.secondary, fontFamily: fonts.sans[on ? 700 : 500] }, o.lang ? { fontFamily: o.lang === "ar" ? fonts.arabic[600] : fonts.sans[700] } : null]}>
+            <T variant="subhead" align="center" numberOfLines={1} style={[{ color: on ? c.text : c.secondary, fontFamily: fonts.sans[on ? 700 : 500] }, o.lang ? { fontFamily: o.lang === "ar" ? fonts.arabic[600] : fonts.sans[700] } : null]}>
               {o.label}
             </T>
           </Press>
@@ -173,7 +152,7 @@ export function Segmented<V extends string>({ value, options, onChange, label }:
   );
 }
 
-/** A choice chip (triage, fairness answers, radio-like options): a pill that turns violet when chosen. */
+/** A choice chip (triage, fairness answers, radio-like options): a pill that turns ink when chosen. */
 export function Chip({ label, selected, onPress, testID, accessibilityRole = "radio" }: { label: string; selected: boolean; onPress: () => void; testID?: string; accessibilityRole?: "radio" | "button" }) {
   const { c } = useTheme();
   return (
@@ -187,7 +166,7 @@ export function Chip({ label, selected, onPress, testID, accessibilityRole = "ra
         haptic.select();
         onPress();
       }}
-      style={[{ minHeight: HIT, paddingHorizontal: 18, borderRadius: radius.pill, justifyContent: "center", backgroundColor: selected ? c.accent : c.surfaceSunken }, selected && lift("glow", c)]}
+      style={[{ minHeight: HIT, paddingHorizontal: 18, borderRadius: radius.pill, justifyContent: "center", backgroundColor: selected ? c.accent : c.surfaceSunken }]}
     >
       <T variant="subhead" style={{ color: selected ? c.actionText : c.text }} align="center">
         {label}

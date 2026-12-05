@@ -5,14 +5,14 @@ import { fonts } from "../theme";
 import { T } from "./text";
 
 /**
- * Night's discs: violet, blue, teal and coral, each a soft gradient with white
- * initials (AA on both stops). People in the fictional company never get faces.
+ * Paper's discs: violet, blue, teal and terracotta, each a flat fill with
+ * white initials (AA). People in the fictional company never get faces.
  */
 const TONES = [
-  ["#6C5CE7", "#5040CE"],
-  ["#2F5FD6", "#2448B8"],
-  ["#0F7F74", "#0B675F"],
-  ["#D6345D", "#B8284F"],
+  ["#5847C4", "#5847C4"],
+  ["#2E5A96", "#2E5A96"],
+  ["#1D6B66", "#1D6B66"],
+  ["#B5482F", "#B5482F"],
 ] as const;
 
 function toneFor(name: string) {

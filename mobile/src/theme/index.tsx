@@ -8,9 +8,12 @@ export { alpha, lift, type LiftKind } from "./lift";
 
 /**
  * Font families, loaded in app/_layout.tsx. Weight lives in the family, never in fontWeight.
- * Plus Jakarta Sans for Latin (bold and tight for headings), Readex Pro for Arabic.
+ * Reading and interface: Plus Jakarta Sans for Latin, Readex Pro for Arabic.
+ * Headlines: a serif, Fraunces for Latin and Noto Naskh Arabic for Arabic, at one weight.
  */
 export const fonts = {
+  serif: { 600: "Fraunces_600SemiBold" },
+  serifArabic: { 600: "NotoNaskhArabic_600SemiBold", 700: "NotoNaskhArabic_700Bold" },
   sans: {
     400: "PlusJakartaSans_400Regular",
     500: "PlusJakartaSans_500Medium",
@@ -42,8 +45,8 @@ interface ThemeValue {
 }
 
 const ThemeContext = React.createContext<ThemeValue>({
-  c: dark,
-  dark: true,
+  c: light,
+  dark: false,
   pref: "system",
   setPref: () => undefined,
   setScheme: () => undefined,
@@ -70,10 +73,10 @@ export function loadScheme(): Promise<void> {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // By default the app follows the phone's light or dark setting (live, as it changes); a phone that
-  // reports neither gets Night's dark. An explicit choice wins.
+  // reports neither gets Paper's light. An explicit choice wins.
   const system = useColorScheme();
   const [pref, setPrefState] = React.useState<SchemePref>(() => storedPref ?? "system");
-  const scheme: Scheme = pref === "system" ? (system === "light" ? "light" : "dark") : pref;
+  const scheme: Scheme = pref === "system" ? (system === "dark" ? "dark" : "light") : pref;
   const [largerText, setLarger] = React.useState(false);
   const [reduceMotion, setReduceMotion] = React.useState(false);
   const [screenReader, setScreenReader] = React.useState(false);
@@ -123,7 +126,7 @@ export function useTheme() {
   return React.useContext(ThemeContext);
 }
 
-/** Renders its children in Night's dark theme whatever the person chose: for immersive, full-screen surfaces (Learn's stories). */
+/** Renders its children in the dark theme whatever the person chose: for immersive, full-screen surfaces (Learn's stories). */
 export function DarkTheme({ children }: { children: React.ReactNode }) {
   const v = React.useContext(ThemeContext);
   const value = React.useMemo<ThemeValue>(() => ({ ...v, c: dark, dark: true }), [v]);

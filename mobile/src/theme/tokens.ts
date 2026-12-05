@@ -1,42 +1,39 @@
 /**
- * Night, the Aalim look, in React Native. The same values as the web app's
- * src/styles/tokens.css: a deep indigo canvas (dark is the default), violet
- * for actions and selection, glowing blue and teal for data, and one coral
- * signal (the estimate dot, the current chapter, the mark's dot). Cards are
- * soft and rounded and lifted with light rather than hairlines; the raised
- * violet "hero" card, a gradient lit from above, marks what to look at first.
- * The light theme is the same system on lavender and white.
+ * Paper, the phone app's look: a calm daily coach. Warm paper and ink in the
+ * light theme; a designed warm dark (four surface levels, lifted by luminance
+ * and hairlines, never by glow). Colour is content: each skill area and book
+ * has one flat colour (see learn/tones.ts), and the interface around it stays
+ * ink on paper. Actions are ink; the brand's violet is kept for links and focus,
+ * and its coral for the mark's dot and the few signals.
  *
  * Every text/background pair used on screen meets WCAG AA (4.5:1 for body
  * text). `muted` is for non-text marks only (grips, dividers, disabled icons).
  */
 export const palette = {
-  /** The ground of the logo and the deepest indigo. */
-  night: "#1B1840",
+  /** Ink: the deepest text colour and the highlight card. */
+  night: "#1C1B22",
   white: "#FFFFFF",
-  /** The bright coral of the mark's dot, on violet and indigo grounds in both themes. */
+  /** The coral of the mark's dot. */
   coral: "#FF5C7C",
-  /** The raised highlight card: violet, lit from above. White text on every stop is AA. */
-  heroFrom: "#5847D6",
-  heroVia: "#5040CE",
-  heroTo: "#4836C4",
+  /** The highlight card: flat ink. White text on it is AA. */
+  heroFrom: "#232129",
+  heroVia: "#232129",
+  heroTo: "#232129",
   heroText: "#FFFFFF",
-  heroSecondary: "#E3DFFF",
+  heroSecondary: "#D6D0C6",
   /** The logo tile: violet turning to navy. */
   logoFrom: "#7564EE",
   logoTo: "#1E2F86",
 } as const;
 
 /**
- * Stat tiles: bold gradient blocks (top to bottom) with a soft wave of light
- * across the top. Each text colour is AA (4.5:1) on both stops, even under the
- * wave: white on violet and blue, indigo on the bright teal and coral.
+ * Stat tiles: flat blocks of the content colours, text AA on each.
  */
 export const tiles = {
-  violet: { from: "#6C5CE7", to: "#5040CE", text: "#FFFFFF", glow: "#6C5CE7" },
-  blue: { from: "#21409E", to: "#12245E", text: "#FFFFFF", glow: "#21409E" },
-  teal: { from: "#25C6B6", to: "#12A597", text: "#1B1840", glow: "#12A597" },
-  coral: { from: "#FF6D8A", to: "#FF5C7C", text: "#1B1840", glow: "#FF5C7C" },
+  violet: { from: "#5847C4", to: "#5847C4", text: "#FFFFFF", glow: "#5847C4" },
+  blue: { from: "#2E5A96", to: "#2E5A96", text: "#FFFFFF", glow: "#2E5A96" },
+  teal: { from: "#1D6B66", to: "#1D6B66", text: "#FFFFFF", glow: "#1D6B66" },
+  coral: { from: "#B5482F", to: "#B5482F", text: "#FFFFFF", glow: "#B5482F" },
 } as const;
 export type TileTone = keyof typeof tiles;
 
@@ -48,7 +45,7 @@ export interface Colors {
   surfaceSunken: string;
   /** Text fields: a soft well, a step below the surface. */
   field: string;
-  /** Dividers inside a card and quiet control edges. Cards themselves have no line. */
+  /** Dividers inside a card and quiet control edges. */
   hairline: string;
   hairlineStrong: string;
   text: string;
@@ -56,29 +53,29 @@ export interface Colors {
   tertiary: string;
   /** Non-text marks only. */
   muted: string;
-  /** The usual action colour: violet in both themes, white text on it. */
+  /** The usual action colour: ink on paper (paper on ink in the dark). */
   action: string;
   actionText: string;
-  /** Violet: primary actions and the current selection. */
+  /** Primary actions and the current selection: ink, like action. */
   accent: string;
   accentPressed: string;
-  /** Violet as text and icons on the canvas and on surfaces. */
+  /** Links and quiet emphasis: the brand's violet. */
   accentText: string;
-  /** A quiet violet wash (selected rows, number badges). */
+  /** A quiet wash for selected rows and number badges. */
   accentSubtle: string;
   focus: string;
-  /** The coral signal: the estimate dot, the current chapter. */
+  /** The coral signal: the current chapter, a streak, a new mark. */
   signal: string;
   signalText: string;
   signalSubtle: string;
   /** The signal as text on surfaces. */
   signalInk: string;
-  /** Data: glowing blue and teal. */
+  /** Data colours. */
   blue: string;
   blueDeep: string;
   teal: string;
   tealDeep: string;
-  /** The raised highlight card's gradient and its text. */
+  /** The highlight card (flat ink) and its text. */
   heroFrom: string;
   heroVia: string;
   heroTo: string;
@@ -94,111 +91,111 @@ export interface Colors {
   infoSubtle: string;
   chart: [string, string, string, string];
   chartGrid: string;
-  /** Translucent fill behind blurred bars. */
+  /** The fill of the bottom bar and other docked chrome. */
   barFill: string;
   scrim: string;
   /** The colour of a card's soft shadow. */
   shadow: string;
 }
 
-const hero = {
+export const light: Colors = {
+  scheme: "light",
+  canvas: "#F6F3EE",
+  surface: "#FFFFFF",
+  surfaceSubtle: "#FBF9F6",
+  surfaceSunken: "#EEE9E1",
+  field: "#F1EDE6",
+  hairline: "#E6E0D6",
+  hairlineStrong: "#D2CABD",
+  text: "#1C1B22",
+  secondary: "#57534F",
+  tertiary: "#6B665F",
+  muted: "#B7AFA3",
+  action: "#1C1B22",
+  actionText: "#FFFFFF",
+  accent: "#1C1B22",
+  accentPressed: "#000000",
+  accentText: "#4B3BC9",
+  accentSubtle: "#EEE9E1",
+  focus: "#5847C4",
+  signal: "#C8364F",
+  signalText: "#FFFFFF",
+  signalSubtle: "#FBE6E8",
+  signalInk: "#B02E45",
+  blue: "#2E5A96",
+  blueDeep: "#22477A",
+  teal: "#1D6B66",
+  tealDeep: "#155550",
   heroFrom: palette.heroFrom,
   heroVia: palette.heroVia,
   heroTo: palette.heroTo,
   heroText: palette.heroText,
   heroSecondary: palette.heroSecondary,
-} as const;
-
-export const light: Colors = {
-  scheme: "light",
-  canvas: "#EFEDFB",
-  surface: "#FFFFFF",
-  surfaceSubtle: "#F7F6FE",
-  surfaceSunken: "#E6E3F8",
-  field: "#EEEBFA",
-  hairline: "#E1DDF5",
-  hairlineStrong: "#C3BCEC",
-  text: "#1B1840",
-  secondary: "#4A4575",
-  tertiary: "#5F5A8C",
-  muted: "#A9A3D4",
-  action: "#5847D6",
-  actionText: "#FFFFFF",
-  accent: "#5847D6",
-  accentPressed: "#4030B8",
-  accentText: "#4636C2",
-  accentSubtle: "#EBE8FF",
-  focus: "#6C5CE7",
-  signal: "#D6345D",
-  signalText: "#FFFFFF",
-  signalSubtle: "#FDE8EE",
-  signalInk: "#B8284F",
-  blue: "#22449F",
-  blueDeep: "#172F80",
-  teal: "#12A597",
-  tealDeep: "#0B8579",
-  ...hero,
-  success: "#14784F",
-  successSubtle: "#E3F6EE",
+  success: "#2E6A49",
+  successSubtle: "#E3F0E7",
   warning: "#8A5600",
-  warningSubtle: "#FDF1DF",
+  warningSubtle: "#F8EDDA",
   critical: "#B4233C",
-  criticalSubtle: "#FDE8EC",
-  info: "#2A5BD7",
-  infoSubtle: "#E8EFFF",
-  chart: ["#5847D6", "#22449F", "#12A597", "#D6345D"],
-  chartGrid: "#E6E3F8",
-  barFill: "rgba(239,237,251,0.78)",
-  scrim: "rgba(20,18,53,0.55)",
-  shadow: "#2B1F7A",
+  criticalSubtle: "#FBE6E8",
+  info: "#2E5A96",
+  infoSubtle: "#E5EDF7",
+  chart: ["#1C1B22", "#2E5A96", "#1D6B66", "#B5482F"],
+  chartGrid: "#EEE9E1",
+  barFill: "#FFFFFF",
+  scrim: "rgba(28,27,34,0.5)",
+  shadow: "#3B2F1E",
 };
 
 export const dark: Colors = {
   scheme: "dark",
-  canvas: "#1B1840",
-  surface: "#26224F",
-  surfaceSubtle: "#2C2858",
-  surfaceSunken: "#141233",
-  field: "#19173B",
-  hairline: "#332E66",
-  hairlineStrong: "#4A4485",
-  text: "#FFFFFF",
-  secondary: "#BDB8E3",
-  tertiary: "#A09BCB",
-  muted: "#5A548F",
-  action: "#6C5CE7",
-  actionText: "#FFFFFF",
-  accent: "#6C5CE7",
-  accentPressed: "#5847D6",
+  canvas: "#141311",
+  surface: "#1E1C19",
+  surfaceSubtle: "#26231F",
+  surfaceSunken: "#0E0D0C",
+  field: "#1A1816",
+  hairline: "#2E2B26",
+  hairlineStrong: "#433E37",
+  text: "#F2EEE6",
+  secondary: "#B8B1A5",
+  tertiary: "#9E978B",
+  muted: "#5C564D",
+  action: "#F2EEE6",
+  actionText: "#141311",
+  accent: "#F2EEE6",
+  accentPressed: "#FFFFFF",
   accentText: "#B3A8FF",
-  accentSubtle: "#342E72",
-  focus: "#A99DFF",
-  signal: "#FF5C7C",
-  signalText: "#1B1840",
-  signalSubtle: "#3E1F40",
-  signalInk: "#FF8AA0",
-  blue: "#3558C4",
-  blueDeep: "#1F3D9E",
-  teal: "#25C6B6",
-  tealDeep: "#119C90",
-  ...hero,
-  success: "#4ADE9B",
-  successSubtle: "#173A35",
-  warning: "#FFC562",
-  warningSubtle: "#3A3020",
+  accentSubtle: "#2C2925",
+  focus: "#B3A8FF",
+  signal: "#FF7A8A",
+  signalText: "#141311",
+  signalSubtle: "#3A2224",
+  signalInk: "#FF8A99",
+  blue: "#8FB2E6",
+  blueDeep: "#5E86C4",
+  teal: "#6FCBC3",
+  tealDeep: "#3FA39A",
+  heroFrom: "#2C2925",
+  heroVia: "#2C2925",
+  heroTo: "#2C2925",
+  heroText: "#F2EEE6",
+  heroSecondary: "#C2BBAF",
+  success: "#86C7A2",
+  successSubtle: "#1C2B22",
+  warning: "#E2B35E",
+  warningSubtle: "#2E2618",
   critical: "#FF8A96",
-  criticalSubtle: "#3E1F36",
-  info: "#82ADFF",
-  infoSubtle: "#1E2A5E",
-  chart: ["#8B7CFF", "#5874CC", "#25C6B6", "#FF5C7C"],
-  chartGrid: "#2F2A5E",
-  barFill: "rgba(27,24,64,0.78)",
-  scrim: "rgba(10,8,30,0.7)",
-  shadow: "#06041E",
+  criticalSubtle: "#3A2224",
+  info: "#8FB2E6",
+  infoSubtle: "#1C2533",
+  chart: ["#F2EEE6", "#8FB2E6", "#6FCBC3", "#E8907C"],
+  chartGrid: "#2E2B26",
+  barFill: "#1A1816",
+  scrim: "rgba(0,0,0,0.6)",
+  shadow: "#000000",
 };
 
-/** Controls 12, text fields 16, cards 24, the sheet 32, pills fully round. */
-export const radius = { control: 12, field: 16, card: 24, sheet: 32, pill: 999 } as const;
+/** Controls 12, text fields 16, cards 20, the sheet 28, pills fully round. */
+export const radius = { control: 12, field: 16, card: 20, sheet: 28, pill: 999 } as const;
 
 /** 4pt grid. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;

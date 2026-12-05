@@ -128,7 +128,7 @@ export const PracticeCard = React.memo(function PracticeCard({ id, practice: p, 
         </T>
         <T variant="callout">{tx(p.situation)}</T>
       </View>
-      <T variant="headline" accessibilityRole="header">
+      <T variant="displaySm" accessibilityRole="header">
         {tx(p.question)}
       </T>
       <View style={{ gap: 10 }}>
@@ -136,8 +136,8 @@ export const PracticeCard = React.memo(function PracticeCard({ id, practice: p, 
           const isChosen = chosen === i;
           const reveal = chosen !== null && (isChosen || o.correct);
           const state = chosen === null ? "idle" : o.correct ? "right" : isChosen ? "wrong" : "dim";
-          const bg = state === "right" ? c.successSubtle : state === "wrong" ? c.criticalSubtle : dark ? c.surfaceSubtle : c.surfaceSunken;
-          const edge = state === "right" ? c.success : state === "wrong" ? c.critical : "transparent";
+          const bg = state === "right" ? c.successSubtle : state === "wrong" ? c.criticalSubtle : dark ? c.surfaceSubtle : c.canvas;
+          const edge = state === "right" ? c.success : state === "wrong" ? c.critical : c.hairline;
           const letter = (LETTERS[locale] ?? LETTERS.en)[i] ?? String(i + 1);
           const a11y = `${t("option", { n: i + 1, total: p.options.length })}: ${tx(o.text)}${reveal ? `. ${o.correct ? t("lessonsAnswer") : t("yourAnswer")}. ${tx(o.why)}` : ""}`;
           return (
@@ -158,7 +158,7 @@ export const PracticeCard = React.memo(function PracticeCard({ id, practice: p, 
                   ) : state === "wrong" ? (
                     <X size={15} color={dark ? "#3A1020" : "#FFFFFF"} strokeWidth={3} />
                   ) : (
-                    <T variant="footnote" align="center" style={{ color: c.secondary, fontFamily: locale === "ar" ? fonts.arabic[700] : fonts.sans[800], lineHeight: locale === "ar" ? 20 : 17 }}>
+                    <T variant="footnote" align="center" style={{ color: c.secondary, fontFamily: locale === "ar" ? fonts.arabic[700] : fonts.sans[700], lineHeight: locale === "ar" ? 20 : 17 }}>
                       {letter}
                     </T>
                   )}
@@ -197,12 +197,12 @@ export const PracticeCard = React.memo(function PracticeCard({ id, practice: p, 
     </View>
   );
 
-  if (variant === "card") return <View style={[{ backgroundColor: c.surface, borderRadius: radius.card, padding: 18, marginHorizontal: 12 }, lift("card", c)]}>{body}</View>;
+  if (variant === "card") return <View style={[{ backgroundColor: c.surface, borderRadius: radius.card, padding: 20, marginHorizontal: 16 }, lift("card", c)]}>{body}</View>;
   return body;
 });
 
 /**
- * A new practice level: a band on the area's tone with a badge that pops and
+ * A new practice level: a band on the area's flat hue with a badge that pops and
  * bursts, "New practice level", the level's name, and the three practice
  * levels as steps with the new one filling in. About a second, once; under
  * reduced motion it fades in and nothing moves.
@@ -253,7 +253,7 @@ export function LevelReached({ level, look, skill, play }: { level: PracticeLeve
               </View>
             ) : null}
             <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 26, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }, badgeStyle]}>
-              <ChevronsUp size={28} color={tone(look.tone).via} strokeWidth={2.6} />
+              <ChevronsUp size={28} color={tone(look.tone).fill} strokeWidth={2.6} />
             </Animated.View>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
