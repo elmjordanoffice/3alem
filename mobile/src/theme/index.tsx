@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AccessibilityInfo, useColorScheme } from "react-native";
+import { AccessibilityInfo, Platform, useColorScheme } from "react-native";
 import { kv } from "../lib/storage";
 import { dark, light, type Colors } from "./tokens";
 
@@ -41,6 +41,8 @@ interface ThemeValue {
   largerText: boolean;
   setLargerText: (v: boolean) => void;
   reduceMotion: boolean;
+  /** The system's "Reduce transparency": glass becomes a solid surface. */
+  reduceTransparency: boolean;
   screenReader: boolean;
 }
 
@@ -53,6 +55,7 @@ const ThemeContext = React.createContext<ThemeValue>({
   largerText: false,
   setLargerText: () => undefined,
   reduceMotion: false,
+  reduceTransparency: false,
   screenReader: false,
 });
 
@@ -79,6 +82,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const scheme: Scheme = pref === "system" ? (system === "dark" ? "dark" : "light") : pref;
   const [largerText, setLarger] = React.useState(false);
   const [reduceMotion, setReduceMotion] = React.useState(false);
+  const [reduceTransparency, setReduceTransparency] = React.useState(false);
   const [screenReader, setScreenReader] = React.useState(false);
 
   React.useEffect(() => {
@@ -88,9 +92,25 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader).catch(() => undefined);
     const a = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
     const b = AccessibilityInfo.addEventListener("screenReaderChanged", setScreenReader);
+    // Reduce transparency: iOS reports it; browsers expose it as a media query; Android has no such setting.
+    let stopTransparency = () => undefined as void;
+    if (Platform.OS === "web") {
+      const mq = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-reduced-transparency: reduce)") : null;
+      if (mq) {
+        setReduceTransparency(mq.matches);
+        const on = (e: MediaQueryListEvent) => setReduceTransparency(e.matches);
+        mq.addEventListener?.("change", on);
+        stopTransparency = () => mq.removeEventListener?.("change", on);
+      }
+    } else if (Platform.OS === "ios") {
+      AccessibilityInfo.isReduceTransparencyEnabled().then(setReduceTransparency).catch(() => undefined);
+      const t = AccessibilityInfo.addEventListener("reduceTransparencyChanged", setReduceTransparency);
+      stopTransparency = () => t.remove();
+    }
     return () => {
       a.remove();
       b.remove();
+      stopTransparency();
     };
   }, []);
 
@@ -115,9 +135,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         void kv.set(LARGER_KEY, v);
       },
       reduceMotion,
+      reduceTransparency,
       screenReader,
     }),
-    [scheme, pref, largerText, reduceMotion, screenReader],
+    [scheme, pref, largerText, reduceMotion, reduceTransparency, screenReader],
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

@@ -11,7 +11,7 @@ import { Button } from "../../ui/button";
 import { T } from "../../ui/text";
 import { areaByKey, areaLook } from "../areas";
 import { Motif } from "../motif";
-import { ProgressBar, ScreenBar, SectionTitle, useTx } from "../parts";
+import { ProgressBar, ScreenBar, SectionTitle, useScreenBarSpace, useTx } from "../parts";
 import { SubSkillRow } from "../skill-parts";
 import { useLearn } from "../state";
 import { inkOf, ON_TONE, tone } from "../tones";
@@ -32,6 +32,7 @@ export function AreaScreen() {
   const tx = useTx();
   const t = useT("mobile.learn.area");
   const insets = useSafeAreaInsets();
+  const barSpace = useScreenBarSpace();
   const { width } = useWindowDimensions();
   const { progress } = useLearn();
   const colW = Math.min(width, FEED_MAX) - 32;
@@ -63,7 +64,7 @@ export function AreaScreen() {
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-area">
       <StatusBar style={dark ? "light" : "dark"} />
       <ScreenBar />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingTop: barSpace, paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width: colW, gap: 16, paddingTop: 0 }}>
           {/* The area: its flat hue and motif, its name and what it covers */}
           <View style={{ borderRadius: radius.card, backgroundColor: tone(look.tone).fill, overflow: "hidden", padding: 22, paddingTop: 28, gap: 8 }}>

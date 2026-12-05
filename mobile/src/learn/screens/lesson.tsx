@@ -10,7 +10,7 @@ import { useTheme } from "../../theme";
 import { Button } from "../../ui/button";
 import { T } from "../../ui/text";
 import { originOf } from "../areas";
-import { ScreenBar, SectionTitle, useTx } from "../parts";
+import { ScreenBar, SectionTitle, useScreenBarSpace, useTx } from "../parts";
 import { LessonPost } from "../post";
 import { PracticeCard, useBookPractice, useSkillPractice } from "../practice";
 import { useLearn } from "../state";
@@ -30,6 +30,7 @@ export function LessonScreen() {
   const tx = useTx();
   const t = useT("mobile.learn.lesson");
   const insets = useSafeAreaInsets();
+  const barSpace = useScreenBarSpace();
   const { width } = useWindowDimensions();
   const { progress, tried, answers } = useLearn();
   const bookPractice = useBookPractice();
@@ -42,7 +43,7 @@ export function LessonScreen() {
       <StatusBar style={dark ? "light" : "dark"} />
       <ScreenBar title={origin ? (origin.kind === "skill" ? tx(origin.sub.name) : tx(origin.book?.title)) : undefined} />
       {origin ? (
-        <ScrollView contentContainerStyle={{ alignItems: "center", paddingTop: 6, paddingBottom: insets.bottom + 32, gap: 28 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ alignItems: "center", paddingTop: barSpace + 6, paddingBottom: insets.bottom + 32, gap: 28 }} showsVerticalScrollIndicator={false}>
           <LessonPost
             lesson={origin.lesson}
             book={origin.kind === "book" ? origin.book : undefined}

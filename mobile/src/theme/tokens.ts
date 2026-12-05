@@ -215,4 +215,6 @@ export const spring = {
   land: { mass: 1, stiffness: 600, damping: 38 },
   /** A small mark dropping into its place (the coral dot). */
   settle: { mass: 1, stiffness: 480, damping: 30 },
+  /** Liquid glass moving between places: quick, with a little wobble. */
+  liquid: { mass: 1, stiffness: 320, damping: 22 },
 } as const;

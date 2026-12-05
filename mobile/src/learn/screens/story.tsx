@@ -10,7 +10,8 @@ import { scheduleOnRN } from "react-native-worklets";
 import { BookOpen, ChevronLeft, ChevronRight, Pause, X } from "lucide-react-native";
 import { bookById } from "../../../../src/lib/learn";
 import { useLocale, useT } from "../../i18n";
-import { DarkTheme, fonts, HIT, radius, spring, useTheme } from "../../theme";
+import { DarkTheme, fonts, HIT, spring, useTheme } from "../../theme";
+import { GlassSurface } from "../../ui/glass";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
 import { BookAvatar, useTx } from "../parts";
@@ -248,26 +249,30 @@ function Story() {
                 </T>
               </View>
               {held ? <Pause size={18} color={ON_TONE.text} accessibilityLabel={t("paused")} /> : null}
-              <Press onPress={close} accessibilityLabel={t("close")} depth={0.9} testID="story-close" style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center" }}>
-                <X size={26} color={ON_TONE.text} strokeWidth={2.2} />
-              </Press>
+              <GlassSurface variant="clear" interactive radius={HIT / 2} style={{ width: HIT, height: HIT }}>
+                <Press onPress={close} accessibilityLabel={t("close")} depth={0.9} testID="story-close" style={{ width: HIT, height: HIT, borderRadius: HIT / 2, alignItems: "center", justifyContent: "center" }}>
+                  <X size={22} color={ON_TONE.text} strokeWidth={2.3} />
+                </Press>
+              </GlassSurface>
             </View>
           </View>
 
           <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: (wide ? 0 : insets.bottom) + 16, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 10, opacity: held ? 0 : 1 }}>
             {screenReader ? <StoryButton icon={rtl ? ChevronRight : ChevronLeft} label={t("previous")} onPress={back} /> : null}
-            <Press
-              onPress={() => router.replace(`/book/${book.id}`)}
-              depth={0.95}
-              accessibilityLabel={t("seeLessons")}
-              testID="story-see-lessons"
-              style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 46, paddingHorizontal: 20, borderRadius: radius.pill, backgroundColor: ON_TONE.glassStrong, borderWidth: StyleSheet.hairlineWidth, borderColor: ON_TONE.edge }}
-            >
-              <BookOpen size={17} color={ON_TONE.text} strokeWidth={2.2} />
-              <T variant="subhead" style={{ color: ON_TONE.text, fontFamily: rtl ? fonts.arabic[600] : fonts.sans[700] }}>
-                {t("seeLessons")}
-              </T>
-            </Press>
+            <GlassSurface variant="clear" interactive radius={23} style={{ height: 46 }}>
+              <Press
+                onPress={() => router.replace(`/book/${book.id}`)}
+                depth={0.95}
+                accessibilityLabel={t("seeLessons")}
+                testID="story-see-lessons"
+                style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 46, paddingHorizontal: 20, borderRadius: 23 }}
+              >
+                <BookOpen size={17} color={ON_TONE.text} strokeWidth={2.2} />
+                <T variant="subhead" style={{ color: ON_TONE.text, fontFamily: rtl ? fonts.arabic[600] : fonts.sans[700] }}>
+                  {t("seeLessons")}
+                </T>
+              </Press>
+            </GlassSurface>
             {screenReader ? <StoryButton icon={rtl ? ChevronLeft : ChevronRight} label={t("next")} onPress={advance} /> : null}
           </View>
         </Animated.View>
@@ -278,9 +283,11 @@ function Story() {
 
 function StoryButton({ icon: Icon, label, onPress }: { icon: typeof X; label: string; onPress: () => void }) {
   return (
-    <Press onPress={onPress} accessibilityLabel={label} depth={0.92} style={{ width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: ON_TONE.glassStrong }}>
-      <Icon size={22} color={ON_TONE.text} />
-    </Press>
+    <GlassSurface variant="clear" interactive radius={23} style={{ width: 46, height: 46 }}>
+      <Press onPress={onPress} accessibilityLabel={label} depth={0.92} style={{ width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" }}>
+        <Icon size={22} color={ON_TONE.text} />
+      </Press>
+    </GlassSurface>
   );
 }
 

@@ -13,7 +13,7 @@ import { HIT, lift, radius, useTheme } from "../../theme";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
 import { areaLook, bookLook } from "../areas";
-import { AreaAvatar, LessonThumb, ScreenBar, SectionTitle, useFamily, useTx } from "../parts";
+import { AreaAvatar, LessonThumb, ScreenBar, SectionTitle, useFamily, useScreenBarSpace, useTx } from "../parts";
 import { LevelLadder, PracticeLevels } from "../skill-parts";
 import { useLearn } from "../state";
 import { inkOf } from "../tones";
@@ -40,6 +40,7 @@ export function SkillScreen() {
   const fam = useFamily();
   const t = useT("mobile.learn.skill");
   const insets = useSafeAreaInsets();
+  const barSpace = useScreenBarSpace();
   const { width } = useWindowDimensions();
   const { progress } = useLearn();
   const colW = Math.min(width, FEED_MAX) - 32;
@@ -69,7 +70,7 @@ export function SkillScreen() {
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-skill">
       <StatusBar style={dark ? "light" : "dark"} />
       <ScreenBar />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingTop: barSpace, paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width: colW, gap: 20, paddingTop: 0 }}>
           {/* The skill, and the area it belongs to */}
           <View style={{ gap: 10 }}>

@@ -6,6 +6,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepe
 import { ChevronUp, Clock, Eye, EyeOff } from "lucide-react-native";
 import { formatDuration, useLocale, useT } from "../i18n";
 import { fonts, radius, spring, useTheme } from "../theme";
+import { GlassSurface } from "../ui/glass";
 import { FADE, OUT } from "../ui/motion";
 import { Press } from "../ui/press";
 import { hairline } from "../ui/primitives";
@@ -20,14 +21,27 @@ export function useDeckInsets() {
   return { top: insets.top + TOPBAR_H + 8, bottom: Math.max(insets.bottom, 12), safeTop: insets.top, safeBottom: insets.bottom };
 }
 
-/** Frosted glass over the content (expo-blur), tinted with the canvas (or `fill`, inside a card), with a faint edge. */
+/**
+ * A bar over the content: Liquid Glass edge to edge (see ui/glass: Apple's
+ * material on iOS 26, frosted elsewhere, solid under "Reduce transparency"),
+ * with a faint edge. Inside a card (`fill`), a frosted wash of the card's own
+ * surface instead.
+ */
 export function Glass({ children, style, edge = "bottom", fill }: { children?: React.ReactNode; style?: object; edge?: "top" | "bottom" | "none"; fill?: string }) {
   const { c, dark } = useTheme();
+  const line = edge !== "none" ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, [edge]: 0, height: hairline, backgroundColor: c.hairline, opacity: 0.7 }} /> : null;
+  if (!fill)
+    return (
+      <GlassSurface radius={0} shadow={false} style={style}>
+        {line}
+        {children}
+      </GlassSurface>
+    );
   return (
     <View style={[{ overflow: "hidden" }, style]}>
-      <BlurView intensity={Platform.OS === "ios" ? 60 : 40} tint={dark ? "systemChromeMaterialDark" : "systemChromeMaterialLight"} experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: fill ?? c.barFill }]} />
-      {edge !== "none" ? <View style={{ position: "absolute", left: 0, right: 0, [edge]: 0, height: hairline, backgroundColor: c.hairline, opacity: 0.7 }} /> : null}
+      <BlurView intensity={Platform.OS === "ios" ? 60 : 40} tint={dark ? "systemChromeMaterialDark" : "systemChromeMaterialLight"} style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
+      {line}
       {children}
     </View>
   );

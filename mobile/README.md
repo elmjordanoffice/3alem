@@ -12,6 +12,20 @@ on covers. By default the app follows the phone's light or dark setting (light
 when it says nothing); a sun/moon switch on Home flips it in one tap, and You →
 Theme offers Auto, Light or Dark (the choice is kept on the device).
 
+The navigation layer is **Liquid Glass** (D-074): the tab bar is a glass
+capsule floating over the content, with a lens that slides to the current tab;
+pushed screens float a round glass back button over a soft scroll edge; Home's
+streak and theme switch, the slide counter on lesson cards, the story's buttons
+and the bottom bars are glass too. Content itself stays on paper. One component,
+`ui/glass`, draws it per platform: Apple's own material on iOS 26 and later
+(`GlassView` from expo-glass-effect, following the app's theme), the frosted
+system material on earlier iOS (expo-blur), a translucent surface on Android
+(which has no system glass), and in browsers a CSS liquid glass (backdrop blur,
+highlights and a light rim, plus edge refraction and colour fringing from an SVG
+displacement filter in Chromium; Safari and Firefox show the frosted blur
+without the bending). With "Reduce transparency" on (iOS, or the browser's
+`prefers-reduced-transparency`), every glass surface is solid.
+
 - **Aalim Learn**, what the app opens on: it teaches **Aalim's skills**, the
   same competency framework the desktop assessment measures, as paths with
   levels, in an Instagram-style feed of short, swipeable slide lessons with
@@ -71,7 +85,7 @@ Checks: `npx tsc --noEmit`, `npx expo-doctor`, `npx expo export --platform web`.
 src/
   app/                 expo-router routes
     _layout.tsx        fonts, splash, providers (theme, locale, session, Learn, gestures), the root stack
-    (tabs)/            Learn's tabs above the docked tab bar (the first run goes to /onboarding)
+    (tabs)/            Learn's tabs, scrolling under the floating glass tab bar (the first run goes to /onboarding)
       index.tsx        Home, your path: streak, your skill areas, today, the path
       skills.tsx       the eight skill areas, in your path's order
       library.tsx      the books: search, topics, book covers
@@ -97,7 +111,7 @@ src/
     skill-parts.tsx    level chip, area cards, sub-skill rows, the level ladder, practice levels
     caught-up.tsx      the end of a set; stories.tsx: which book's story plays next
     parts.tsx          avatars (tone, book, area), progress bar and ring, covers, thumbnails, screen bar
-    tab-bar.tsx        the docked tab bar; share.ts: the share sheet, or the clipboard
+    tab-bar.tsx        the floating Liquid Glass tab bar; share.ts: the share sheet, or the clipboard
     screens/           home, skills, area, skill, library, you, onboarding, story, book, lesson
   api/                 client.ts (fetch, timeouts, errors, link parsing), types.ts
   state/
@@ -123,6 +137,7 @@ src/
   screens/             invitation (welcome), landing, briefing + world intro, chapter break,
                        paused, complete (+ recap, feedback, fairness), state screens, AI sheet
   ui/                  type scale, buttons, press feedback, sheet, brand mark, primitives,
+                       glass (Liquid Glass surface; glass.web.tsx for browsers), scroll-edge,
                        motion (drawn check, entrances, burst, count-up)
   theme/               Paper tokens (light default, warm dark), shadows (lift), fonts
                        (Fraunces, Noto Naskh Arabic, Plus Jakarta Sans, Readex Pro), reduced motion, larger text

@@ -10,7 +10,7 @@ import { Button } from "../../ui/button";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
 import { Motif } from "../motif";
-import { ScreenBar, SectionTitle, ThumbGrid, useTx } from "../parts";
+import { ScreenBar, SectionTitle, ThumbGrid, useScreenBarSpace, useTx } from "../parts";
 import { bookLook } from "../areas";
 import { useLearn } from "../state";
 import { inkOf, ON_TONE, tone } from "../tones";
@@ -30,6 +30,7 @@ export function BookScreen() {
   const tx = useTx();
   const t = useT("mobile.learn.book");
   const insets = useSafeAreaInsets();
+  const barSpace = useScreenBarSpace();
   const { width } = useWindowDimensions();
   const { progress } = useLearn();
   const colW = Math.min(width, FEED_MAX) - 32;
@@ -60,7 +61,7 @@ export function BookScreen() {
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-book">
       <StatusBar style={dark ? "light" : "dark"} />
       <ScreenBar />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingTop: barSpace, paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width: colW, gap: 16, paddingTop: 0 }}>
           {/* The book as a cover: its flat hue and motif, the title and author */}
           <Press onPress={book.story.length ? watch : undefined} disabled={!book.story.length} depth={0.98} accessibilityLabel={book.story.length ? t("watch") : tx(book.title)} testID="book-avatar" style={{ borderRadius: radius.card, backgroundColor: tone(book.tone).fill, overflow: "hidden", padding: 22, paddingTop: 28, gap: 8 }}>

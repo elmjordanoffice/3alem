@@ -7,7 +7,9 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react-native";
 import type { Book, Lesson, Text } from "../../../src/lib/learn";
 import { useLocale, useT } from "../i18n";
 import { fonts, HIT, radius, useTheme } from "../theme";
+import { GlassSurface } from "../ui/glass";
 import { Press } from "../ui/press";
+import { ScrollEdge } from "../ui/scroll-edge";
 import { T } from "../ui/text";
 import { areaLook, bookLook, type Look } from "./areas";
 import { Motif } from "./motif";
@@ -191,31 +193,48 @@ export const BookCover = React.memo(function BookCover({ book, width, read, onPr
   );
 });
 
-/** The bar at the top of a pushed screen: a round back button and an optional title, over the canvas. */
+/** The room a pushed screen's content leaves at its top for the floating bar. */
+export function useScreenBarSpace() {
+  const insets = useSafeAreaInsets();
+  return insets.top + 6 + HIT + 10;
+}
+
+/**
+ * The bar at the top of a pushed screen, floating over the content as on iOS
+ * 26: a round Liquid Glass back button and an optional title, over a soft
+ * scroll edge, so the screen scrolls on beneath it. Screens pad their content
+ * by `useScreenBarSpace()`.
+ */
 export function ScreenBar({ title, right, onBack }: { title?: string; right?: React.ReactNode; onBack?: () => void }) {
   const { c } = useTheme();
   const { rtl } = useLocale();
   const insets = useSafeAreaInsets();
   const t = useT("mobile.learn.common");
   const Back = rtl ? ArrowRight : ArrowLeft;
+  const space = useScreenBarSpace();
   return (
-    <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 12, paddingBottom: 6, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: c.canvas }}>
-      <Press
-        onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")))}
-        accessibilityLabel={t("back")}
-        depth={0.92}
-        style={{ width: HIT, height: HIT, borderRadius: HIT / 2, alignItems: "center", justifyContent: "center" }}
-      >
-        <Back size={22} color={c.text} strokeWidth={2.2} />
-      </Press>
-      <View style={{ flex: 1 }}>
-        {title ? (
-          <T variant="headline" numberOfLines={1} accessibilityRole="header">
-            {title}
-          </T>
-        ) : null}
+    <View pointerEvents="box-none" style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 10 }}>
+      <ScrollEdge height={space + 14} />
+      <View pointerEvents="box-none" style={{ paddingTop: insets.top + 6, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10, zIndex: 6 }}>
+        <GlassSurface interactive radius={HIT / 2} style={{ width: HIT, height: HIT }}>
+          <Press
+            onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")))}
+            accessibilityLabel={t("back")}
+            depth={0.9}
+            style={{ width: HIT, height: HIT, borderRadius: HIT / 2, alignItems: "center", justifyContent: "center" }}
+          >
+            <Back size={21} color={c.text} strokeWidth={2.2} />
+          </Press>
+        </GlassSurface>
+        <View pointerEvents="none" style={{ flex: 1 }}>
+          {title ? (
+            <T variant="headline" numberOfLines={1} accessibilityRole="header">
+              {title}
+            </T>
+          ) : null}
+        </View>
+        {right}
       </View>
-      {right}
     </View>
   );
 }

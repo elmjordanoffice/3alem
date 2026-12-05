@@ -12,7 +12,9 @@ import { fonts, radius, useTheme } from "../../theme";
 import { useSession } from "../../state/session";
 import { Symbol } from "../../ui/brand";
 import { Button } from "../../ui/button";
+import { GlassSurface } from "../../ui/glass";
 import { Press } from "../../ui/press";
+import { ScrollEdge } from "../../ui/scroll-edge";
 import { Sheet } from "../../ui/sheet";
 import { T } from "../../ui/text";
 import { CaughtUpCard } from "../caught-up";
@@ -169,8 +171,8 @@ export function Home() {
         onScrollToIndexFailed={(e) => list.current?.scrollToOffset({ offset: e.averageItemLength * e.index, animated: true })}
         refreshControl={Platform.OS === "web" ? undefined : <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.accentText} colors={[c.accent]} progressBackgroundColor={c.surface} />}
       />
-      {/* Paper under the status bar, so the feed passes beneath it cleanly. */}
-      {insets.top ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top, backgroundColor: c.canvas }} /> : null}
+      {/* A soft edge under the status bar, so the feed gives way as it passes beneath. */}
+      <ScrollEdge height={insets.top + 18} solid={0.6} />
     </View>
   );
 }
@@ -212,23 +214,27 @@ function HomeHeader({ done, total, rowWidth }: { done: number; total: number; ro
         <T variant="subhead" tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
           {date}
         </T>
-        <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: c.hairline }}>
-          <Sprout size={16} color={s.learnedToday ? c.success : c.tertiary} strokeWidth={2.3} />
-          <T variant="footnote" style={{ color: c.text }}>
-            {s.days ? t("streak", { count: s.days }) : t("streakStart")}
-          </T>
-        </Press>
-        {/* One tap between light and dark (the full choice, including Auto, which follows the phone, is in You). */}
-        <Press
-          onPress={() => setScheme(dark ? "light" : "dark")}
-          depth={0.92}
-          accessibilityRole="button"
-          accessibilityLabel={dark ? t("toLight") : t("toDark")}
-          testID="theme-toggle"
-          style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: c.hairline }}
-        >
-          {dark ? <Sun size={18} color={c.text} strokeWidth={2} /> : <Moon size={17} color={c.text} strokeWidth={2} />}
-        </Press>
+        {/* The streak and the theme switch are glass controls, one capsule split in two. */}
+        <GlassSurface interactive radius={22} style={{ height: 44, flexDirection: "row", alignItems: "center" }}>
+          <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 44, paddingStart: 14, paddingEnd: 10, borderRadius: 22 }}>
+            <Sprout size={16} color={s.learnedToday ? c.success : c.secondary} strokeWidth={2.3} />
+            <T variant="footnote" style={{ color: c.text }}>
+              {s.days ? t("streak", { count: s.days }) : t("streakStart")}
+            </T>
+          </Press>
+          <View style={{ width: 1, height: 20, backgroundColor: c.hairlineStrong, opacity: 0.7 }} />
+          {/* One tap between light and dark (the full choice, including Auto, which follows the phone, is in You). */}
+          <Press
+            onPress={() => setScheme(dark ? "light" : "dark")}
+            depth={0.92}
+            accessibilityRole="button"
+            accessibilityLabel={dark ? t("toLight") : t("toDark")}
+            testID="theme-toggle"
+            style={{ width: 46, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22 }}
+          >
+            {dark ? <Sun size={18} color={c.text} strokeWidth={2} /> : <Moon size={17} color={c.text} strokeWidth={2} />}
+          </Press>
+        </GlassSurface>
       </View>
 
       {token ? (

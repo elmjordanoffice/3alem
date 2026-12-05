@@ -10,6 +10,7 @@ import { useLocale, useT } from "../i18n";
 import { HIT, radius, spring, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
 import { Burst } from "../ui/motion";
+import { GlassSurface } from "../ui/glass";
 import { Press } from "../ui/press";
 import { Sheet } from "../ui/sheet";
 import { T } from "../ui/text";
@@ -136,6 +137,7 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
   );
 
   const current = lesson.slides[index];
+  const onTone = current?.kind === "cover" || current?.kind === "rule" || current?.kind === "apply";
   const value = `${t("slideOf", { n: index + 1, total: count })}. ${current ? slideText(current, tx) : ""}`;
   const openOwner = () => {
     setMenu(false);
@@ -238,9 +240,10 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
           testID={`carousel-${lesson.id}`}
         />
         <View pointerEvents="none" style={{ position: "absolute", top: 12, end: POST_INSET + 12 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <View style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: "rgba(28,27,34,0.38)", alignItems: "center", justifyContent: "center" }}>
-            <T latin variant="caption" style={{ color: "#FFFFFF", fontVariant: ["tabular-nums"], letterSpacing: 0.3 }}>{`${index + 1}/${count}`}</T>
-          </View>
+          {/* A small glass pill: clear over the coloured slides, regular over paper. */}
+          <GlassSurface variant={onTone ? "clear" : "regular"} shadow={false} radius={14} style={{ paddingHorizontal: 11, height: 28, alignItems: "center", justifyContent: "center" }}>
+            <T latin variant="caption" style={{ color: onTone ? "#FFFFFF" : c.text, fontVariant: ["tabular-nums"], letterSpacing: 0.3 }}>{`${index + 1}/${count}`}</T>
+          </GlassSurface>
         </View>
         {/* The tap point is physical (from the card's left edge); the box starts at the reading start, then a transform
             (which never mirrors) carries it there. */}
