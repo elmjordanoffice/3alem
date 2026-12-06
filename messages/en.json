@@ -536,6 +536,7 @@
               "list": [
                 "Organisations use Aalim to assess candidates (Hire) and develop their teams (Team). For that data, **the organisation decides** how it is used, and we process it on its behalf.",
                 "Individuals use Aalim for their own development (Grow). That data is **private to you**: no employer sees it unless you choose to share it.",
+                "In the Aalim phone app, **your learning stays on your phone**: your lessons, practice and streak are never sent to us.",
                 "We don't sell personal data, show advertising, or use tracking or analytics cookies.",
                 "AI helps write scenarios, score answers against written rubrics and draft reports. **People make every decision**, and Aalim never rejects anyone automatically.",
                 "You can download or delete your data from Settings at any time."
@@ -722,6 +723,44 @@
               "table": "cookies"
             },
             "Aalim also keeps a few things in your browser's local storage: your theme (light or dark) and, during an assessment, drafts of your answers, so nothing is lost if the connection drops. Each draft is cleared once the answer is sent."
+          ]
+        },
+        {
+          "id": "app",
+          "title": "The Aalim phone app",
+          "blocks": [
+            "The Aalim app for iPhone and Android has two parts, and they handle data differently.",
+            {
+              "h": "Learn and the Library"
+            },
+            {
+              "list": [
+                "**It all stays on your phone.** The lessons you've finished, your practice levels, likes and saves, your streak, the role and focus you chose, and your language and theme are stored only on the device. Learn needs no account and sends none of this to us or anyone else.",
+                "Practice is checked on the phone itself, so your answers never leave it.",
+                "To delete it, use You → Reset progress, or remove the app."
+              ]
+            },
+            {
+              "h": "Assessments you're invited to"
+            },
+            {
+              "list": [
+                "When an organisation invites you, the app opens your invitation and connects only to that organisation's Aalim service. What is collected, and why, is the same as for a candidate on the web (see “What we collect”): your answers, how long each took, when text is pasted or you leave the app during a question, and, only if you choose to answer them, the equal-opportunity questions at the end.",
+                "**Your invitation link** is the only sign-in. The app keeps it in the phone's secure storage (the iOS Keychain or Android Keystore) so you can come back to an unfinished assessment, and removes it when you leave the assessment or choose “Use a different invitation”.",
+                "**Drafts and an outbox.** Your answers are saved on the phone as you write them, and answers sent without a connection wait on the phone until it returns. Each one is removed from the phone once it has been received."
+              ]
+            },
+            {
+              "h": "What the app doesn't do"
+            },
+            {
+              "list": [
+                "No advertising, analytics or tracking code, and no advertising identifier.",
+                "No notifications, and no access to your contacts, location, camera, microphone or photos.",
+                "It reads the clipboard only when you tap Paste on the invitation screen, and shares a lesson only through your phone's share sheet, when you ask it to.",
+                "Its only other use of the phone is light vibration (haptics) when you tap and finish things."
+              ]
+            }
           ]
         },
         {

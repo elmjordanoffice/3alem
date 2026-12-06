@@ -126,6 +126,10 @@ export function Library() {
                 ))}
               </View>
             ) : null}
+
+            <T variant="caption" testID="library-notice" style={{ width: colW, marginTop: 32, color: c.secondary, textAlign: "center" }}>
+              {t("notice")}
+            </T>
           </>
         )}
       </ScrollView>

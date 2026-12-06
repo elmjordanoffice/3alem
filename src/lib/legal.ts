@@ -13,7 +13,7 @@ import { getTranslations } from "next-intl/server";
  */
 
 /** The date the policy texts were last changed. Bump it with any change to the `legal` messages. */
-export const LEGAL_LAST_UPDATED = "2026-11-27";
+export const LEGAL_LAST_UPDATED = "2026-12-06";
 
 /** Fixed parts of the stack: the AI provider (named only in the privacy policy's subprocessor list) and payments. */
 export const AI_PROVIDER_NAME = "Anthropic";

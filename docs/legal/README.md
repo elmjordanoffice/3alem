@@ -69,6 +69,8 @@ The pages describe the product as it is. The review that wrote them found four g
 - **How Aalim uses AI:** whether the disclosures meet the transparency and notice duties that apply to AI in hiring where customers operate, and that every statement still matches the product.
 - **Security:** the good-faith research statement ("we won't take legal action…").
 - **DPA template:** all of it, including the breach notice period, audit rights, liability and the transfer clauses.
+- **Phone app:** the privacy policy's section on the app, and the store privacy answers in [the store listing](../app-store.md) (App Privacy on iOS, Data safety on Google Play), which must say the same thing.
+- **The Library's book lessons:** 60 lessons summarise ideas from 12 published books (for example *Atomic Habits*, *Never Split the Difference*, *Thinking, Fast and Slow*), naming each title and author. The lessons are Aalim's own wording, with no quotations and no cover art, and the Library says Aalim isn't affiliated with the authors or publishers. Ask whether this is acceptable where you launch (copyright in summaries, trademarks in titles, how the books are named in store listings and marketing), or whether to seek permission, change the wording, or remove a book. The list is in `src/lib/learn/books/`.
 
 ## Regimes that may apply (check with counsel)
 

@@ -290,6 +290,7 @@ export const mobileEn = {
       more: "More books on the way",
       moreBody: "New titles arrive as they're written.",
       progress: "{read} of {total} read",
+      notice: "Each lesson is Aalim's own summary of a book's ideas, written to help you use them at work. Aalim isn't affiliated with the authors or publishers.",
     },
     book: {
       lessons: "Lessons",
@@ -661,6 +662,7 @@ export const mobileAr: Shape<typeof mobileEn> = {
       more: "كتب أخرى في الطريق",
       moreBody: "تصل العناوين الجديدة فور اكتمال كتابتها.",
       progress: "قرأت {read} من {total}",
+      notice: "كل درس ملخّص كتبه عالِم لأفكار أحد الكتب، ليساعدك على تطبيقها في عملك. وعالِم غير مرتبط بمؤلفي هذه الكتب ولا بناشريها.",
     },
     book: {
       lessons: "دروس",
