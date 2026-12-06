@@ -3,7 +3,7 @@ import { ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BookMarked, ChevronLeft, ChevronRight, Crosshair, Heart, Info, KeyRound, Pencil, RotateCcw, SlidersHorizontal, type LucideIcon } from "lucide-react-native";
+import { BookMarked, ChevronLeft, ChevronRight, Crosshair, Heart, Info, KeyRound, Pencil, RotateCcw, SlidersHorizontal, Target, type LucideIcon } from "lucide-react-native";
 import { roleLabel } from "../../../../src/lib/learn";
 import { DAILY_OPTIONS, stats as statsOf, streak as streakOf } from "../../../../src/lib/learn/feed";
 import { areaProgress, pathAreas, skillStatus } from "../../../../src/lib/learn/path";
@@ -228,6 +228,12 @@ export function You() {
             </View>
 
             <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, overflow: "hidden" }, lift("card", c)]}>
+              {profile.plan?.length ? (
+                <>
+                  <Row icon={Target} label={t("plan")} value={t("planHint", { count: profile.plan.length })} onPress={() => router.push(`/plan?s=${profile.plan!.join(",")}`)} chevron={Chevron} testID="you-plan" />
+                  <Divider />
+                </>
+              ) : null}
               <Row icon={KeyRound} label={t("invitation")} value={t("invitationHint")} onPress={() => router.push("/invite")} chevron={Chevron} testID="you-invitation" />
               <Divider />
               <Row icon={Info} label={t("about")} onPress={() => setAboutOpen(true)} chevron={Chevron} />

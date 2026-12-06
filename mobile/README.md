@@ -78,6 +78,10 @@ Checks: `npx tsc --noEmit`, `npx expo-doctor`, `npx expo export --platform web`.
   You tab, or the small link on onboarding's first step). The token is kept in
   the Keychain / Keystore (expo-secure-store; AsyncStorage on web). While one is
   saved, Home shows a slim "Your assessment is waiting" banner.
+- `aalim://plan?s=<skill>,<skill>,<skill>` (or `https://<APP_LINK_HOST>/plan?s=…`)
+  opens a learning plan from someone's desktop results (D-076): the QR code and
+  link under Grow results and a Team member's own report. It carries skill keys
+  only. Without the app, the same address is a web page with the lessons.
 
 ## Architecture
 
@@ -266,6 +270,18 @@ track or all 42. A book without lessons stays hidden.
   skill lessons are Aalim's own teaching on its framework; book lessons are our
   summaries of the books' ideas; practice levels are practice, not measured
   levels.
+- **Your plan** (D-076, `/plan`): the skills an assessment on the desktop
+  points to (up to three, `cleanPlan`), each with its area, the lesson's
+  takeaway and where you are with it. "Start with these" saves `plan` on the
+  profile and puts the plan's areas first in the focus; `nextTracks` then opens
+  plan skills first and `practiceQueue` ranks their level-ups first. On a new
+  phone it stands in for onboarding. Home shows a plan card until every skill
+  reaches Proficient practice, then suggests a new assessment and offers to
+  clear it; You has a "Your plan" row.
+- **Did you try it?** (D-079): "I'll try it" records the day (`markTried`). On
+  a later day within a week (`pendingCheckIn`, `CHECK_IN_DAYS`), Home asks once
+  how it went: It helped, Partly or Not yet (`reflect`), and answers in a
+  sentence. One at a time, never the same day, never a notification.
 - **Area looks** (`learn/areas.ts`): each area has its own hue (white text on
   every fill and each hue's ink on the theme's surfaces pass AA in light and
   dark), a motif and a lucide icon: communication terracotta / message-circle,
@@ -279,8 +295,8 @@ track or all 42. A book without lessons stays hidden.
 
 | Key | What |
 | --- | --- |
-| `aalim:learn:profile` | role, focus (one to three skill areas; empty on profiles saved before skills), goals (from the focus, for the Library), lessons a day, name, onboarded |
-| `aalim:learn:progress` | `LearnProgress` from `src/lib/learn/feed.ts`: lessons learned (by day; skill lessons by sub-skill key), liked, saved, the review log (book lessons by id, skill practice by `practiceId(skill, level)`: the lesson id for Developing, `skill@3` and `skill@4`), stories watched, days learned |
+| `aalim:learn:profile` | role, focus (one to three skill areas; empty on profiles saved before skills), goals (from the focus, for the Library), lessons a day, name, onboarded, plan (up to three skill keys from a desktop result, D-076) |
+| `aalim:learn:progress` | `LearnProgress` from `src/lib/learn/feed.ts`: lessons learned (by day; skill lessons by sub-skill key), liked, saved, the review log (book lessons by id, skill practice by `practiceId(skill, level)`: the lesson id for Developing, `skill@3` and `skill@4`), stories watched, days learned, ideas tried (by day) and how they went (D-079) |
 
 Days are local calendar days (`dayKey`). A practice level is reached by
 answering its question right, in order (`skillStatus`). Today's answers, "I'll

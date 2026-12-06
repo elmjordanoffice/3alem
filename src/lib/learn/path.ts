@@ -103,15 +103,17 @@ export function goalsForFocus(focus: string[]): GoalKey[] {
 }
 
 /**
- * Lessons not learned before today, interleaving the person's focus areas
- * (round robin, framework order within each area), then the other areas.
+ * Lessons not learned before today: the skills in a plan from an assessment
+ * first, in its order; then the person's focus areas interleaved (round
+ * robin, framework order within each area); then the other areas.
  */
-export function nextTracks(profile: Pick<LearnProfile, "role" | "focus">, p: LearnProgress, today: Day, tracks: SkillTrack[] = ALL_TRACKS): SkillTrack[] {
+export function nextTracks(profile: Pick<LearnProfile, "role" | "focus" | "plan">, p: LearnProgress, today: Day, tracks: SkillTrack[] = ALL_TRACKS): SkillTrack[] {
+  const plan = profile.plan ?? [];
   const open = (t: SkillTrack) => !p.seen[t.skill] || p.seen[t.skill] === today;
   const order = pathAreas(profile);
   const focusCount = Math.max(1, Math.min(order.length, (profile.focus ?? []).length || 3));
-  const queues = order.map((a) => tracks.filter((t) => areaOf(t.skill)?.key === a && open(t)));
-  const out: SkillTrack[] = [];
+  const queues = order.map((a) => tracks.filter((t) => areaOf(t.skill)?.key === a && open(t) && !plan.includes(t.skill)));
+  const out: SkillTrack[] = plan.map((k) => tracks.find((t) => t.skill === k)).filter((t): t is SkillTrack => Boolean(t && open(t)));
   // Round robin through the focus areas until they're done, then the rest in order.
   const head = queues.slice(0, focusCount);
   while (head.some((q) => q.length)) for (const q of head) if (q.length) out.push(q.shift()!);
@@ -125,7 +127,7 @@ type Queued = { type: "skill"; track: SkillTrack; level: PracticeLevel; review: 
  * Practice to do: due reviews first (most overdue; skill practice and book
  * lessons alike), then the next level of skills learned before today.
  */
-function practiceQueue(p: LearnProgress, today: Day, profile: Pick<LearnProfile, "role" | "focus">, tracks: SkillTrack[], library: Lesson[]): Queued[] {
+function practiceQueue(p: LearnProgress, today: Day, profile: Pick<LearnProfile, "role" | "focus" | "plan">, tracks: SkillTrack[], library: Lesson[]): Queued[] {
   const skills = new Map<string, { track: SkillTrack; level: PracticeLevel }>();
   for (const t of tracks) for (const l of LEVELS) skills.set(practiceId(t.skill, l), { track: t, level: l });
   const books = new Map(library.map((l) => [l.id, l]));
@@ -134,9 +136,12 @@ function practiceQueue(p: LearnProgress, today: Day, profile: Pick<LearnProfile,
     .sort((a, b) => (a[1].due < b[1].due ? -1 : a[1].due > b[1].due ? 1 : 0))
     .map(([id]): Queued => (skills.has(id) ? { type: "skill", ...skills.get(id)!, review: true } : { type: "book", lesson: books.get(id)! }));
   const order = pathAreas(profile);
+  // A plan's skills climb first, then the rest by area.
+  const plan = profile.plan ?? [];
+  const rank = (t: SkillTrack) => (plan.includes(t.skill) ? plan.indexOf(t.skill) - plan.length : order.indexOf(areaOf(t.skill)!.key));
   const levelUps: Queued[] = tracks
     .filter((t) => (p.seen[t.skill] ?? today) < today)
-    .sort((a, b) => order.indexOf(areaOf(a.skill)!.key) - order.indexOf(areaOf(b.skill)!.key))
+    .sort((a, b) => rank(a) - rank(b))
     .map((t) => ({ track: t, level: skillStatus(p, t.skill).next }))
     .filter((x): x is { track: SkillTrack; level: PracticeLevel } => x.level !== null && !p.reviews[practiceId(x.track.skill, x.level)])
     .map((x) => ({ type: "skill", track: x.track, level: x.level, review: false }));

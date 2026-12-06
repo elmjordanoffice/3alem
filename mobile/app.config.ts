@@ -7,7 +7,9 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  *   identifier and the Android package (default "com.aalim.app"). It can be
  *   changed freely until the first store release, and never after.
  * - APP_LINK_HOST (e.g. "aalim.example.com"): so https://<host>/a/<token>
- *   opens the app; aalim://a/<token> always works.
+ *   (an invitation) and https://<host>/plan?s=… (a learning plan) open the
+ *   app; aalim://a/<token> and aalim://plan?s=… always work. The web app
+ *   serves the matching link files (src/lib/app-links.ts).
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
   const id = process.env.APP_ID?.trim();
@@ -29,7 +31,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
               {
                 action: "VIEW",
                 autoVerify: true,
-                data: [{ scheme: "https", host, pathPrefix: "/a/" }],
+                data: [
+                  { scheme: "https", host, pathPrefix: "/a/" },
+                  { scheme: "https", host, path: "/plan" },
+                ],
                 category: ["BROWSABLE", "DEFAULT"],
               },
             ],

@@ -13,6 +13,8 @@ import { ShareProfile } from "@/components/grow/share-profile";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { AutoRefresh } from "@/components/app/auto-refresh";
+import { PhonePlan } from "@/components/learn/phone-plan";
+import { planFromReport } from "@/lib/learn/plan";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("grow");
@@ -47,6 +49,12 @@ export default async function GrowProfilePage() {
       {content.narrative.plan?.length ? (
         <div className="mt-12 lg:ps-[13.5rem]">
           <GrowPlan plan={content.narrative.plan} />
+        </div>
+      ) : null}
+      {/* Personal results only: the phone app teaches the skills they point to (never shown for Hire). */}
+      {content.kind !== "HIRE" ? (
+        <div className="mt-12 lg:ps-[13.5rem]">
+          <PhonePlan skills={planFromReport(content)} />
         </div>
       ) : null}
       <SelfViewComparison rows={selfRows} />

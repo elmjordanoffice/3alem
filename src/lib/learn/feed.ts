@@ -22,6 +22,11 @@ export interface LearnProfile {
   goals: GoalKey[];
   /** Skill areas (framework domain keys) the person chose to focus on, in their order. */
   focus?: string[];
+  /**
+   * Sub-skills an Aalim assessment said to work on next (see ./plan.ts), at
+   * most three: the path teaches and practises them before anything else.
+   */
+  plan?: string[];
   /** Lessons in the daily set (3, 5 or 8). */
   daily: number;
 }
@@ -47,7 +52,15 @@ export interface LearnProgress {
   stories: Record<string, Day>;
   /** Days with any learning (a lesson read or a question answered), ascending. */
   days: Day[];
+  /** Lesson id → the day "I'll try it" was last tapped on its apply slide. */
+  tries?: Record<string, Day>;
+  /** Lesson id → how trying it went, answered on a later day. */
+  reflections?: Record<string, Reflection>;
 }
+
+/** How trying an idea at work went: it helped, it partly helped, or there wasn't a chance yet. */
+export type Reflection = "helped" | "partly" | "not-yet";
+export const REFLECTIONS: readonly Reflection[] = ["helped", "partly", "not-yet"];
 
 export const DEFAULT_PROFILE: LearnProfile = { role: null, goals: [], focus: [], daily: 5 };
 export const DAILY_OPTIONS = [3, 5, 8] as const;
@@ -246,4 +259,35 @@ export function stats(progress: LearnProgress): LearnStats {
   const right = reviews.reduce((a, r) => a + r.right, 0);
   const total = reviews.reduce((a, r) => a + r.right + r.wrong, 0);
   return { lessons: seen.length, books: new Set(seen.map((id) => id.split(".")[0])).size, practiced: reviews.length, accuracy: total ? right / total : null };
+}
+
+/** How many days a "Did you try it?" check-in stays open after "I'll try it". */
+export const CHECK_IN_DAYS = 7;
+
+/** "I'll try it" on a lesson's apply slide: remembered so a later day can ask how it went (a new try asks again). */
+export function markTried(p: LearnProgress, lessonId: string, today: Day): LearnProgress {
+  const reflections = { ...(p.reflections ?? {}) };
+  delete reflections[lessonId];
+  return { ...p, tries: { ...(p.tries ?? {}), [lessonId]: today }, reflections };
+}
+
+/** How trying it went. */
+export function reflect(p: LearnProgress, lessonId: string, how: Reflection): LearnProgress {
+  if (!p.tries?.[lessonId] || !REFLECTIONS.includes(how)) return p;
+  return { ...p, reflections: { ...(p.reflections ?? {}), [lessonId]: how } };
+}
+
+/**
+ * The idea to ask about today, if any: the most recent "I'll try it" from an
+ * earlier day in the last week that hasn't been answered. One at a time, and
+ * never on the day it was tapped (there hasn't been a chance to try it yet).
+ * Nothing is sent and nothing nags: it waits on Home until answered or a week passes.
+ */
+export function pendingCheckIn(p: LearnProgress, today: Day): { lessonId: string; day: Day } | null {
+  let best: { lessonId: string; day: Day } | null = null;
+  for (const [lessonId, day] of Object.entries(p.tries ?? {})) {
+    if (day >= today || p.reflections?.[lessonId] || daysBetween(day, today) > CHECK_IN_DAYS) continue;
+    if (!best || day > best.day || (day === best.day && lessonId < best.lessonId)) best = { lessonId, day };
+  }
+  return best;
 }

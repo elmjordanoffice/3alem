@@ -11,6 +11,8 @@ import { HireReport } from "@/components/report/hire-report";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AutoRefresh } from "@/components/app/auto-refresh";
 import { Alert } from "@/components/ui/alert";
+import { PhonePlan } from "@/components/learn/phone-plan";
+import { planFromReport } from "@/lib/learn/plan";
 
 export const metadata: Metadata = { title: "My report" };
 
@@ -31,10 +33,17 @@ export default async function MyReportPage({ params }: { params: Promise<{ sessi
     );
   }
   await markReportSeen(sessionId, viewer.user.id);
+  const content = r.content as unknown as ReportContent;
   return (
     <PageContainer className="max-w-6xl">
       <Alert tone="info" className="mb-8">{t("youFirst")}</Alert>
-      <HireReport content={{ ...(r.content as unknown as ReportContent), candidate: { name: viewer.user.name } }} audience="candidate" />
+      <HireReport content={{ ...content, candidate: { name: viewer.user.name } }} audience="candidate" />
+      {/* The member's own development results: the phone app teaches the skills they point to. */}
+      {content.kind !== "HIRE" ? (
+        <div className="mt-12 lg:ps-[13.5rem]">
+          <PhonePlan skills={planFromReport(content)} />
+        </div>
+      ) : null}
     </PageContainer>
   );
 }

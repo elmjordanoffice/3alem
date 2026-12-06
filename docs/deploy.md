@@ -208,7 +208,7 @@ The site has a privacy policy (`/privacy`), terms (`/terms`), "How Aalim uses AI
 The phone app is in `mobile/` (Expo). It is for learning: Learn teaches Aalim's 42 skills in short lessons with practice, and the Library holds book lessons; both work offline and send nothing anywhere. It also opens assessment invitations, so candidates can take an assessment in the app instead of the browser. You need an Expo account, an Apple Developer account (yearly fee) and a Google Play developer account (one-off fee). [The store listing](app-store.md) has the listing text in both languages, the privacy answers and the screenshot list.
 
 1. **Choose the app's identifier**, for example `com.yourcompany.aalim`. It is the bundle identifier on iOS and the package name on Android (default `com.aalim.app`). It can be changed until the first store release, and never after. Set it as `APP_ID` when you build, and as `MOBILE_APP_ID` on the web app.
-2. **Point the app at your server.** Set `EXPO_PUBLIC_API_URL=https://aalim.yourcompany.com` and `APP_LINK_HOST=aalim.yourcompany.com` for the build: as EAS environment variables, or in the `env` of each profile in `mobile/eas.json`. Without `APP_LINK_HOST`, invitation links open the website; `aalim://a/<token>` always opens the app.
+2. **Point the app at your server.** Set `EXPO_PUBLIC_API_URL=https://aalim.yourcompany.com` and `APP_LINK_HOST=aalim.yourcompany.com` for the build: as EAS environment variables, or in the `env` of each profile in `mobile/eas.json`. Without `APP_LINK_HOST`, invitation and plan links open the website; `aalim://` links always open the app.
 3. **Build and submit** with Expo's EAS, from `mobile/`. This uploads the code to Expo's build service.
    - `npx eas build --profile preview --platform all` makes installable test builds for your own phones (an APK on Android, an ad hoc build on iOS);
    - `npx eas build --profile production --platform all` makes the store builds (build numbers go up by themselves);
@@ -217,7 +217,7 @@ The phone app is in `mobile/` (Expo). It is for learning: Learn teaches Aalim's 
    - `APPLE_TEAM_ID` (on your Apple Developer membership page) so `/.well-known/apple-app-site-association` is served;
    - `ANDROID_CERT_SHA256`, the SHA-256 fingerprint of the app signing key (on the Play Console's App integrity page), so `/.well-known/assetlinks.json` is served. Add your upload key's fingerprint too, comma-separated, if test builds should open links.
 
-   Both routes answer 404 until they're set. Only `/a/` links are claimed; everything else stays on the web.
+   Both routes answer 404 until they're set. Only invitation links (`/a/`) and learning plans (`/plan`, from "Keep going on your phone" under Grow and Team results) are claimed; everything else stays on the web.
 5. **Fill in the store forms** from [the store listing](app-store.md): the privacy policy URL (`https://aalim.yourcompany.com/privacy`, which has a section on the phone app), App Privacy on iOS and Data safety on Google Play, the age rating, and the screenshots. The iOS build declares the same data in its privacy manifest.
 6. **Test on real phones before you submit**: an iPhone on iOS 26 (Liquid Glass), an older iPhone, an Android phone, each in English and Arabic, light and dark; open an invitation link from an email; finish an assessment with the connection off part of the way.
 
@@ -272,3 +272,4 @@ Everything optional, with its default. Required settings are in step A3.
 | `MOBILE_APP_ID` | `com.aalim.app` | The phone app's identifier, for the two link files below |
 | `APPLE_TEAM_ID` | none (file not served) | Serves `/.well-known/apple-app-site-association`, so invitation links open the iOS app |
 | `ANDROID_CERT_SHA256` | none (file not served) | Signing key fingerprints, comma-separated; serves `/.well-known/assetlinks.json` for the Android app |
+| `APP_STORE_URL`, `PLAY_STORE_URL` | none (links hidden) | The phone app's store pages, linked from the learning plan page (`/plan`) |

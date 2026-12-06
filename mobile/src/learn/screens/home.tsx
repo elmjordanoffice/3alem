@@ -18,6 +18,7 @@ import { ScrollEdge } from "../../ui/scroll-edge";
 import { Sheet } from "../../ui/sheet";
 import { T } from "../../ui/text";
 import { CaughtUpCard } from "../caught-up";
+import { CheckInCard, PlanCard } from "../plan-parts";
 import { useTx } from "../parts";
 import { LessonPost } from "../post";
 import { PracticeCard, useBookPractice, useSkillPractice } from "../practice";
@@ -194,7 +195,7 @@ function useToday() {
   }, [locale, today]);
 }
 
-/** The top of Home: the mark and today's date, the streak and the theme switch, a waiting assessment, then "Today" and how far through the set you are. */
+/** The top of Home: the mark and today's date, the streak and the theme switch, a waiting assessment, a "Did you try it?" check-in and a plan from your results when there are any, then "Today" and how far through the set you are. */
 function HomeHeader({ done, total, rowWidth }: { done: number; total: number; rowWidth: number }) {
   const { c, dark, setScheme } = useTheme();
   const { rtl } = useLocale();
@@ -249,6 +250,9 @@ function HomeHeader({ done, total, rowWidth }: { done: number; total: number; ro
           <Chevron size={18} color={c.accentText} strokeWidth={2.4} />
         </Press>
       ) : null}
+
+      <CheckInCard />
+      <PlanCard />
 
       <View style={{ paddingHorizontal: 20, gap: 14 }}>
         <T variant="display" accessibilityRole="header">

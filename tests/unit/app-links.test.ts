@@ -11,9 +11,17 @@ describe("app links (.well-known)", () => {
     expect(assetLinks({ ANDROID_CERT_SHA256: "abc" })).toBeNull();
   });
 
-  it("claims only invitation links for the iOS app", () => {
+  it("claims only invitation and learning-plan links for the iOS app", () => {
     const aasa = appleAppSiteAssociation({ APPLE_TEAM_ID: "abcde12345" })!;
-    expect(aasa.applinks.details).toEqual([{ appIDs: ["ABCDE12345.com.aalim.app"], components: [{ "/": "/a/*", comment: "Assessment invitations" }] }]);
+    expect(aasa.applinks.details).toEqual([
+      {
+        appIDs: ["ABCDE12345.com.aalim.app"],
+        components: [
+          { "/": "/a/*", comment: "Assessment invitations" },
+          { "/": "/plan", comment: "Learning plans" },
+        ],
+      },
+    ]);
     const custom = appleAppSiteAssociation({ APPLE_TEAM_ID: "ABCDE12345", MOBILE_APP_ID: "com.example.talent" })!;
     expect(custom.applinks.details[0]?.appIDs).toEqual(["ABCDE12345.com.example.talent"]);
     // A malformed app ID falls back to the default rather than publishing garbage.

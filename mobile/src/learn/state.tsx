@@ -2,9 +2,10 @@ import * as React from "react";
 import { AppState } from "react-native";
 import { kv } from "../lib/storage";
 // Shared with the web app (metro.config.js watches ../src/lib/learn): the lessons and the feed's logic.
-import { DAILY_OPTIONS, DEFAULT_PROFILE, dayKey, emptyProgress, markSeen, markStory, recordAnswer, toggle, type Day, type LearnProfile, type LearnProgress } from "../../../src/lib/learn/feed";
+import { DAILY_OPTIONS, DEFAULT_PROFILE, REFLECTIONS, dayKey, emptyProgress, markSeen, markStory, markTried, recordAnswer, reflect, toggle, type Day, type LearnProfile, type LearnProgress, type Reflection } from "../../../src/lib/learn/feed";
 import { GOAL_KEYS, ROLE_KEYS } from "../../../src/lib/learn";
-import { SKILL_AREAS } from "../../../src/lib/learn/skills";
+import { SKILL_AREAS, areaOf } from "../../../src/lib/learn/skills";
+import { cleanPlan } from "../../../src/lib/learn/plan";
 
 /** How many skill areas someone can focus on at once. */
 export const MAX_FOCUS = 3;
@@ -60,6 +61,13 @@ export interface LearnActions {
   toggleLike: (lessonId: string) => void;
   toggleSave: (lessonId: string) => void;
   tryIt: (lessonId: string) => void;
+  /** How trying a lesson's idea went, answered on a later day. */
+  reflect: (lessonId: string, how: Reflection) => void;
+  /**
+   * Takes on a plan from an assessment (skill keys): the path leads with those
+   * skills, and their areas join the focus (first, up to three). An empty list clears it.
+   */
+  setPlan: (skills: string[]) => void;
   /** "Keep going": one more page of today's feed. */
   addPage: () => void;
   /** Re-reads the day (pull to refresh, back from the background). */
@@ -79,6 +87,7 @@ function cleanProfile(raw: Partial<Profile> | null): Profile {
     goals: Array.isArray(raw.goals) ? raw.goals.filter((g) => GOAL_KEYS.includes(g)) : [],
     // Profiles saved before skills existed have no focus: the path then follows the role (You offers to choose).
     focus: Array.isArray(raw.focus) ? [...new Set(raw.focus.filter((k) => AREA_KEYS.includes(k)))].slice(0, MAX_FOCUS) : [],
+    plan: cleanPlan(raw.plan),
     daily,
     name: typeof raw.name === "string" ? raw.name.slice(0, 40) : "",
     onboarded: Boolean(raw.onboarded),
@@ -95,6 +104,8 @@ function cleanProgress(raw: Partial<LearnProgress> | null): LearnProgress {
     reviews: raw.reviews && typeof raw.reviews === "object" ? raw.reviews : e.reviews,
     stories: raw.stories && typeof raw.stories === "object" ? raw.stories : e.stories,
     days: Array.isArray(raw.days) ? raw.days : e.days,
+    tries: raw.tries && typeof raw.tries === "object" ? raw.tries : {},
+    reflections: raw.reflections && typeof raw.reflections === "object" ? Object.fromEntries(Object.entries(raw.reflections).filter(([, v]) => REFLECTIONS.includes(v))) : {},
   };
 }
 
@@ -159,7 +170,17 @@ export function LearnProvider({ children }: { children: React.ReactNode }) {
       watchStory: (id) => setProgress((p) => markStory(p, id, today())),
       toggleLike: (id) => setProgress((p) => ({ ...p, liked: toggle(p.liked, id) })),
       toggleSave: (id) => setProgress((p) => ({ ...p, saved: toggle(p.saved, id) })),
-      tryIt: (id) => setSession((s) => ({ ...s, tried: { ...s.tried, [id]: true } })),
+      tryIt: (id) => {
+        setSession((s) => ({ ...s, tried: { ...s.tried, [id]: true } }));
+        setProgress((p) => markTried(p, id, today()));
+      },
+      reflect: (id, how) => setProgress((p) => reflect(p, id, how)),
+      setPlan: (skills) =>
+        setProfileState((p) => {
+          const plan = cleanPlan(skills);
+          const areas = plan.map((k) => areaOf(k)?.key).filter((k): k is string => Boolean(k));
+          return cleanProfile({ ...p, plan, focus: plan.length ? [...new Set([...areas, ...(p.focus ?? [])])] : p.focus });
+        }),
       addPage: () => setSession((s) => ({ ...s, pages: s.pages + 1 })),
       refreshDay,
       reset: () => {

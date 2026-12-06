@@ -4558,5 +4558,42 @@
     "disagreeBody": "An interview rating sits more than a level away from the assessment on: {skills}. Look at the evidence together before deciding.",
     "agree": "Interview ratings sit within the assessment's ranges.",
     "listSep": ", "
+  },
+  "learnPlan": {
+    "panel": {
+      "title": "Keep going on your phone",
+      "body": "Your results point to these skills. The Aalim app teaches each one in a few minutes a day, with practice, and puts them first.",
+      "scan": "Scan with your phone's camera",
+      "scanBody": "Opens these skills in the Aalim app. The code holds only their names.",
+      "readHere": "Read the lessons here",
+      "qrAlt": "QR code that opens these skills in the Aalim app"
+    },
+    "page": {
+      "metaTitle": "Your learning plan",
+      "eyebrow": "Learning plan",
+      "title": "{count, plural, one {A skill to work on next} other {# skills to work on next}}",
+      "intro": "From an Aalim assessment: where practice will help most. Read each lesson here, or open the plan in the Aalim app to learn them a few minutes a day, with practice.",
+      "contents": "In this plan",
+      "openApp": "Open in the app",
+      "appTitle": "Learn them on your phone",
+      "appStore": "App Store",
+      "playStore": "Google Play",
+      "appNote": "In the Aalim app these skills come first: a few minutes a day, with practice at three levels.",
+      "privacy": "This page holds only the skills' names. Nothing about your results is in the link.",
+      "invalidTitle": "This link doesn't hold a plan",
+      "invalidBody": "Open your results in Aalim and use the link there again.",
+      "minutes": "{count, plural, one {# min read} other {# min read}}",
+      "idea": "The idea",
+      "them": "Them",
+      "you": "You",
+      "insteadOf": "Instead of",
+      "try": "Try",
+      "remember": "Remember",
+      "today": "Try it today",
+      "check": "Check yourself",
+      "showAnswers": "Show the answers",
+      "best": "Best answer",
+      "notBest": "Not the best"
+    }
   }
 }

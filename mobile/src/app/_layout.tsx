@@ -52,6 +52,7 @@ function Shell() {
         <Stack.Screen name="skill/[skillKey]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="book/[bookId]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="lesson/[lessonId]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="plan" options={{ animation: "slide_from_right" }} />
         {/* Stories open over the feed: a transparent modal, so swiping one down reveals Home underneath. */}
         <Stack.Screen name="story/[bookId]" options={{ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }} />
       </Stack>

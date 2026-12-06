@@ -6,7 +6,8 @@
  * (APPLE_TEAM_ID / ANDROID_CERT_SHA256 set); otherwise the routes answer 404
  * and links open the website, which already works on phones.
  *
- * Only /a/ is claimed: everything else (sign-in, reports, Grow) stays on the web.
+ * Only invitations (/a/…) and learning plans (/plan?s=…, D-076) are claimed:
+ * everything else (sign-in, reports, Grow) stays on the web.
  */
 
 /** The store identifier: the same value the app is built with (mobile/app.config.ts). */
@@ -14,6 +15,8 @@ export const DEFAULT_MOBILE_APP_ID = "com.aalim.app";
 
 /** The path prefix invitation links use. */
 export const INVITE_PATH = "/a/";
+/** The path of a learning plan from someone's results. */
+export const PLAN_PATH = "/plan";
 
 type Env = Record<string, string | undefined>;
 
@@ -54,7 +57,10 @@ export function appleAppSiteAssociation(env: Env = process.env) {
       details: [
         {
           appIDs: [`${team}.${appId(env)}`],
-          components: [{ "/": `${INVITE_PATH}*`, comment: "Assessment invitations" }],
+          components: [
+            { "/": `${INVITE_PATH}*`, comment: "Assessment invitations" },
+            { "/": PLAN_PATH, comment: "Learning plans" },
+          ],
         },
       ],
     },
