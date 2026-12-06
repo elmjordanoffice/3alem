@@ -1,5 +1,5 @@
 import "server-only";
-import { systemDb } from "@/lib/db";
+import { systemDb, type Tx } from "@/lib/db";
 import { audit } from "@/lib/audit";
 
 /** Everything Aalim holds about a person, as JSON (data portability). */
@@ -43,6 +43,20 @@ export async function deleteUserData(userId: string) {
     await tx.user.delete({ where: { id: userId } });
   });
   for (const organizationId of new Set(orgs)) await audit({ organizationId, action: "privacy.subject_deleted", metadata: { at: new Date().toISOString() } });
+}
+
+/**
+ * Delete assessment sessions with everything keyed to them that has no
+ * foreign key (AI request logs, equal-opportunity answers, outcome ratings).
+ * Items, answers, scores and the report go with the session (onDelete: Cascade).
+ * Runs inside the caller's transaction on the system client.
+ */
+export async function purgeSessions(tx: Tx, sessionIds: string[]) {
+  if (!sessionIds.length) return;
+  await tx.aiCallLog.deleteMany({ where: { sessionId: { in: sessionIds } } });
+  await tx.fairnessResponse.deleteMany({ where: { sessionRef: { in: sessionIds } } });
+  await tx.outcomeRating.deleteMany({ where: { sessionId: { in: sessionIds } } });
+  await tx.assessmentSession.deleteMany({ where: { id: { in: sessionIds } } });
 }
 
 /** An organisation deletes one candidate's assessment data. */

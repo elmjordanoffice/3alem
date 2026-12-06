@@ -13,7 +13,7 @@ import {
   type RoleProfile,
 } from "@/lib/engine";
 import { levelRangeFromVariance } from "@/lib/levels";
-import { reportWriter, reportNarrativeSchema, type ReportNarrative } from "@/lib/ai/prompts/report-writer";
+import { reportWriter, reportNarrativeSchema, writerKindFor, type ReportNarrative } from "@/lib/ai/prompts/report-writer";
 import { getProvider, runAgent } from "@/lib/ai/run";
 import { latestModel, loadRoleProfileForSession } from "./model-store";
 import { templateAnalysis } from "./templates";
@@ -115,7 +115,7 @@ export async function buildReport(sessionId: string): Promise<void> {
     try {
       const { output } = await runAgent(
         reportWriter,
-        { kind: kind === "GROW" ? "GROW" : "HIRE", language: locale, roleTitle: analysis?.roleTitle ?? template?.title ?? "", roleFit: `${fit.fit} (confidence ${round2(fit.confidence)})`, ...facts },
+        { kind: writerKindFor(kind), language: locale, roleTitle: analysis?.roleTitle ?? template?.title ?? "", roleFit: kind === "TEAM_MEMBER" ? "" : `${fit.fit} (confidence ${round2(fit.confidence)})`, ...facts },
         { organizationId: session.organizationId, sessionId },
       );
       narrative = sanitizeNarrative(reportNarrativeSchema.parse(output), evidence);
@@ -126,6 +126,10 @@ export async function buildReport(sessionId: string): Promise<void> {
     }
   } else {
     narrative = offlineNarrative({ locale, kind, domains, evidence, fit, hypotheses, workStyle, role, catalog, model });
+  }
+  // A team member always gets a development plan, even when the writer leaves it out (D-078).
+  if (kind === "TEAM_MEMBER" && !narrative.plan?.length) {
+    narrative = { ...narrative, plan: offlineNarrative({ locale, kind, domains, evidence, fit, hypotheses, workStyle, role, catalog, model }).plan };
   }
 
   const versions = [...new Set((await systemDb.itemScore.findMany({ where: { sessionId }, select: { scorerVersion: true } })).map((s) => s.scorerVersion))];

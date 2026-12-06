@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { AlertTriangle, ArrowRight, ArrowRightLeft, Crown, Lock, Route, ShieldCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import type { TeamAnalytics } from "@/lib/team";
+import { MIN_NAMED_TEAM } from "@/lib/team/access";
 import type { NextHire } from "@/lib/team/next-hire";
+import { RemoveMemberButton } from "./team-lead-actions";
 import { TRACKS } from "@/lib/grow/tracks";
 import { assignTrackAction } from "@/app/actions/team";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +29,9 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
   const { locale } = useLocaleSettings();
   const [assigning, setAssigning] = React.useState<string | null>(null);
   const columns = a.domains.map((d) => ({ key: d.key, label: d.name, short: td(d.key) }));
+  const lead = a.access === "lead";
+  // Pipeline and pairings name people: say why they're hidden.
+  const namedLock = lead ? t("namedOnly") : t("leadOnly");
 
   return (
     <div className="flex flex-col gap-8">
@@ -35,7 +40,9 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Users className="size-4 text-accent-text" aria-hidden />{t("heatmap")}</CardTitle>
-          <CardDescription>{a.named ? t("heatmapNamed") : t("heatmapAnon", { min: 5, n: a.assessedCount })}</CardDescription>
+          <CardDescription>
+            {lead ? (a.named ? t("heatmapNamed") : t("heatmapAnon", { min: MIN_NAMED_TEAM, n: a.assessedCount })) : a.totals ? t("heatmapAggregate") : t("heatmapAggregateLocked", { min: MIN_NAMED_TEAM, n: a.assessedCount })}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {a.assessedCount === 0 ? (
@@ -45,6 +52,8 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
               <SkillHeatmap rows={a.heatmap} columns={columns} label={t("heatmap")} />
               <LevelLegend className="mt-4 border-t border-border pt-3" />
             </>
+          ) : !a.totals ? (
+            <p className="flex items-center gap-2 text-sm text-secondary"><Lock className="size-4" aria-hidden />{t("totalsLocked", { min: MIN_NAMED_TEAM })}</p>
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2 text-sm text-secondary"><Lock className="size-4" aria-hidden />{t("anonNote")}</div>
@@ -84,7 +93,7 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-secondary">{a.assessedCount ? t("noGaps") : t("needData")}</p>
+              <p className="text-sm text-secondary">{!a.assessedCount ? t("needData") : a.totals ? t("noGaps") : t("totalsLocked", { min: MIN_NAMED_TEAM })}</p>
             )}
           </CardContent>
         </Card>
@@ -96,7 +105,7 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
           </CardHeader>
           <CardContent>
             {!a.named ? (
-              <p className="flex items-center gap-2 text-sm text-secondary"><Lock className="size-4" aria-hidden />{t("namedOnly")}</p>
+              <p className="flex items-center gap-2 text-sm text-secondary"><Lock className="size-4" aria-hidden />{namedLock}</p>
             ) : a.pipeline.length ? (
               <ul className="flex flex-col gap-3">
                 {a.pipeline.map((p) => (
@@ -119,7 +128,7 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
           </CardHeader>
           <CardContent>
             {!a.named ? (
-              <p className="flex items-center gap-2 text-sm text-secondary"><Lock className="size-4" aria-hidden />{t("namedOnly")}</p>
+              <p className="flex items-center gap-2 text-sm text-secondary"><Lock className="size-4" aria-hidden />{namedLock}</p>
             ) : a.pairings.length ? (
               <ul className="flex flex-col gap-2">
                 {a.pairings.map((p) => (
@@ -181,7 +190,9 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
           <CardTitle>{t("members")}</CardTitle>
         </CardHeader>
         <CardContent>
-          {a.members.length === 0 ? (
+          {!lead ? (
+            <p className="flex items-center gap-2 text-sm text-secondary"><Lock className="size-4" aria-hidden />{t("membersLeadOnly")}</p>
+          ) : a.members.length === 0 ? (
             <p className="text-sm text-secondary">{t("noMembers")}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
@@ -195,6 +206,7 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
                   <span className="flex items-center gap-2">
                     {m.shareRawAnswers ? <span className="flex items-center gap-1 text-xs text-secondary"><ShieldCheck className="size-3.5" aria-hidden />{t("sharesAnswers")}</span> : null}
                     <Badge tone={STATUS_TONE[m.status] ?? "neutral"}>{t(`status.${m.status}`)}</Badge>
+                    {canManage ? <RemoveMemberButton teamId={a.team.id} memberId={m.id} name={m.name} team={a.team.name} /> : null}
                   </span>
                 </li>
               ))}
@@ -213,10 +225,10 @@ function TeamBrief({ a, hire }: { a: TeamAnalytics; hire: NextHire | null }) {
   const tt = useTranslations("team");
   const n = useNumbers();
   const { locale } = useLocaleSettings();
-  const waiting = a.members.filter((m) => m.status === "INVITED" || m.status === "CONSENTED").length;
   const steps: string[] = [];
-  if (waiting) steps.push(t("notAssessed", { n: waiting }));
-  if (!a.named && a.assessedCount > 0) steps.push(t("anon", { n: a.assessedCount }));
+  if (a.waiting) steps.push(t("notAssessed", { n: a.waiting }));
+  // Only the lead and admins ever see names, so only they are told how many reports that needs.
+  if (a.access === "lead" && !a.named && a.assessedCount > 0) steps.push(t("anon", { n: a.assessedCount }));
   const gap = a.gaps[0];
   const track = gap ? a.suggestedTracks.find((s) => s.reasonDomain === gap.name) : undefined;
   const trackDef = track ? TRACKS.find((x) => x.key === track.key) : undefined;

@@ -8,23 +8,14 @@ import { PageContainer, PageHeader } from "@/components/app/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { QuerySelect } from "@/components/admin/query-select";
+import { AUDIT_CATEGORIES } from "@/lib/audit-categories";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("audit");
   return { title: t("title") };
 }
 
-const CATEGORIES: Record<string, string[]> = {
-  assessments: ["assessment.", "candidates.", "invitation."],
-  reports: ["report."],
-  people: ["membership.", "organization."],
-  privacy: ["privacy.", "retention."],
-  integrations: ["webhook."],
-  framework: ["library."],
-  teams: ["team.", "grow."],
-  outcomes: ["outcome."],
-  billing: ["billing.", "ai.budget."],
-};
+const CATEGORIES = AUDIT_CATEGORIES;
 const PAGE = 50;
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ category?: string; cursor?: string }> }) {

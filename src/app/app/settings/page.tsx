@@ -6,6 +6,8 @@ import { requireViewer } from "@/lib/auth/session";
 import { PageContainer, PageHeader } from "@/components/app/page-header";
 import { AccountSettings } from "@/components/app/account-settings";
 import { DataRights } from "@/components/app/data-rights";
+import { YourTeams } from "@/components/team/your-teams";
+import { myTeams } from "@/lib/team";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -17,6 +19,7 @@ export default async function SettingsPage() {
   const t = await getTranslations("settings");
   const tl = await getTranslations("legal.links");
   const textSize = (await cookies()).get("AALIM_TEXT_SIZE")?.value === "large" ? "large" : "default";
+  const teams = await myTeams(viewer.user.id);
   return (
     <PageContainer className="max-w-3xl">
       <PageHeader title={t("title")} description={t("description")} />
@@ -27,6 +30,12 @@ export default async function SettingsPage() {
         numerals={viewer.user.numerals}
         textSize={textSize}
       />
+      {/* Team consent can be changed or withdrawn here, as the consent screen promises (D-077). */}
+      {teams.length ? (
+        <div id="teams" className="mt-6 scroll-mt-24">
+          <YourTeams teams={teams} />
+        </div>
+      ) : null}
       <div className="mt-6">
         <DataRights email={viewer.user.email} />
       </div>

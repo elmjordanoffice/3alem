@@ -21,7 +21,7 @@ export const reportNarrativeSchema = z.object({
     .array(z.object({ question: z.string(), followUp: z.string(), skillKey: z.string(), why: z.string() }))
     .min(3)
     .max(6),
-  /** Grow reports only: the development plan. */
+  /** Grow and Team reports only: the development plan. */
   plan: z
     .array(
       z.object({
@@ -40,9 +40,11 @@ export const reportNarrativeSchema = z.object({
 export type ReportNarrative = z.infer<typeof reportNarrativeSchema>;
 
 export interface ReportWriterInput {
-  kind: "HIRE" | "GROW";
+  /** TEAM: a team member's own development report (D-078); written like GROW, never like HIRE. */
+  kind: "HIRE" | "GROW" | "TEAM";
   language: "en" | "ar";
   roleTitle: string;
+  /** Not sent for TEAM reports. */
   roleFit: string;
   /** Computed in code: levels, ranges and confidence per domain and sub-skill. */
   profile: string;
@@ -58,9 +60,14 @@ export interface ReportWriterInput {
   lowConfidence: string;
 }
 
+/** The writer's kind for a report: a team member's report is written like Grow's, never like a hiring report. */
+export function writerKindFor(kind: "HIRE" | "GROW" | "TEAM_MEMBER"): ReportWriterInput["kind"] {
+  return kind === "TEAM_MEMBER" ? "TEAM" : kind;
+}
+
 export const reportWriter: AgentDefinition<ReportWriterInput, ReportNarrative> = {
   agent: "report-writer",
-  version: "report-writer.v1",
+  version: "report-writer.v2",
   schema: reportNarrativeSchema,
   effort: "medium",
   maxTokens: 12000,
@@ -76,6 +83,7 @@ Rules:
 - decisionPattern: how they decide, e.g. "Decides fast and revises well when given new information".
 - interviewQuestions: 3–6 questions that probe the lowest-confidence areas, each with a follow-up and why it matters.
 - HIRE tone: neutral and professional, addressed to the hiring team; never recommend rejecting anyone. GROW tone: warm and direct, addressed to the person ("you"), never flattering; include plan (top three focus areas, why, practice scenarios, 30/60/90-day actions, resources).
+- TEAM tone: exactly as GROW, addressed to the person ("you"), with a plan. It is their own report from a team development assessment, not an evaluation: no role fit, no hiring or interview language, no judgement of suitability, and nothing about ratings, pay or their job. hiddenPotential means strengths beyond the team's focus areas. interviewQuestions are questions they could talk through in a development conversation with their manager.
 - Do not comment on grammar, accent, fluency or answer length.
 - Write in the requested language.`,
   messages: (i) => [
@@ -83,8 +91,8 @@ Rules:
       role: "user",
       content: `Report kind: ${i.kind}
 Language: ${LANGUAGE_NAME[i.language]}
-Role: ${i.roleTitle}
-Role fit (computed): ${i.roleFit}
+${i.kind === "TEAM" ? "Team development report: there is no role and no role fit." : `Role: ${i.roleTitle}
+Role fit (computed): ${i.roleFit}`}
 
 PROFILE
 ${i.profile}

@@ -4,11 +4,10 @@ import { systemDb } from "@/lib/db";
 import { decrypt, sign } from "./crypto";
 import { lookup } from "node:dns/promises";
 import { isPrivateAddress, validateWebhookUrl } from "./webhook-url";
+import type { WebhookEvent } from "./webhook-events";
 
 export { validateWebhookUrl };
-
-export const WEBHOOK_EVENTS = ["candidate.started", "candidate.completed", "report.ready"] as const;
-export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
+export { WEBHOOK_EVENTS, type WebhookEvent } from "./webhook-events";
 
 /** Deliver an event to every subscribed webhook. Never throws; every attempt is logged. */
 export async function dispatchWebhook(organizationId: string | null, event: WebhookEvent, data: Record<string, unknown>) {

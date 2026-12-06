@@ -1,0 +1,216 @@
+{
+  "en": {
+    "portrait": "The clearest strength in this assessment was clarity and structure. The area most worth building is risk calibration. Overall role fit is partial; confirm it in the interview.",
+    "strengths": [
+      {
+        "skillKey": "communication.clarity-structure",
+        "headline": "Clarity and structure",
+        "explanation": "Showed expert clarity and structure in \"Scenario 6\" (chapter 3).",
+        "evidenceIds": [
+          "E11"
+        ]
+      },
+      {
+        "skillKey": "leadership.setting-direction",
+        "headline": "Setting direction",
+        "explanation": "Showed advanced setting direction in \"Scenario 4\" (chapter 1).",
+        "evidenceIds": [
+          "E7"
+        ]
+      },
+      {
+        "skillKey": "communication.adapting-to-audience",
+        "headline": "Adapting to the audience",
+        "explanation": "Showed advanced adapting to the audience in \"Scenario 6\" (chapter 3).",
+        "evidenceIds": [
+          "E12"
+        ]
+      }
+    ],
+    "hiddenPotential": [
+      {
+        "skillKey": "leadership.influence-without-authority",
+        "headline": "Influence without authority beyond what the role asks",
+        "explanation": "Showed advanced influence without authority in \"Scenario 4\" (chapter 1).",
+        "evidenceIds": [
+          "E8"
+        ]
+      },
+      {
+        "skillKey": "collaboration.self-awareness",
+        "headline": "Self-awareness beyond what the role asks",
+        "explanation": "Showed advanced self-awareness in \"Scenario 8\" (chapter 2).",
+        "evidenceIds": [
+          "E15"
+        ]
+      }
+    ],
+    "developmentAreas": [
+      {
+        "skillKey": "judgment.risk-calibration",
+        "headline": "Build risk calibration",
+        "explanation": "Risk calibration is at a developing level for now; it showed in \"Scenario 3\" (chapter 3). The pattern appeared mainly under time pressure.",
+        "evidenceIds": [
+          "E6"
+        ]
+      },
+      {
+        "skillKey": "judgment.trade-off-reasoning",
+        "headline": "Build trade-off reasoning",
+        "explanation": "Trade-off reasoning is at a developing level for now; it showed in \"Scenario 3\" (chapter 3).",
+        "evidenceIds": [
+          "E5"
+        ]
+      },
+      {
+        "skillKey": "technical.problem-diagnosis",
+        "headline": "Build problem diagnosis",
+        "explanation": "Problem diagnosis is at a proficient level for now; it showed in \"Scenario 1\" (chapter 1).",
+        "evidenceIds": [
+          "E2"
+        ]
+      }
+    ],
+    "decisionPattern": {
+      "headline": "Decides fast and revises well when new information arrives",
+      "explanation": "Drawn from the work-style choices and from answers after one constraint changed in each scenario.",
+      "evidenceIds": [
+        "E17",
+        "E18"
+      ]
+    },
+    "interviewQuestions": [
+      {
+        "question": "Tell me about a time you had to choose between two options that both had real drawbacks. What did you choose, and why?",
+        "followUp": "What did you give up with your choice, and why was that acceptable?",
+        "skillKey": "judgment.trade-off-reasoning",
+        "why": "Decision-making and judgment is a must-have that came out below the role's level; check it directly."
+      },
+      {
+        "question": "Tell me about a time you had to choose which method, tool or standard to use for a piece of work. What did you choose, and on what basis?",
+        "followUp": "What other options did you consider, and why did you rule them out?",
+        "skillKey": "technical.role-knowledge",
+        "why": "Confidence in role knowledge is lower than in other areas of this assessment."
+      },
+      {
+        "question": "Tell me about a time you were given information to act on and had doubts about it. What made you doubt it, and what did you do?",
+        "followUp": "How did you judge whether the source could be trusted?",
+        "skillKey": "critical-thinking.evaluating-evidence",
+        "why": "Confidence in evaluating evidence is lower than in other areas of this assessment."
+      },
+      {
+        "question": "Tell me about a time you had to make clear to a group what they were aiming for. What did you say, and how did it change their work?",
+        "followUp": "How did you define success, and what did you leave out of scope?",
+        "skillKey": "leadership.setting-direction",
+        "why": "Confidence in setting direction is lower than in other areas of this assessment."
+      }
+    ]
+  },
+  "ar": {
+    "portrait": "أوضح نقاط القوة في هذا التقييم كانت الوضوح والتنظيم. المجال الذي يستحق البناء أكثر هو تقدير المخاطر. الملاءمة العامة للدور جزئية، ويُستحسن التحقق منها في المقابلة.",
+    "strengths": [
+      {
+        "skillKey": "communication.clarity-structure",
+        "headline": "الوضوح والتنظيم",
+        "explanation": "أظهر مستوى خبير في الوضوح والتنظيم في «Scenario 6» (الفصل 3).",
+        "evidenceIds": [
+          "E11"
+        ]
+      },
+      {
+        "skillKey": "leadership.setting-direction",
+        "headline": "تحديد الاتجاه",
+        "explanation": "أظهر مستوى متقدّم في تحديد الاتجاه في «Scenario 4» (الفصل 1).",
+        "evidenceIds": [
+          "E7"
+        ]
+      },
+      {
+        "skillKey": "communication.adapting-to-audience",
+        "headline": "مواءمة الرسالة مع الجمهور",
+        "explanation": "أظهر مستوى متقدّم في مواءمة الرسالة مع الجمهور في «Scenario 6» (الفصل 3).",
+        "evidenceIds": [
+          "E12"
+        ]
+      }
+    ],
+    "hiddenPotential": [
+      {
+        "skillKey": "leadership.influence-without-authority",
+        "headline": "التأثير دون سلطة رسمية يتجاوز متطلبات الدور",
+        "explanation": "أظهر مستوى متقدّم في التأثير دون سلطة رسمية في «Scenario 4» (الفصل 1).",
+        "evidenceIds": [
+          "E8"
+        ]
+      },
+      {
+        "skillKey": "collaboration.self-awareness",
+        "headline": "الوعي الذاتي يتجاوز متطلبات الدور",
+        "explanation": "أظهر مستوى متقدّم في الوعي الذاتي في «Scenario 8» (الفصل 2).",
+        "evidenceIds": [
+          "E15"
+        ]
+      }
+    ],
+    "developmentAreas": [
+      {
+        "skillKey": "judgment.risk-calibration",
+        "headline": "بناء تقدير المخاطر",
+        "explanation": "تقدير المخاطر عند مستوى في طور النمو حالياً؛ ظهر ذلك في «Scenario 3» (الفصل 3). يظهر هذا النمط تحت ضغط الوقت تحديداً.",
+        "evidenceIds": [
+          "E6"
+        ]
+      },
+      {
+        "skillKey": "judgment.trade-off-reasoning",
+        "headline": "بناء الموازنة بين البدائل",
+        "explanation": "الموازنة بين البدائل عند مستوى في طور النمو حالياً؛ ظهر ذلك في «Scenario 3» (الفصل 3).",
+        "evidenceIds": [
+          "E5"
+        ]
+      },
+      {
+        "skillKey": "technical.problem-diagnosis",
+        "headline": "بناء تشخيص المشكلات",
+        "explanation": "تشخيص المشكلات عند مستوى متمكّن حالياً؛ ظهر ذلك في «Scenario 1» (الفصل 1).",
+        "evidenceIds": [
+          "E2"
+        ]
+      }
+    ],
+    "decisionPattern": {
+      "headline": "يقرر بسرعة ويراجع قراره جيداً عند ظهور معلومات جديدة",
+      "explanation": "مستخلص من اختيارات أسلوب العمل ومن الردود بعد تغيّر أحد القيود في كل موقف.",
+      "evidenceIds": [
+        "E17",
+        "E18"
+      ]
+    },
+    "interviewQuestions": [
+      {
+        "question": "حدّثنا عن موقف اضطررت فيه إلى الاختيار بين خيارين لكل منهما عيوب حقيقية. ماذا اخترت، ولماذا؟",
+        "followUp": "ما الذي تنازلت عنه باختيارك، ولماذا رأيت ذلك مقبولًا؟",
+        "skillKey": "judgment.trade-off-reasoning",
+        "why": "اتخاذ القرار وحسن التقدير مهارة أساسية للدور وجاءت دون المستوى المتوقع؛ تحقّق منها مباشرة."
+      },
+      {
+        "question": "حدّثنا عن موقف كان عليك فيه اختيار أسلوب أو أداة أو معيار لإنجاز عمل ما. ماذا اخترت، وعلامَ بنيت اختيارك؟",
+        "followUp": "ما البدائل الأخرى التي نظرت فيها، ولماذا استبعدتها؟",
+        "skillKey": "technical.role-knowledge",
+        "why": "الثقة في المعرفة بمتطلبات الدور أقل من غيرها في هذا التقييم."
+      },
+      {
+        "question": "حدّثنا عن موقف وصلتك فيه معلومات لتتصرف بناءً عليها، لكنك شككت فيها. ما الذي أثار شكّك، وماذا فعلت؟",
+        "followUp": "كيف حكمت على مدى موثوقية المصدر؟",
+        "skillKey": "critical-thinking.evaluating-evidence",
+        "why": "الثقة في تقييم الأدلة أقل من غيرها في هذا التقييم."
+      },
+      {
+        "question": "حدّثنا عن موقف احتجت فيه إلى توضيح الهدف لمجموعة من الأشخاص. ماذا قلت لهم، وكيف غيّر ذلك طريقة عملهم؟",
+        "followUp": "كيف حددت معيار النجاح، وما الذي أخرجته من نطاق العمل؟",
+        "skillKey": "leadership.setting-direction",
+        "why": "الثقة في تحديد الاتجاه أقل من غيرها في هذا التقييم."
+      }
+    ]
+  }
+}

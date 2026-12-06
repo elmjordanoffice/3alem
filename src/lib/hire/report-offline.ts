@@ -7,6 +7,10 @@ import { guideFor } from "@/lib/framework/interview-guide";
  * Narrative without a language model: careful templates over the computed
  * profile. Plainer than the AI writer, but held to the same rule: every claim
  * cites evidence that exists.
+ *
+ * Hire reports are written for the hiring team. Grow and Team reports are
+ * written to the person, in a development voice: no role fit, no interview,
+ * and a plan for what to practise next (D-078).
  */
 
 const LEVEL = {
@@ -82,7 +86,9 @@ export function offlineNarrative(x: {
   model: CandidateModel;
 }): ReportNarrative {
   const ar = x.locale === "ar";
-  const you = x.kind === "GROW";
+  // Grow and Team reports speak to the person about their own development.
+  const you = x.kind !== "HIRE";
+  const team = x.kind === "TEAM_MEMBER";
   const measured = x.domains.flatMap((d) => d.subSkills.map((s) => ({ ...s, domain: d.key, domainName: d.name }))).filter((s) => s.observations > 0 && s.evidenceIds.length > 0);
   const byHigh = [...measured].sort((a, b) => b.estimate - a.estimate || b.confidence - a.confidence);
   const byLow = [...measured].sort((a, b) => a.estimate - b.estimate || b.confidence - a.confidence);
@@ -93,7 +99,7 @@ export function offlineNarrative(x: {
     const lvl = LEVEL[x.locale][band(s.estimate)];
     if (ar) {
       return positive
-        ? `أظهر مستوى ${lvl} في ${s.name} في «${e.itemTitle}» (الفصل ${e.chapter}).`
+        ? `${you ? "ظهر لديك" : "أظهر"} مستوى ${lvl} في ${s.name} في «${e.itemTitle}» (الفصل ${e.chapter}).`
         : `${s.name} عند مستوى ${lvl} حالياً؛ ظهر ذلك في «${e.itemTitle}» (الفصل ${e.chapter}).${s.flags.includes("conditional") ? " يظهر هذا النمط تحت ضغط الوقت تحديداً." : ""}`;
     }
     const subject = you ? "You showed" : "Showed";
@@ -109,7 +115,9 @@ export function offlineNarrative(x: {
     .slice(0, 2)
     .map((s) => ({
       skillKey: s.key,
-      headline: ar ? `${s.name} يتجاوز متطلبات الدور` : `${s.name} beyond what the role asks`,
+      headline: team
+        ? ar ? `${s.name} يتجاوز مجالات تركيز الفريق` : `${s.name} beyond the team's focus areas`
+        : ar ? `${s.name} يتجاوز متطلبات الدور` : `${s.name} beyond what the role asks`,
       explanation: describe(s, true),
       evidenceIds: s.evidenceIds.slice(0, 2),
     }));
@@ -126,9 +134,13 @@ export function offlineNarrative(x: {
   const fast = pace ? pace.position > 0.2 : false;
   const revises = adapt ? adapt.estimate >= 3.5 : false;
   const decisionPattern = {
-    headline: ar
-      ? `${fast ? "يقرر بسرعة" : "يقرر بتأنٍ"}${revises ? " ويراجع قراره جيداً عند ظهور معلومات جديدة" : " ويميل إلى التمسك بقراره الأول"}`
-      : `${fast ? "Decides fast" : "Decides deliberately"}${revises ? " and revises well when new information arrives" : " and tends to hold to a first decision"}`,
+    headline: you
+      ? ar
+        ? `${fast ? "تقرر بسرعة" : "تقرر بتأنٍ"}${revises ? " وتراجع قرارك جيداً عند ظهور معلومات جديدة" : " وتميل إلى التمسك بقرارك الأول"}`
+        : `${fast ? "You decide fast" : "You decide deliberately"}${revises ? " and revise well when new information arrives" : " and tend to hold to a first decision"}`
+      : ar
+        ? `${fast ? "يقرر بسرعة" : "يقرر بتأنٍ"}${revises ? " ويراجع قراره جيداً عند ظهور معلومات جديدة" : " ويميل إلى التمسك بقراره الأول"}`
+        : `${fast ? "Decides fast" : "Decides deliberately"}${revises ? " and revises well when new information arrives" : " and tends to hold to a first decision"}`,
     explanation: ar
       ? "مستخلص من اختيارات أسلوب العمل ومن الردود بعد تغيّر أحد القيود في كل موقف."
       : "Drawn from the work-style choices and from answers after one constraint changed in each scenario.",
@@ -156,9 +168,12 @@ export function offlineNarrative(x: {
       question: g ? g.question[x.locale] : legacy[x.locale][0],
       followUp: g ? g.followUps[0][x.locale] : legacy[x.locale][1],
       skillKey: s.key,
-      why: gap
-        ? ar ? `${d.name} مهارة أساسية للدور وجاءت دون المستوى المتوقع؛ تحقّق منها مباشرة.` : `${d.name} is a must-have that came out below the role's level; check it directly.`
-        : ar ? `الثقة في ${s.name} أقل من غيرها في هذا التقييم.` : `Confidence in ${s.name.toLowerCase()} is lower than in other areas of this assessment.`,
+      // A Team report never judges suitability: its questions are for a development conversation.
+      why: team
+        ? ar ? `سؤال لحديث عن تطوّرك في ${d.name}.` : `A question for a conversation about developing your ${d.name.toLowerCase()}.`
+        : gap
+          ? ar ? `${d.name} مهارة أساسية للدور وجاءت دون المستوى المتوقع؛ تحقّق منها مباشرة.` : `${d.name} is a must-have that came out below the role's level; check it directly.`
+          : ar ? `الثقة في ${s.name} أقل من غيرها في هذا التقييم.` : `Confidence in ${s.name.toLowerCase()} is lower than in other areas of this assessment.`,
     });
   }
 
@@ -178,7 +193,7 @@ export function offlineNarrative(x: {
       ].join(" ");
 
   const plan =
-    x.kind === "GROW"
+    you
       ? (weak.length ? weak : byLow.slice(0, 3)).slice(0, 3).map((s) => ({
           skillKey: s.key,
           why: ar ? `أقل مستوياتك الحالية (${s.estimate}).` : `One of your lowest current levels (${s.estimate}).`,

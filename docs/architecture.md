@@ -97,7 +97,7 @@ Candidate links: the token in the URL is the credential (only its SHA-256 hash i
 
 ## Privacy and data rights
 
-- **Consent** is recorded before an assessment starts; Team members consent separately, and raw answers are shared only if they opt in. Teams under five members see aggregates only.
+- **Consent** is recorded before an assessment starts; Team members consent separately, and raw answers are shared only if they opt in, with the team's own manager only. Named Team results are for the team's manager and organisation admins, once five members count; other team managers see anonymised totals from five. Members change sharing or leave in Settings → Your teams; leaving, removal by the manager and deleting a team delete the team assessment and report (D-077).
 - **Grow data is private** to the individual, enforced by RLS.
 - **Export:** Settings → Your data downloads everything held about the person as JSON (`/api/me/export`).
 - **Erasure:** a person can delete their account and all data (the last admin of an organisation with other members must hand over first). An organisation admin can delete one candidate's data from the report. The audit log keeps the fact of a deletion, not the content.
@@ -111,7 +111,7 @@ Candidate links: the token in the URL is the credential (only its SHA-256 hash i
 
 ## Integrations
 
-Organisation admins add HTTPS webhooks for `candidate.started`, `candidate.completed` and `report.ready`. Each delivery is signed (`X-Aalim-Signature: sha256=<HMAC of the raw body>`) and logged with its result. Signing secrets are shown once and stored AES-256-GCM encrypted. Private, loopback and link-local addresses are refused, both at save time and after DNS resolution at delivery time, and redirects are not followed (SSRF). Candidate lists export as CSV, with formula injection neutralised.
+Organisation admins add HTTPS webhooks for `candidate.started`, `candidate.completed`, `report.ready` and `decision.recorded` (outcome and report link, never the reason; D-078). Each delivery is signed (`X-Aalim-Signature: sha256=<HMAC of the raw body>`) and logged with its result. Signing secrets are shown once and stored AES-256-GCM encrypted. Private, loopback and link-local addresses are refused, both at save time and after DNS resolution at delivery time, and redirects are not followed (SSRF). Candidate lists export as CSV, with formula injection neutralised.
 
 ## Security
 
