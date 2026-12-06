@@ -13,8 +13,7 @@ import { Checkbox, Switch } from "@/components/ui/checkbox";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-
-const EVENTS = ["candidate.started", "candidate.completed", "report.ready"] as const;
+import { WEBHOOK_EVENTS as EVENTS } from "@/lib/webhook-events";
 
 interface Hook { id: string; url: string; events: string[]; active: boolean; createdAt: string }
 interface Delivery { id: string; webhookId: string; event: string; status: string; responseCode: number | null; error: string | null; createdAt: string }

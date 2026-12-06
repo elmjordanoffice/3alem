@@ -230,7 +230,8 @@ export function HireReport({ content, audience, actions, review, firstDays = fal
               <div className="flex min-w-0 flex-col gap-1">
                 <h1 className="text-[2rem] font-extrabold leading-[1.1] tracking-[-0.025em] text-text sm:text-[2.5rem]">{content.candidate.name}</h1>
                 <p className="text-sm text-secondary">
-                  {forCandidate ? t("yourReportFor", { role: content.role.title }) : t("candidateReportFor", { role: content.role.title })} ·{" "}
+                  {/* A team member's report has no role: it is about their development (D-078). */}
+                  {content.kind === "TEAM_MEMBER" ? t("developmentReport") : forCandidate ? t("yourReportFor", { role: content.role.title }) : t("candidateReportFor", { role: content.role.title })} ·{" "}
                   {t("generated", { date: new Date(content.generatedAt).toLocaleDateString(locale === "ar" ? "ar" : "en-GB", { year: "numeric", month: "long", day: "numeric" }) })}
                 </p>
               </div>
@@ -268,7 +269,7 @@ export function HireReport({ content, audience, actions, review, firstDays = fal
           <ClaimList claims={content.narrative.strengths} content={content} skillNames={skillNames} empty={t("none.strengths")} />
         </Section>
 
-        <Section id="potential" icon={Sparkles} title={t("toc.potential")} note={t("potentialNote")}>
+        <Section id="potential" icon={Sparkles} title={t("toc.potential")} note={content.kind === "TEAM_MEMBER" ? t("potentialNoteTeam") : t("potentialNote")}>
           <ClaimList claims={content.narrative.hiddenPotential} content={content} skillNames={skillNames} empty={t("none.potential")} />
         </Section>
 

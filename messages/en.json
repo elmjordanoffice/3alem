@@ -494,7 +494,7 @@
           ],
           [
             "Team assessments",
-            "Until the member deletes their account, or we delete them on the organisation's instructions."
+            "Until the member leaves the team, the team's manager removes them or deletes the team, or the member deletes their account. We also delete them on the organisation's instructions."
           ],
           [
             "Personal Grow data",
@@ -606,8 +606,9 @@
             },
             {
               "list": [
-                "Your email, your consent to take part, and whether you chose to share your answers with your manager.",
-                "Your assessment and report, which you see first. Your manager sees your skill levels and themes, or only anonymised team totals if fewer than five people take part, and never your answers unless you opt in. You can withdraw at any time."
+                "Your email, your consent to take part, and whether you chose to share your answers with the team's manager. You can change that choice at any time in Settings → Your teams.",
+                "Your assessment and report, which you see first. Once at least five people in the team have finished, the team's manager and your organisation's admins see your skill levels and themes; before that, they see only anonymised team totals. Other managers in the organisation see only anonymised totals, and only once five people have finished. No one sees your answers unless you opt in, and then only the team's manager. Your development plan stays private to you.",
+                "If you leave the team in Settings → Your teams, or the manager removes you or deletes the team, your team assessment and report are deleted and you stop counting in the team's results."
               ]
             },
             {
@@ -772,6 +773,7 @@
               "list": [
                 "**Download your data:** Settings → Your data → Download gives you everything we hold about you as a JSON file.",
                 "**Delete your account:** Settings → Your data → Delete account removes your account and every assessment, answer, report and development record.",
+                "**Leave a team or stop sharing:** Settings → Your teams lets you stop sharing your answers with a team's manager, or leave the team. Leaving deletes your team assessment and report.",
                 "**Correct your details:** change your name in Settings → Profile. To change the email you sign in with, or for anything else, write to {privacyEmail}.",
                 "**Object or ask a question:** write to {privacyEmail}. We may need to confirm who you are first, and we'll reply within the time the law allows."
               ]
@@ -1559,6 +1561,29 @@
       "textSizeHint": "Makes all text larger.",
       "textDefault": "Default",
       "textLarge": "Larger"
+    },
+    "teams": {
+      "title": "Your teams",
+      "description": "Team development assessments you agreed to take part in. You choose what each team's manager sees, and you can leave at any time.",
+      "lead": "Led by {manager} · {org}",
+      "status": {
+        "CONSENTED": "Taking part",
+        "ASSESSED": "Assessed"
+      },
+      "share": "Share my answers with {manager}",
+      "shareOn": "{manager} sees quotes from your answers alongside your levels and themes. No one else in the team does.",
+      "shareOff": "{manager} sees your levels and themes, never your answers.",
+      "sharedOn": "Your answers are now shared with the team's manager.",
+      "sharedOff": "Your answers are no longer shared.",
+      "error": "That didn't work. Try again.",
+      "withdrawHint": "Leaving deletes your team assessment and its report, and you stop counting in the team's results.",
+      "withdraw": "Leave team",
+      "confirmTitle": "Leave {team}?",
+      "confirmBody": "Your team assessment and report will be deleted, and {manager} will no longer see anything from them. This can't be undone.",
+      "keepCopy": "Want a copy first?",
+      "download": "Download your data",
+      "confirmAction": "Leave and delete",
+      "withdrawn": "You've left {team}."
     }
   },
   "orgSettings": {
@@ -2758,6 +2783,7 @@
       "ROLE_PLAY_TURN": "conversation"
     },
     "potentialNote": "Strengths beyond what this role asks for.",
+    "potentialNoteTeam": "Strengths beyond the team's focus areas.",
     "developmentNote": "Phrased as what to build next, each with evidence.",
     "conditional": "Some patterns appeared only under certain conditions, such as time pressure. They may not show in calmer settings.",
     "styleNote": "Tendencies, not scores. Neither end is better.",
@@ -2833,6 +2859,7 @@
     },
     "candidateReportFor": "Candidate report for {role}",
     "yourReportFor": "Your report for {role}",
+    "developmentReport": "Development report from a team assessment",
     "mustHaves": "Must-have skills",
     "bestEvidenced": "Best-evidenced areas",
     "expectedLevel": "Role expects {level}",
@@ -3328,6 +3355,9 @@
     "heatmap": "Team heatmap",
     "heatmapNamed": "Members × domains, coloured by level. Only members who consented, finished and saw their own report are included.",
     "heatmapAnon": "With fewer than {min} members assessed ({n} so far), only anonymised team totals are shown.",
+    "heatmapAggregate": "Anonymised team totals from members who finished and saw their own report. Only the team's manager and organisation admins see individual results.",
+    "heatmapAggregateLocked": "Team totals appear once at least {min} members have finished ({n} so far). Only the team's manager and organisation admins see individual results.",
+    "totalsLocked": "Team totals appear once at least {min} members have finished and seen their own report.",
     "anonNote": "Anonymised: the bar shows the range across members, the number the team average.",
     "meanRange": "avg {mean} · {min}–{max}",
     "noneAssessedTitle": "No results yet",
@@ -3351,6 +3381,7 @@
     },
     "noPipeline": "No one shows clear leadership readiness yet.",
     "namedOnly": "Shown only when at least five members are included.",
+    "leadOnly": "Shown only to the team's manager and organisation admins.",
     "pairings": "Pairing suggestions",
     "pairingsNote": "Complementary strengths for mentoring and projects.",
     "noPairings": "No strong mentoring pairs stand out.",
@@ -3363,6 +3394,7 @@
     "planPrivacy": "You see that a track was offered, not anyone's practice or feedback.",
     "members": "Members",
     "noMembers": "Invite members to get started.",
+    "membersLeadOnly": "The member list is shown only to the team's manager and organisation admins.",
     "sharesAnswers": "Shares answers",
     "status": {
       "INVITED": "Invited",
@@ -3376,6 +3408,8 @@
     "memberLockedBody": "Individual levels are shown only when the member has finished and seen their own report, and at least {min} members are included.",
     "memberSharesRaw": "This member chose to share their answers, so evidence quotes are shown.",
     "memberNoRaw": "This member hasn't shared their answers, so you see levels and themes but no quotes.",
+    "memberLeadOnly": "Individual results are shown only to the team's manager and organisation admins.",
+    "memberSharesWithLead": "This member shares their answers with the team's manager only, so you see levels and themes but no quotes.",
     "create": {
       "button": "New team",
       "title": "Create a team",
@@ -3386,6 +3420,30 @@
       "goals": "Areas the team most needs",
       "goalsHint": "These get more attention in members' assessments and in the gap analysis.",
       "submit": "Create team"
+    },
+    "edit": {
+      "button": "Edit team",
+      "title": "Edit team",
+      "body": "Change the name, the purpose or the areas the team most needs. The gap analysis updates straight away; reports already written stay as they are.",
+      "submit": "Save changes",
+      "error": "Check the name (2 to 80 characters) and choose up to four areas.",
+      "saved": "Team updated."
+    },
+    "delete": {
+      "button": "Delete team",
+      "title": "Delete {team}?",
+      "body": "Every member's team assessment and report are deleted with the team, and pending invitations stop working. Members keep their accounts. This can't be undone.",
+      "confirmLabel": "Type {team} to confirm",
+      "confirmAction": "Delete team",
+      "error": "The team couldn't be deleted. Try again."
+    },
+    "remove": {
+      "label": "Remove {name}",
+      "title": "Remove {name} from {team}?",
+      "body": "Their team assessment and report are deleted and they stop counting in the team's results. A pending invitation stops working. They keep their account.",
+      "confirmAction": "Remove",
+      "error": "That didn't work. Try again.",
+      "done": "{name} was removed from the team."
     },
     "invite": {
       "button": "Invite members",
@@ -3418,11 +3476,11 @@
     "devToolBody": "The goal is to understand the team's strengths and grow them. It isn't a performance review and must not be used for decisions about your job.",
     "whoSees": "Who sees what",
     "sees": {
-      "you": "You see your full report first, before anyone else.",
-      "small": "If fewer than five people in the team take part, your manager sees only anonymised team totals.",
-      "levels": "Otherwise {manager} sees your skill levels and themes.",
-      "raw": "No one sees your actual answers unless you tick the box below.",
-      "leave": "You can withdraw at any time from your settings."
+      "you": "You see your full report first, before anyone else. Your development plan stays private to you.",
+      "small": "Until at least five people in the team have finished, {manager} and your organisation's admins see only anonymised team totals.",
+      "levels": "After that, they also see your skill levels and themes. Other managers in your organisation see only anonymised totals, once five people have finished.",
+      "raw": "No one sees your actual answers unless you tick the box below, and then only {manager}.",
+      "leave": "You can change this or leave at any time in your settings. Leaving deletes your team assessment and report."
     },
     "agree": "I agree to take part in this team assessment.",
     "shareRaw": "Also share my answers (quotes) with {manager}. Optional.",
@@ -3438,7 +3496,9 @@
     "invalidBody": "It may have been withdrawn. Ask the person who invited you for a new one.",
     "reportPending": "Your report is being written",
     "reportPendingBody": "This usually takes less than a minute.",
-    "youFirst": "You're seeing your report first. It counts in your team's view only from now on, and only as levels unless you chose to share your answers."
+    "youFirst": "You're seeing your report first. It counts in your team's view only from now on, and only as levels unless you chose to share your answers.",
+    "changeInSettings": "Change what you share, or leave the team",
+    "planPrivate": "Your plan is private: the team's manager doesn't see it."
   },
   "integrations": {
     "title": "Integrations",
@@ -3455,7 +3515,8 @@
     "eventHelp": {
       "candidate_started": "A candidate gave consent and started the assessment.",
       "candidate_completed": "A candidate finished. The report is still being prepared.",
-      "report_ready": "The report is ready, with role fit and a link to it."
+      "report_ready": "The report is ready, with role fit and a link to it.",
+      "decision_recorded": "A decision was recorded (invite to interview, hire, on hold or decline), with a link to the report. The reason stays in Aalim."
     },
     "add": "Add webhook",
     "endpoints": "Endpoints",
@@ -3556,6 +3617,7 @@
       "all": "All activity",
       "assessments": "Assessments and candidates",
       "reports": "Reports",
+      "hire": "Hiring decisions and scorecards",
       "people": "People and settings",
       "privacy": "Privacy and retention",
       "integrations": "Integrations",
@@ -3581,6 +3643,7 @@
       "user": "Person",
       "organization": "Organisation",
       "team": "Team",
+      "team_member": "Team member",
       "bank_item": "Bank item",
       "invitation": "Invitation",
       "membership": "Membership"
@@ -3626,6 +3689,13 @@
       "team_members_invited": "Invited team members",
       "team_member_viewed": "Viewed a member's profile",
       "team_track_assigned": "Assigned a development track",
+      "team_updated": "Edited a team",
+      "team_deleted": "Deleted a team",
+      "team_member_removed": "Removed someone from a team",
+      "team_member_withdrew": "A member left a team",
+      "team_member_sharing_changed": "A member changed answer sharing",
+      "hire_decision_recorded": "Recorded a hiring decision",
+      "hire_scorecard_submitted": "Submitted an interview scorecard",
       "grow_profile_shared": "Shared a development profile",
       "outcome_recorded": "Recorded a performance outcome",
       "billing_trial_started": "Trial started",

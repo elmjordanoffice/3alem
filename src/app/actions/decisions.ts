@@ -1,10 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { withTenant } from "@/lib/db";
 import { requirePermission, tenantOf } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
 import { RECOMMENDATIONS, ratingSchema } from "@/lib/hire/interview";
+import { notifyDecision, recordHiringDecision } from "@/lib/hire/decisions";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -16,26 +18,19 @@ const decisionSchema = z.object({
 
 /**
  * Record what the hiring team decided, and why. A final decision (hire or
- * decline) waits for the human review the candidate asked for.
+ * decline) waits for the human review the candidate asked for. Once saved,
+ * subscribed webhooks get `decision.recorded` (without the reason) after the
+ * response is sent. Nothing is sent to the candidate.
  */
 export async function recordDecision(input: z.input<typeof decisionSchema>): Promise<Result> {
   const viewer = await requirePermission("report.view");
   const p = decisionSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "invalid" };
-  const { sessionId, outcome, reason } = p.data;
-  const result = await withTenant(tenantOf(viewer), async (tx) => {
-    const s = await tx.assessmentSession.findUnique({ where: { id: sessionId }, select: { humanReviewRequested: true, humanReviewedAt: true, report: { select: { status: true } } } });
-    if (!s || s.report?.status !== "READY") return "notReady";
-    if ((outcome === "HIRE" || outcome === "DECLINE") && s.humanReviewRequested && !s.humanReviewedAt) return "reviewPending";
-    await tx.hiringDecision.upsert({
-      where: { sessionId },
-      create: { organizationId: viewer.activeOrganization.id, sessionId, outcome, reason, decidedById: viewer.user.id },
-      update: { outcome, reason, decidedById: viewer.user.id },
-    });
-    return "ok";
-  });
-  if (result !== "ok") return { ok: false, error: result };
-  await audit({ organizationId: viewer.activeOrganization.id, actorUserId: viewer.user.id, action: "hire.decision_recorded", targetType: "session", targetId: sessionId, metadata: { outcome, reason } });
+  const { sessionId, outcome } = p.data;
+  const result = await recordHiringDecision(viewer, p.data);
+  if (!result.ok) return result;
+  const organizationId = viewer.activeOrganization.id;
+  after(() => notifyDecision(organizationId, sessionId, outcome).catch((e) => console.error("[webhooks]", e)));
   revalidatePath(`/app/reports/${sessionId}`);
   return { ok: true };
 }

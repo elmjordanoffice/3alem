@@ -33,9 +33,9 @@ export function TeamConsent({ token, team, manager, status, memberId }: { token:
         <h2 className="flex items-center gap-2 text-sm font-semibold text-text"><ShieldCheck className="size-4 text-accent-text" aria-hidden />{t("whoSees")}</h2>
         <ul className="mt-3 flex list-disc flex-col gap-1.5 ps-5 text-sm text-secondary">
           <li>{t("sees.you")}</li>
-          <li>{t("sees.small")}</li>
+          <li>{t("sees.small", { manager })}</li>
           <li>{t("sees.levels", { manager })}</li>
-          <li>{t("sees.raw")}</li>
+          <li>{t("sees.raw", { manager })}</li>
           <li>{t("sees.leave")}</li>
         </ul>
       </section>
