@@ -228,7 +228,7 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
       <div className="px-3 pb-2 pt-3">
         <DropdownMenu>
           <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-[18px] bg-sidebar-raised px-2.5 py-2.5 text-start text-sm transition-colors hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7b6cf0] to-[#5040ce] font-display text-[13px] font-bold text-white" aria-hidden>
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent font-sans text-[13px] font-bold text-accent-foreground" aria-hidden>
               {active ? active.name.trim().charAt(0).toUpperCase() : <Building2 className="size-3.5" />}
             </span>
             <span className="min-w-0 flex-1">
@@ -294,7 +294,7 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
                       className={cn(
                         "relative flex h-12 items-center gap-3 rounded-full ps-1.5 pe-4 text-[14px] font-medium transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-focus",
                         current
-                          ? "bg-sidebar-active font-semibold text-sidebar-accent shadow-[0_12px_26px_-10px_rgb(108_92_231/0.75)]"
+                          ? "bg-sidebar-active font-semibold text-sidebar-accent"
                           : "text-sidebar-secondary hover:bg-sidebar-raised hover:text-sidebar-foreground",
                       )}
                     >

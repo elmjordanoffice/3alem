@@ -35,7 +35,7 @@ export async function SceneCard() {
         <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-tertiary">
           <span className="hidden gap-0.5 sm:flex lg:hidden 2xl:flex" dir="ltr">
             {Array.from({ length: 9 }, (_, i) => (
-              <span key={i} className={cn("h-1 w-2.5 rounded-full", i < 4 ? "bg-accent shadow-[0_0_6px_rgb(108_92_231/0.8)]" : "bg-surface-sunken")} />
+              <span key={i} className={cn("h-1 w-2.5 rounded-full", i < 4 ? "bg-accent" : "bg-surface-sunken")} />
             ))}
           </span>
           {t("progress")}
@@ -69,7 +69,7 @@ export async function SceneCard() {
               <Check className="size-3.5" strokeWidth={2} aria-hidden />
               {t("saved")}
             </span>
-            <span className="inline-grid size-7 place-items-center rounded-full bg-accent text-accent-foreground shadow-[0_6px_14px_-6px_rgb(108_92_231/0.9)]">
+            <span className="inline-grid size-7 place-items-center rounded-full bg-accent text-accent-foreground">
               <CornerDownLeft className="flip-rtl size-3.5" strokeWidth={2} aria-hidden />
             </span>
           </div>
@@ -189,7 +189,7 @@ function Marker({ letter, ink = false, className }: { letter: string; ink?: bool
       aria-hidden
       className={cn(
         "absolute z-10 grid size-6 place-items-center rounded-full font-display text-[11px] font-extrabold leading-none rtl:text-[13px] rtl:font-bold",
-        ink ? "bg-white text-[#4030b8] shadow-[0_6px_14px_-6px_rgb(6_4_30/0.6)]" : "bg-accent text-accent-foreground shadow-[0_6px_14px_-6px_rgb(108_92_231/0.9)]",
+        ink ? "bg-white text-[#1c1b22]" : "bg-accent text-accent-foreground",
         className,
       )}
     >
@@ -247,7 +247,7 @@ export async function ReportFragment() {
               <p className="mt-3 flex items-center gap-2 text-sm">
                 <span className="flex gap-0.5" aria-hidden>
                   {[0, 1, 2].map((i) => (
-                    <span key={i} className="h-1.5 w-4 rounded-full bg-saffron-light shadow-[0_0_10px_rgb(255_92_124/0.7)]" />
+                    <span key={i} className="h-1.5 w-4 rounded-full bg-saffron-light" />
                   ))}
                 </span>
                 {t("confidence")}
@@ -374,7 +374,7 @@ export async function GrowFragment() {
       </Card>
       <div className="ms-6 rounded-[18px] bg-accent-subtle p-4 text-text shadow-card">
         <p className="flex items-center gap-2 text-xs font-medium text-accent-text rtl:text-[13px]">
-          <span className="size-1.5 rounded-full bg-[var(--signal)] shadow-[0_0_6px_var(--signal)]" aria-hidden />
+          <span className="size-1.5 rounded-full bg-[var(--signal)]" aria-hidden />
           {t("expertLabel")}
         </p>
         <p className="mt-1.5 leading-relaxed rtl:text-[15px] rtl:leading-[1.8]">{t("expert")}</p>
@@ -399,7 +399,7 @@ export async function TeamFragment() {
     <figure className="w-full">
       <Card className="p-3">
         <div className="grid grid-cols-5 gap-1.5" role="img" aria-label={t("heatLabel")}>
-          {HEAT.flatMap((row, r) => row.map((v, c) => <span key={`${r}-${c}`} className={cn("aspect-[2.2] rounded-[6px]", LEVEL_BG[v], v === 5 && "shadow-[0_0_12px_-2px_var(--level-3)]")} />))}
+          {HEAT.flatMap((row, r) => row.map((v, c) => <span key={`${r}-${c}`} className={cn("aspect-[2.2] rounded-[6px]", LEVEL_BG[v])} />))}
         </div>
       </Card>
       <figcaption className="mt-3 flex items-center justify-between gap-3 px-1 text-xs text-secondary rtl:text-[13px]">
@@ -430,7 +430,7 @@ export async function FairnessChart() {
           <div key={k} className="grid grid-cols-[4.5rem_minmax(0,1fr)_2.75rem] items-center gap-3">
             <span className="text-xs text-tertiary rtl:text-[13px]">{t(k)}</span>
             <span className="h-2.5 rounded-full bg-level-empty">
-              <span className="block h-full rounded-full bg-gradient-to-r from-[var(--chart-1)] to-[var(--blue)] shadow-[0_0_12px_-2px_var(--blue)] rtl:bg-gradient-to-l" style={{ width: `${v * 100}%` }} />
+              <span className="block h-full rounded-full bg-blue" style={{ width: `${v * 100}%` }} />
             </span>
             <bdi dir="ltr" className="text-end text-xs text-tertiary tabular">{Math.round(v * 100)}%</bdi>
           </div>

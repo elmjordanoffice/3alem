@@ -115,7 +115,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           <div className="min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs text-hero-foreground">{t("current.eyebrow")}</p>
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#3a2bb0]">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#1c1b22]">
                 <span className="size-1.5 rounded-full bg-current" aria-hidden />
                 {t(`status.${row.status}`)}
               </p>
@@ -176,7 +176,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               aria-valuetext={t("ai.label", { spent: usd(spend, true), budget: usd(budget) })}
               className="mt-3 h-2.5 overflow-hidden rounded-full bg-level-empty"
             >
-              <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--teal),var(--chart-1))] shadow-[0_0_10px_var(--teal)] rtl:bg-[linear-gradient(270deg,var(--teal),var(--chart-1))]" style={{ width: `${Math.max(spendFrac * 100, spend > 0 ? 2 : 0)}%` }} />
+              <div className="h-full rounded-full bg-teal" style={{ width: `${Math.max(spendFrac * 100, spend > 0 ? 2 : 0)}%` }} />
             </div>
             <p className="mt-auto pt-4 text-sm leading-relaxed text-secondary">{t("ai.body")}</p>
           </CardContent>

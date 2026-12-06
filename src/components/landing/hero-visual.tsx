@@ -39,7 +39,7 @@ export async function HeroVisual() {
           <p className="mt-2.5 flex items-center gap-2 text-sm">
             <span className="flex gap-1" aria-hidden>
               {[0, 1, 2].map((i) => (
-                <span key={i} className="h-1.5 w-5 rounded-full bg-saffron-light shadow-[0_0_10px_rgb(255_92_124/0.7)]" />
+                <span key={i} className="h-1.5 w-5 rounded-full bg-saffron-light" />
               ))}
             </span>
             {tr("confidence")}

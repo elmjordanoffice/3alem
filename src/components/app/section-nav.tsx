@@ -26,7 +26,7 @@ export function SectionNav({ title, icon: Icon, tabs, hideOn = [] }: { title: st
       <div className="pointer-events-auto mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto [scrollbar-width:none]">
         <span className="flex shrink-0 items-center gap-2.5 rounded-full bg-surface/90 py-1 pe-4 ps-1 text-sm font-bold text-text shadow-card backdrop-blur-xl">
           {Icon ? (
-            <span className="grid size-8 place-items-center rounded-full bg-accent text-accent-foreground shadow-[0_6px_16px_-6px_var(--accent)]">
+            <span className="grid size-8 place-items-center rounded-full bg-accent text-accent-foreground">
               <Icon className="size-4" strokeWidth={2} aria-hidden />
             </span>
           ) : null}
@@ -42,7 +42,7 @@ export function SectionNav({ title, icon: Icon, tabs, hideOn = [] }: { title: st
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-9 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                  active ? "bg-accent font-semibold text-accent-foreground shadow-[0_6px_16px_-6px_var(--accent)]" : "text-secondary hover:bg-surface-subtle hover:text-text",
+                  active ? "bg-accent font-semibold text-accent-foreground" : "text-secondary hover:bg-surface-subtle hover:text-text",
                 )}
               >
                 {t.label}

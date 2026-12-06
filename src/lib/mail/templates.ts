@@ -13,20 +13,22 @@ function appUrl() {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
- * Night, for mail clients (D-061): the light theme, since inboxes vary. A
- * lavender ground around a rounded white card, indigo text, a violet tick and
- * one violet button with white text. Colours are fixed hex (tokens don't reach
- * an inbox) and every text pair passes WCAG AA on white: indigo 15.9:1,
- * secondary 9.0:1, tertiary 6.4:1, and white on violet 6.1:1.
+ * Paper, for mail clients (D-080): the light theme, since inboxes vary. A warm
+ * paper ground around a rounded white card, ink text, a coral tick (the mark's
+ * dot) and one ink button with white text, as in the apps. Colours are fixed
+ * hex (tokens don't reach an inbox) and every text pair passes WCAG AA on
+ * white and on the ground: ink 17:1, secondary 7.9:1, tertiary 5.7:1, white on
+ * ink 17:1.
  */
 const C = {
-  ground: "#efedfb",
+  ground: "#f6f3ee",
   white: "#ffffff",
-  text: "#1b1840",
-  secondary: "#4a4575",
-  tertiary: "#5f5a8c",
-  hairline: "#e1ddf5",
-  accent: "#5847d6",
+  text: "#1c1b22",
+  secondary: "#57534f",
+  tertiary: "#6b665f",
+  hairline: "#e6e0d6",
+  accent: "#1c1b22",
+  tick: "#e84d68",
 } as const;
 
 /** logo-email.png is drawn at 3× (420 × 71) for a 140 px slot. */
@@ -50,7 +52,8 @@ export function brandedEmail(kind: Kind, lang: Lang, vars: Record<string, string
   const align = rtl ? "right" : "left";
   // Brand faces first for clients that have them; system faces carry the rest.
   const font = rtl ? "'Readex Pro', Tahoma, Arial, sans-serif" : "'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-  const display = font;
+  // Headlines in the apps' serif where the client has it.
+  const display = rtl ? "'Noto Naskh Arabic', 'Readex Pro', Tahoma, serif" : "Fraunces, Georgia, 'Times New Roman', serif";
   const leading = rtl ? 1.8 : 1.6;
   const base = appUrl();
 
@@ -64,10 +67,10 @@ export function brandedEmail(kind: Kind, lang: Lang, vars: Record<string, string
       <img src="${base}/brand/logo-email.png" width="${LOGO.width}" height="${LOGO.height}" alt="Aalim · عالم" style="display:block;border:0;outline:none;width:${LOGO.width}px;height:auto;">
     </td></tr>
     <tr><td align="${align}" bgcolor="${C.white}" style="background:${C.white};border:1px solid ${C.hairline};border-radius:24px;padding:32px 32px 30px;font-family:${font};color:${C.text};">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="${align}" style="margin:0 0 24px;"><tr><td width="40" height="4" bgcolor="${C.accent}" style="width:40px;height:4px;background:${C.accent};border-radius:4px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="${align}" style="margin:0 0 24px;"><tr><td width="40" height="4" bgcolor="${C.tick}" style="width:40px;height:4px;background:${C.tick};border-radius:4px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
       <div style="clear:both;"></div>
       ${opts.org ? `<p style="margin:0 0 10px;font-size:13px;line-height:1.5;color:${C.tertiary};">${esc(opts.org)}</p>` : ""}
-      <h1 style="margin:0 0 20px;font-family:${display};font-size:${rtl ? 28 : 26}px;line-height:${rtl ? 1.4 : 1.2};font-weight:800;letter-spacing:${rtl ? 0 : "-0.01em"};color:${C.text};">${esc(heading)}</h1>
+      <h1 style="margin:0 0 20px;font-family:${display};font-size:${rtl ? 28 : 28}px;line-height:${rtl ? 1.45 : 1.2};font-weight:${rtl ? 700 : 600};letter-spacing:${rtl ? 0 : "-0.01em"};color:${C.text};">${esc(heading)}</h1>
       ${paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:${leading};color:${C.secondary};">${esc(p)}</p>`).join("")}
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="${align}" style="margin:28px 0 8px;"><tr><td bgcolor="${C.accent}" style="background:${C.accent};border-radius:999px;">
         <a href="${esc(opts.url)}" style="display:inline-block;padding:14px 28px;font-family:${font};font-size:16px;line-height:1.2;font-weight:700;color:${C.white};text-decoration:none;border-radius:999px;">${esc(k("cta"))}</a>

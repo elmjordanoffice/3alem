@@ -172,6 +172,20 @@ export async function myTeams(userId: string): Promise<MyTeam[]> {
 }
 
 /**
+ * The person's own team assessments, for Home's cards. A trusted read of
+ * their own rows (like myTeams): the team belongs to another organisation's
+ * tenant, so a user-only context can't see its name.
+ */
+export async function myTeamCards(userId: string) {
+  const rows = await systemDb.teamMember.findMany({
+    where: { userId, status: { in: ["CONSENTED", "ASSESSED"] } },
+    select: { id: true, status: true, sessionId: true, reportSeenAt: true, team: { select: { name: true } } },
+    orderBy: { consentedAt: "desc" },
+  });
+  return rows.map((r) => ({ id: r.id, status: r.status, sessionId: r.sessionId, reportSeenAt: r.reportSeenAt, team: r.team.name }));
+}
+
+/**
  * Someone leaves a team, by their own choice or the lead's: their team
  * assessment and report are deleted, so nothing of theirs stays in the
  * team's views or totals, and the team no longer links to their account.

@@ -24,11 +24,11 @@ export function EmptyState({
     <div className={cn("flex flex-col items-center justify-center gap-3 rounded-card bg-surface px-6 py-14 text-center shadow-card", className)}>
       <div className="mb-3 flex flex-col items-center gap-1.5" aria-hidden>
         {Icon ? (
-          <span className="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-[0_12px_28px_-10px_var(--accent)]">
+          <span className="mb-2 inline-flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
             <Icon className={cn("size-5", spinning && "animate-spin")} strokeWidth={2} />
           </span>
         ) : (
-          <span className="mb-2 size-4 rounded-full bg-accent shadow-[0_8px_20px_-6px_var(--accent)]" />
+          <span className="mb-2 size-4 rounded-full bg-accent" />
         )}
         <span className="h-2 w-16 rounded-full bg-accent/25" />
         <span className="h-2 w-24 rounded-full bg-accent/15" />

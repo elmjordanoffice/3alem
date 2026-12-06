@@ -3873,7 +3873,7 @@
     },
     "cover": {
       "eyebrow": "Aalim brand book",
-      "statement": "Two open rings close in on one coral point. Every answer brings what someone can do into sharper focus, and the point is the estimate: the same coral dot that marks it on every range in a report. The colours stay Night: deep indigo, violet for action, blue and teal for data, coral for what matters.",
+      "statement": "Two open rings close in on one coral point. Every answer brings what someone can do into sharper focus, and the point is the estimate: the same coral dot that marks it on every range in a report. The colours are Paper, as on the phone: warm paper and ink, violet for links, blue and teal for data, coral for what matters.",
       "contents": "Contents",
       "poster": "Every answer brings it into focus",
       "meta": {
@@ -3930,7 +3930,7 @@
         },
         "warm": {
           "title": "Warm",
-          "body": "Soft light and round corners on a calm indigo night. A product about people should feel made by people."
+          "body": "Warm paper, ink and round corners. A product about people should feel made by people."
         },
         "honest": {
           "title": "Honest about certainty",
@@ -3968,15 +3968,15 @@
         "balanceValue": "Ink spans about x 6.4–59 and y 5–59; lockups are placed by it"
       },
       "colourTitle": "Colour",
-      "colourBody": "The rings take the opposite of their ground: white on night and on the app tile, deep indigo on lavender and white, the outer ring at 55% and the inner at 85%. The point is coral, bright on dark grounds and a step deeper on light ones. Two exceptions: in one colour, both rings go to full strength and the point takes their colour; on the coral marketing tile, the rings are solid indigo and the point white.",
-      "onNight": "On night",
-      "onLavender": "On lavender",
+      "colourBody": "The rings take the opposite of their ground: white on ink and on the app tile, deep indigo on paper and white, the outer ring at 55% and the inner at 85%. The point is coral, bright on dark grounds and a step deeper on light ones. Two exceptions: in one colour, both rings go to full strength and the point takes their colour; on the coral marketing tile, the rings are solid indigo and the point white.",
+      "onNight": "On ink",
+      "onLavender": "On paper",
       "onWhite": "On white",
       "oneColour": "One colour",
       "onTile": "App tile",
       "signalTile": "Marketing tile",
       "motionTitle": "Motion",
-      "motionBody": "In the product the mark comes alive. The outer ring draws in, then the inner, and the point lands with a small overshoot. Then, every seven seconds or so, the rings turn a little in opposite directions and settle back as the point pulses, like a lens finding focus. It appears where people wait or arrive: the sign-in panel, the candidate’s loading and finish screens, and the “all caught up” card. In the interface it takes violet, or white on a raised card. With reduced motion it stands still, fully drawn.",
+      "motionBody": "In the product the mark comes alive. The outer ring draws in, then the inner, and the point lands with a small overshoot. Then, every seven seconds or so, the rings turn a little in opposite directions and settle back as the point pulses, like a lens finding focus. It appears where people wait or arrive: the sign-in panel, the candidate’s loading and finish screens, and the “all caught up” card. In the interface it takes ink, or white on the highlight card. With reduced motion it stands still, fully drawn.",
       "motionSpecs": {
         "draw": "Draw",
         "drawValue": "Outer ring, then inner: 1.2 s, once",
@@ -4013,7 +4013,7 @@
         },
         "reverse": {
           "name": "Reversed",
-          "body": "On night: the rings and the words in white, the point still coral."
+          "body": "On ink: the rings and the words in white, the point still coral."
         },
         "tile": {
           "name": "App tile",
@@ -4063,38 +4063,37 @@
     },
     "colour": {
       "title": "Colour",
-      "lede": "A deep indigo night by default, and the same system on lavender and white in the light theme. Violet acts and highlights, blue and teal carry data, and coral is the signal. Cards are lifted by light, not lines.",
+      "lede": "Warm paper and ink, the same on the phone and the desktop. Ink acts, violet marks links and focus, blue and teal carry data, and coral is the signal. The dark theme is a designed warm dark, not an inverted one. Nothing glows.",
       "swatches": {
-        "night": {
-          "name": "Night",
-          "role": "The canvas of the dark theme. Cards rise from it in a raised indigo, and the deepest wells sink below it."
+        "paper": {
+          "name": "Paper",
+          "role": "The canvas. White sheets sit on it, lifted by a close, soft shadow. In the dark theme it becomes a warm near-black."
+        },
+        "ink": {
+          "name": "Ink",
+          "role": "Primary actions, the current selection and the highlight card. In the dark theme it turns to paper on ink."
         },
         "violet": {
           "name": "Violet",
-          "role": "Primary actions, the current selection and the raised highlight card. A step deeper in the light theme."
+          "role": "Links, the focus ring and the skill-level scale. Lighter in the dark theme."
         },
         "coral": {
           "name": "Coral",
-          "role": "The signal: the mark’s point, the estimate dot, the evidence band and the one call to action that matters. Deeper in the light theme."
+          "role": "The signal: the mark’s point, the estimate dot, the evidence band and the one call to action that matters. Lighter in the dark theme."
         },
         "blue": {
           "name": "Blue",
-          "role": "Data: stat tiles and chart lines. The app tile’s gradient ends in navy."
+          "role": "Data: stat tiles and chart lines."
         },
         "teal": {
           "name": "Teal",
-          "role": "Data, beside blue. Text on it is deep indigo, never white."
-        },
-        "lavender": {
-          "name": "Lavender",
-          "role": "The canvas of the light theme. White cards sit on it, lifted by a soft violet shadow."
+          "role": "Data, beside blue. Text on its tile is white, as on blue."
         }
       },
       "dark": "Dark",
       "light": "Light",
-      "default": "Default",
       "themesTitle": "Two themes, one system",
-      "themesBody": "Every colour here is a design token, read straight from the product’s token file. Components use nothing else, so every screen works in both themes. Dark is the default.",
+      "themesBody": "Every colour here is a design token, read straight from the product’s token file, and the phone app uses the same values. Components use nothing else, so every screen works in both themes. The theme follows the device.",
       "tokens": {
         "background": "Canvas",
         "surface": "Card",
@@ -4102,8 +4101,8 @@
         "text": "Text",
         "textSecondary": "Secondary text",
         "textTertiary": "Tertiary text",
-        "accent": "Violet",
-        "accentText": "Violet text",
+        "accent": "Ink",
+        "accentText": "Violet",
         "signal": "Coral",
         "blue": "Blue",
         "teal": "Teal",
@@ -4112,12 +4111,12 @@
       "levelsTitle": "Skill levels",
       "levelsBody": "One violet hue, light to deep, for levels 1 to 5. Never red and green, so no level reads as a failure.",
       "chartsTitle": "Chart series",
-      "chartsBody": "Up to four series, always in this order: violet, blue, teal, coral.",
+      "chartsBody": "Up to four series, always in this order: ink, blue, teal, coral.",
       "shareTitle": "Share of a typical screen",
       "share": {
-        "night": "Night",
-        "cards": "Raised cards",
-        "violet": "Violet",
+        "paper": "Paper",
+        "cards": "White sheets",
+        "ink": "Ink",
         "data": "Blue and teal",
         "coral": "Coral"
       },
@@ -4133,19 +4132,19 @@
       "bg": "Ground",
       "names": {
         "white": "White",
-        "indigo": "Indigo",
-        "lilac": "Lilac",
-        "violetText": "Soft violet",
-        "coral": "Coral",
+        "ink": "Ink",
+        "warmGrey": "Warm grey",
         "violet": "Violet",
-        "violetDeep": "Deep violet",
-        "slate": "Slate",
-        "night": "Night",
-        "raised": "Raised indigo",
-        "lavender": "Lavender"
+        "coral": "Coral",
+        "cream": "Cream",
+        "violetSoft": "Soft violet",
+        "coralSoft": "Soft coral",
+        "paper": "Paper",
+        "warmDark": "Warm dark",
+        "raised": "Raised"
       },
       "ruleTitle": "The coral rule",
-      "ruleBody": "Coral marks what matters, so keep it rare: the mark’s point, the estimate, the evidence band and one button. On night it reads at {ratio}:1; on lavender use the deeper coral. Text on a coral button is deep indigo in the dark theme and white in the light."
+      "ruleBody": "Coral marks what matters, so keep it rare: the mark’s point, the estimate, the evidence band and one button. On paper it reads at {ratio}:1; in the dark theme use the softer coral. Text on a coral button is white in the light theme and warm dark in the dark."
     },
     "type": {
       "title": "Typography",
@@ -4208,7 +4207,7 @@
     },
     "shape": {
       "title": "Shape and light",
-      "lede": "Soft, round and lifted by light. Nothing sits on a hairline.",
+      "lede": "Soft and round, on warm paper. Sheets are lifted barely; nothing glows.",
       "radiiTitle": "Radii",
       "radiiBody": "Three radii do the work: 12 px for controls, 24 px for cards, and pills fully round. Pieces inside a card step down to 18 px so the corners stay concentric.",
       "radii": {
@@ -4219,15 +4218,15 @@
       },
       "round": "Round",
       "lightTitle": "Elevation",
-      "lightBody": "Cards rise on a soft shadow, with a faint light along the top edge in the dark theme. The raised card glows violet; menus and windows float highest.",
+      "lightBody": "White sheets sit on paper with a close, soft shadow. In the dark theme a lighter surface and a faint hairline do the lifting, since shadows don’t read there. Menus and windows float highest.",
       "elevations": {
         "card": "Card",
         "hover": "Card, on hover",
         "raised": "Raised card",
         "window": "Window and menu"
       },
-      "glowTitle": "Glow",
-      "glowBody": "Glow belongs to data and to the one highlight: violet and blue light pooled behind a hero, a soft glow under a chart line, a halo on the estimate. Never on body text, never on the logo."
+      "glowTitle": "No glow",
+      "glowBody": "Paper has no glows, washes or blurred light. Emphasis comes from ink, size and the one coral point, never from a halo."
     },
     "motif": {
       "title": "Motifs",
@@ -4271,7 +4270,7 @@
         "tick": "Expected for the role"
       },
       "chartTitle": "Over a whole assessment",
-      "chartBody": "Across the week the band becomes an area: violet while it is wide, warming to coral as it narrows, with the estimate as a bright line and a glowing dot where it lands. Time runs with the reading direction.",
+      "chartBody": "Across the week the band becomes an area: blue while it is wide, warming to coral as it narrows, with the estimate as a line and a dot where it lands. Time runs with the reading direction.",
       "evidenceTitle": "The evidence highlight",
       "evidenceBody": "The person’s own words, marked like a reviewer’s highlighter. Only verbatim quotes get it.",
       "evidenceSample": "Before I reply to the client, I’d check",
@@ -4282,7 +4281,7 @@
       "title": "Interface",
       "lede": "The brand in the product, built from the same components.",
       "heroTitle": "The raised card",
-      "heroBody": "A screen has at most one raised card: violet, lit from above and glowing softly. It holds the verdict or the brief, whatever should be read first. On it, text is white and tiles are frosted glass.",
+      "heroBody": "A screen has at most one highlight card: flat ink, holding the verdict or the brief, whatever should be read first. On it, text is white and tiles are flat blocks of colour.",
       "hero": {
         "eyebrow": "Role fit",
         "verdict": "Good fit",
@@ -4323,7 +4322,7 @@
         }
       },
       "buttonsTitle": "Buttons",
-      "buttonsBody": "Violet is the action colour, lit from above with a soft glow. The coral signal button is the screen’s one call to action, if it has one. Secondary actions sit on a surface.",
+      "buttonsBody": "Ink is the action colour: a flat ink button on paper, and paper on ink in the dark theme. The coral signal button is the screen’s one call to action, if it has one. Secondary actions sit on a surface.",
       "variants": {
         "primary": "Primary",
         "signal": "Signal",
@@ -4359,7 +4358,7 @@
         "info": "Shared"
       },
       "chartsTitle": "Charts",
-      "chartsBody": "Area charts with a glowing gradient fill, lines with a soft glow, a dashed grid and no axis lines. Series follow the chart order.",
+      "chartsBody": "Area charts with a light, flat fill, plain lines, a dashed grid and no axis lines. Series follow the chart order.",
       "chart": {
         "title": "Levels over time",
         "week": "Week {n}"
@@ -4481,11 +4480,11 @@
         "ogEn": "Social image, English",
         "ogAr": "Social image, Arabic"
       },
-      "socialBody": "Link previews on night: the promise in large type, its full stop the coral dot, and the mark glowing beside it.",
+      "socialBody": "Link previews on a dark ground: the promise in large type, its full stop the coral dot, and the mark beside it.",
       "download": "Download {name}"
     },
     "footer": {
-      "line": "Focus is the Aalim brand, in Night colours. Version 3.1, November 2026.",
+      "line": "Focus is the Aalim brand, in Paper colours, the same on the phone and the desktop. Version 3.2, December 2026.",
       "back": "Back to Aalim"
     }
   },

@@ -28,14 +28,15 @@ describe("branded email (Range)", () => {
     expect(html).toMatch(/dir="ltr"[^>]*>https:\/\/aalim\.test/);
   });
 
-  it("uses the Night palette: lavender ground, indigo text, a violet button with white text", () => {
+  it("uses the Paper palette: warm paper ground, ink text, an ink button with white text", () => {
     const { html } = brandedEmail("reset", "en", VARS, { url: "https://aalim.test/r" });
-    expect(html).toContain("background:#efedfb");
-    expect(html).toMatch(/bgcolor="#5847d6"[^>]*>\s*<a [^>]*color:#ffffff/);
+    expect(html).toContain("background:#f6f3ee");
+    expect(html).toMatch(/bgcolor="#1c1b22"[^>]*>\s*<a [^>]*color:#ffffff/);
     // Old brand colours are gone.
-    for (const old of ["#17184a", "#3b3fd8", "#f2b532", "Alexandria", "#f2f0eb", "#f04a23"]) expect(html).not.toContain(old);
-    expect(contrastRatio("#ffffff", "#5847d6")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio("#5f5a8c", "#ffffff")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio("#5f5a8c", "#efedfb")).toBeGreaterThanOrEqual(4.5);
+    for (const old of ["#17184a", "#3b3fd8", "#f2b532", "Alexandria", "#f2f0eb", "#f04a23", "#efedfb", "#5847d6", "#1b1840"]) expect(html).not.toContain(old);
+    expect(contrastRatio("#ffffff", "#1c1b22")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#6b665f", "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#6b665f", "#f6f3ee")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#57534f", "#ffffff")).toBeGreaterThanOrEqual(4.5);
   });
 });

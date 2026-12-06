@@ -135,12 +135,12 @@ export default async function GrowHome() {
           <p className="mt-3 max-w-xl text-hero-secondary">{t("baseline.body")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {inProgress ? (
-              <Button asChild size="lg" className="rounded-full bg-white text-accent hover:bg-white/90">
+              <Button asChild size="lg" className="rounded-full bg-white text-[#1c1b22] hover:bg-white/90">
                 <Link href={`/grow/session/${inProgress.id}`}>{t("baseline.resume")}</Link>
               </Button>
             ) : (
               <form action={startBaselineAction}>
-                <Button size="lg" type="submit" className="rounded-full bg-white text-accent hover:bg-white/90">
+                <Button size="lg" type="submit" className="rounded-full bg-white text-[#1c1b22] hover:bg-white/90">
                   <Target aria-hidden />
                   {t("baseline.start")}
                 </Button>
@@ -177,7 +177,7 @@ export default async function GrowHome() {
                   const best = Math.max(0, ...done.flatMap((x) => ((x.feedback as { scores?: { competencyKey: string; level: number }[] } | null)?.scores ?? []).filter((sc) => sc.competencyKey === p.skillKey).map((sc) => sc.level)));
                   return (
                     <li key={p.skillKey} className="relative grid gap-4 rounded-card bg-surface p-5 shadow-card sm:grid-cols-[2.75rem_minmax(0,1fr)_12rem] sm:items-start">
-                      <span className={cn("relative grid size-11 place-items-center rounded-full text-sm font-extrabold tabular", done.length ? "bg-accent text-accent-foreground shadow-[0_8px_20px_-8px_var(--accent)]" : "bg-surface-sunken text-secondary")}>{i + 1}</span>
+                      <span className={cn("relative grid size-11 place-items-center rounded-full text-sm font-extrabold tabular", done.length ? "bg-accent text-accent-foreground" : "bg-surface-sunken text-secondary")}>{i + 1}</span>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-accent-text">{tm("step", { n: i + 1 })}</p>
                         <p className="mt-0.5 text-[17px] font-bold text-text">{nameOf(p.skillKey)}</p>

@@ -223,8 +223,8 @@ export function HireReport({ content, audience, actions, review, firstDays = fal
         <header className="flex flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
-              {/* The person, first: a glowing violet initials disc. */}
-              <span className="relative inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(140deg,#8b7cff,#5847d6)] text-xl font-extrabold text-white shadow-[0_14px_30px_-12px_#6c5ce7] print:shadow-none" aria-hidden>
+              {/* The person, first: a flat ink initials disc. */}
+              <span className="relative inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-accent text-xl font-extrabold text-accent-foreground" aria-hidden>
                 {initials(content.candidate.name)}
               </span>
               <div className="flex min-w-0 flex-col gap-1">

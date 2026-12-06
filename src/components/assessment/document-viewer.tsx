@@ -262,7 +262,7 @@ function ChartView({ chart, bare }: { chart: ChartMaterial; bare?: boolean }) {
               chart.chartType === "bar" ? (
                 <Bar key={s.key} dataKey={s.key} name={s.label} fill={SERIES_COLORS[i]} radius={[8, 8, 0, 0]} maxBarSize={36} isAnimationActive={false} />
               ) : (
-                <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={SERIES_COLORS[i]} strokeWidth={2.5} dot={{ r: 3.5, fill: SERIES_COLORS[i], strokeWidth: 0 }} activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }} style={{ filter: `drop-shadow(0 6px 10px ${SERIES_COLORS[i]})` }} isAnimationActive={false} />
+                <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={SERIES_COLORS[i]} strokeWidth={2.5} dot={{ r: 3.5, fill: SERIES_COLORS[i], strokeWidth: 0 }} activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }} isAnimationActive={false} />
               ),
             )}
           </Chart>

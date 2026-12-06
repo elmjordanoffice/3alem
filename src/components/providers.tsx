@@ -20,7 +20,7 @@ export function Providers({ children, ...settings }: LocaleSettings & { children
   // Print layouts (PDF export) are always light, whatever the person's theme.
   const forcedTheme = usePathname()?.startsWith("/print") ? "light" : undefined;
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange forcedTheme={forcedTheme}>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange forcedTheme={forcedTheme}>
       <LocaleSettingsContext.Provider value={settings}>
         <Direction.Provider dir={settings.dir}>
           <TooltipProvider>

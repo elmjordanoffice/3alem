@@ -1,4 +1,4 @@
-# Aalim brand: Focus, in Night
+# Aalim brand: Focus, in Paper
 
 The live, bilingual brand book is at **/brand** in the app (`src/app/brand/`). It is built from the product's own components, tokens and logo geometry, so it can't drift. This file is the written summary.
 
@@ -8,9 +8,9 @@ The live, bilingual brand book is at **/brand** in the app (`src/app/brand/`). I
 
 **Focus** is that idea as a mark: two open rings closing in on one coral point. The rings are the picture coming into focus; the point is the estimate, the same coral dot that marks it on every range in a report. It reads as precision, a lens, a target: we look closely and conclude carefully.
 
-Three words: **exact** (measured, aligned; every line means something), **warm** (soft light, rounded shapes, a friendly voice) and **honest about certainty** (ranges, not verdicts).
+Three words: **exact** (measured, aligned; every line means something), **warm** (warm paper, rounded shapes, a friendly voice) and **honest about certainty** (ranges, not verdicts).
 
-History: Range (stacked bands narrowing into a dot, v2), then briefly the ʿAyn (the letter ع with a coral pupil, D-063), then Focus (D-064), chosen by the owner from four directions. Night (D-061) is the colour system throughout.
+History: Range (stacked bands narrowing into a dot, v2), then briefly the ʿAyn (the letter ع with a coral pupil, D-063), then Focus (D-064), chosen by the owner from four directions. The colour system was Night (D-061, dark indigo) until December 2026; it is now **Paper**, the phone app's look, on the phone and the desktop alike (D-080).
 
 ## Name
 
@@ -42,29 +42,32 @@ The rings take the opposite of the ground (indigo `#1B1840` on light, white on d
 - **Minimum sizes:** mark 16 px, app tile 20 px, horizontal lockup 120 px wide, English lockup 80 px wide. In print: lockup 30 mm, mark 5 mm.
 - **Don't:** close the rings, turn the gaps, change the rings' weights or strengths, move the point off centre or recolour it, recolour the mark outside the palette, stretch, add effects to the mark itself (the tile's gradient and a soft glow behind it are the only exceptions), put it on coral or a busy picture, or retype the wordmark.
 
-## Colour: Night
+## Colour: Paper
 
-Dark indigo is the default theme; the light theme is the same system on lavender and white. Every value is a token in `src/styles/tokens.css` (both themes) and every text pairing is checked for WCAG AA in `tests/unit/contrast.test.ts`.
+Warm paper and ink, the same on the phone (`mobile/src/theme/tokens.ts`) and the desktop (`src/styles/tokens.css`). The theme follows the device; the dark theme is a designed warm dark, not an inversion. Every text pairing is checked for WCAG AA in `tests/unit/contrast.test.ts`.
 
-| Name | Dark | Light | Role |
+| Name | Light | Dark | Role |
 |---|---|---|---|
-| Canvas | `#1B1840` | `#EFEDFB` | The page, lit by two soft radial washes (violet top left, blue bottom right) |
-| Surface | `#26224F` | `#FFFFFF` | Cards, lifted by shadow and light, not hairlines |
-| Text | `#FFFFFF` · `#BDB8E3` · `#A09BCB` | `#1B1840` · `#4A4575` · `#5F5A8C` | Primary, secondary, tertiary |
-| Violet (accent) | `#6C5CE7` (text `#B3A8FF`) | `#5847D6` (text `#4636C2`) | Actions, the current selection, the raised highlight card |
-| Coral (signal) | `#FF5C7C` | `#D6345D` | The estimate dot, range bands, the one call to action that matters most |
-| Blue | `#3558C4` (tiles `#21409E` → `#12245E`) | `#22449F` | Data: stat tiles, chart lines; a navy blue that sits with the indigo |
-| Teal | `#25C6B6` (text `#5FE0D2`) | `#12A597` (text `#0A7A6F`) | Data: stat tiles, chart lines, progress |
-| Levels | `#36306E` → `#D9D3FF` | `#E6E3F8` → `#2B2273` | One violet ramp for skill levels; never red and green |
+| Canvas | `#F6F3EE` | `#141311` | The page: warm paper, flat |
+| Surface | `#FFFFFF` (subtle `#FBF9F6`, well `#EEE9E1`) | `#1E1C19` (subtle `#26231F`, well `#0E0D0C`) | Sheets, lifted barely; in the dark by a lighter surface and a hairline |
+| Hairline | `#E6E0D6` · `#D2CABD` | `#2E2B26` · `#433E37` | Borders and dividers |
+| Text | `#1C1B22` · `#57534F` · `#6B665F` | `#F2EEE6` · `#B8B1A5` · `#9E978B` | Primary, secondary, tertiary |
+| Ink (accent) | `#1C1B22` | `#F2EEE6` (paper on ink) | Actions, the current selection, the highlight card (`#232129`) |
+| Violet | `#4B3BC9` (focus `#5847C4`) | `#B3A8FF` | Links, the focus ring, the skill-level ramp |
+| Coral (signal) | `#C8364F` (the mark's point and range bands `#E84D68`) | `#FF7A8A` | The estimate dot, range bands, the one call to action that matters most |
+| Blue | `#2E5A96` | `#8FB2E6` | Data: stat tiles, chart lines |
+| Teal | `#1D6B66` | `#6FCBC3` | Data: stat tiles, chart lines, progress |
+| Levels | `#E7E3F6` → `#2E2478` | `#2C2925` → `#E2DDFF` | One violet ramp for skill levels; never red and green |
 
-**Light and depth.** Cards are rounded (24 px) and float on soft shadows. One raised violet card per screen (`.hero-card`, a violet gradient with a glow) holds what to look at first. Stat tiles (`.tile-blue`, `.tile-teal`, `.tile-violet`, `.tile-coral`) are bold gradients with a faint wave of light; their colours are tokens (`--tile-*`) chosen so white labels pass AA at the lightest stop. Charts are glowing gradient areas and lines in violet, blue, teal and coral.
+**Shape and depth.** Sheets are rounded (24 px) and sit on paper with a close, soft shadow; menus and windows float higher. Nothing glows: no washes, blooms, blurred light or coloured shadows. One highlight card per screen (`.hero-card`, flat ink) holds what to look at first. Stat tiles (`.tile-blue`, `.tile-teal`, `.tile-violet`, `.tile-coral`) are flat blocks of colour with white labels (AA on each). Charts are plain lines and light, flat areas in ink, blue, teal and coral.
 
 **The coral rule:** coral marks the estimate and, at most, one call to action per screen. It is never decoration.
 
 ## Type
 
-- **Plus Jakarta Sans** for Latin and **Readex Pro** for Arabic, everywhere (variable fonts, loaded with `@fontsource-variable`).
-- Titles are bold to extra-bold (700–800) in sentence case with slightly tight tracking (−0.02 em); no all-capitals display type. Labels are 500–600.
+- **Headlines in a serif:** **Fraunces** (600, with optical sizes) for Latin and **Noto Naskh Arabic** (700) for Arabic, as on the phone. Page and section titles use it; small headings (16 px and under) stay in the sans at 700.
+- **Plus Jakarta Sans** for Latin and **Readex Pro** for Arabic for reading and the interface (all variable fonts, loaded with `@fontsource-variable`).
+- Titles are in sentence case with slightly tight tracking (−0.012 em, Latin only); no all-capitals display type, except small uppercase labels. Labels are 500–700.
 - Reading text is 400, 15–16 px and up.
 - Scale: page title 36–44, section title 20, card title 17, body 15–16, small 13–14, label 11–12 (14 in Arabic).
 - The wordmark is drawn from the same two fonts (outlined paths), so it matches the type around it without needing the fonts installed.
@@ -83,9 +86,9 @@ Rules for Arabic:
 - **The coral point:** wherever something is concluded: the estimate on every range, status dots, the full stop in a headline.
 - **The sweep:** the rings drawn very large as open arcs sweeping in from an edge. Each scene's cover art (`src/lib/brand/scene-art.ts`, shared with the phone app) is two or three open rings closing in on a coral point with faint ripples further out, composed from the scene's title so it is the same everywhere and different for every scene.
 - **Range bands** (`src/components/report/range-scale.tsx`): every estimate is a coral band on the 1–5 scale, wide while the evidence is thin and narrow once it settles; the dot is the estimate and the tick is the level the role expects. These are data, not decoration.
-- **The highlight card** (`.hero-card`): one raised violet card per screen, holding its verdict or its one next step; it may carry the rings faintly in a corner (`.hero-sign`).
-- **The evidence highlight** (`.evidence-mark`): a soft violet highlighter under a person's own words, used for verbatim quotes only. Evidence cards carry a violet-to-teal edge.
-- **Glow, used for meaning:** the weekly ring, chart lines and stat tiles glow; text and reading surfaces do not.
+- **The highlight card** (`.hero-card`): one flat ink card per screen, holding its verdict or its one next step; it may carry the rings faintly in a corner (`.hero-sign`).
+- **The evidence highlight** (`.evidence-mark`): a soft yellow highlighter under a person's own words, like a marker on paper, used for verbatim quotes only. Evidence cards carry a violet edge.
+- **No glow:** emphasis comes from ink, size and the one coral point, never from a halo.
 - No characters, mascots or illustrations of people: the product shows real work and real evidence.
 
 ## Voice
@@ -107,7 +110,7 @@ Tone shifts by audience: calm and reassuring with **candidates** ("Take the time
 `npm run brand:assets` regenerates everything: `scripts/brand-assets.mts` writes the outlined SVGs and the in-app paths, then `scripts/brand-render.spec.ts` (Playwright, fonts embedded as data URIs) renders the PNGs.
 
 - `public/brand/`: `logo*.svg` (horizontal, English, Arabic, reversed, one colour), `mark*.svg`, `symbol.svg` and `symbol-signal.svg` (app tiles), `wordmark*.svg`; PNGs `logo.png` and `logo-reverse.png` (transparent, clear space built in), `symbol-{1024,512,192}.png`, `symbol-maskable-512.png`, `logo-email.png`.
-- Colours (Night): marks and logos are indigo `#1B1840` on light grounds and white on dark ones; the point is coral `#E8436B` (3:1 or more on white and on the indigo canvas). The app tile is the white rings on the violet-to-navy squircle (`#7564EE` → `#1E2F86`), as in the app's `LogoTile`.
+- Colours: marks and logos are indigo `#1B1840` on light grounds and white on dark ones; the point is coral `#E8436B` (3:1 or more on white and on the indigo canvas). The app tile is the white rings on the violet-to-navy squircle (`#7564EE` → `#1E2F86`), as in the app's `LogoTile`.
 - Social images: `og-en.png` and `og-ar.png` (1200 × 630): the indigo canvas lit violet and blue, the white logo, the promise as a huge Plus Jakarta Sans (or Readex Pro) headline ending in the coral dot, the glowing rings, and a violet strip with the line "Every score comes with the person's own words." Set as the site's Open Graph image in `src/app/layout.tsx`.
 - App icons: `src/app/icon.svg` (browser tab), `src/app/apple-icon.png` (full-bleed blue), the PWA manifest (`src/app/manifest.ts`, including a maskable icon), and the phone app's icon, adaptive icon and splash in `mobile/assets/`.
-- Email: one layout (`src/lib/mail/templates.ts`) for invitations, renewed links, team invitations, password resets, shared reports and reminders, in the recipient's language and direction, with a plain-text twin. A lavender ground around a rounded white card, `logo-email.png` at 140 px, a violet tick, indigo text and one violet pill button with white text.
+- Email: one layout (`src/lib/mail/templates.ts`) for invitations, renewed links, team invitations, password resets, shared reports and reminders, in the recipient's language and direction, with a plain-text twin. A warm paper ground (`#F6F3EE`) around a rounded white card, `logo-email.png` at 140 px, a coral tick, ink text, a serif headline (Fraunces or Noto Naskh Arabic, where the mail app has them) and one ink pill button with white text.

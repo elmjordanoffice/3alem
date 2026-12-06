@@ -77,13 +77,12 @@ const PAIRS: [string, string, number][] = [
   ["signal", "background", AA_LARGE],
   ["signal", "surface", AA_LARGE],
   ["hero-secondary", "hero-from", AA],
-  // Stat tiles: white numbers on blue and teal.
-  ["accent-foreground", "blue-deep", AA],
-  // White labels on every stat tile, at its lightest stop.
-  ["accent-foreground", "tile-blue", AA],
-  ["accent-foreground", "tile-teal", AA],
-  ["accent-foreground", "tile-violet", AA],
-  ["accent-foreground", "tile-coral", AA],
+  // White labels on every stat tile (flat in Paper).
+  ["tile-foreground", "tile-blue", AA],
+  ["tile-foreground", "tile-teal", AA],
+  ["tile-foreground", "tile-violet", AA],
+  ["tile-foreground", "tile-coral", AA],
+  ["tile-foreground", "tile-blue-deep", AA],
   // Teal as text (skill names, legends) on cards.
   ["teal-text", "surface", AA],
   ["teal-text", "surface-subtle", AA],
@@ -104,7 +103,7 @@ describe("design token contrast (WCAG AA)", () => {
   }
 
   it("uses one hue for the level ramp (no red/green)", () => {
-    // Night: the ramp is violet.
+    // Paper: the ramp is violet (the brand's links-and-focus hue).
     for (const theme of ["light", "dark"] as const) {
       const hues = [1, 2, 3, 4, 5].flatMap((l) => {
         const hex = t[theme][`level-${l}`]!;

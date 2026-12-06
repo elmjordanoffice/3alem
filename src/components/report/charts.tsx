@@ -56,8 +56,8 @@ export function SkillRadar({
             <defs>
               {SERIES.map((c, i) => (
                 <radialGradient key={c} id={`radar-fill-${i}`}>
-                  <stop offset="0%" stopColor={c} stopOpacity={0.1} />
-                  <stop offset="100%" stopColor={c} stopOpacity={0.45} />
+                  <stop offset="0%" stopColor={c} stopOpacity={0.06} />
+                  <stop offset="100%" stopColor={c} stopOpacity={0.18} />
                 </radialGradient>
               ))}
             </defs>
@@ -85,7 +85,6 @@ export function SkillRadar({
                 fillOpacity={series.length > 1 ? 0.1 : 1}
                 strokeWidth={2.25}
                 dot={{ r: 3, fill: SERIES[i], strokeWidth: 0 }}
-                style={{ filter: `drop-shadow(0 4px 10px ${SERIES[i]})` }}
                 isAnimationActive={false}
               />
             ))}
@@ -156,7 +155,7 @@ export function SkillBars({
               <span className="relative h-6" role="img" aria-label={`${d.label}: ${t(String(levelBand(d.estimate)))} (${n.range(lo, hi)})`}>
                 <span className="absolute inset-y-[8px] inset-x-0 rounded-full bg-level-empty" />
                 <span
-                  className={cn("absolute inset-y-[6px] start-0 rounded-full shadow-[0_4px_12px_-4px_var(--accent)]", levelClasses(d.estimate))}
+                  className={cn("absolute inset-y-[6px] start-0 rounded-full", levelClasses(d.estimate))}
                   style={{ width: `max(8px, ${pct(d.estimate)}%)` }}
                 />
                 <span

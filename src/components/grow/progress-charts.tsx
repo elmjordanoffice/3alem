@@ -61,7 +61,6 @@ export function ProgressCharts({
                         fill={`url(#grow-area-${i})`}
                         dot={{ r: 3, fill: COLORS[i], strokeWidth: 0 }}
                         activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }}
-                        style={{ filter: `drop-shadow(0 6px 10px ${COLORS[i]})` }}
                         isAnimationActive={false}
                       />
                     ))}
@@ -110,7 +109,7 @@ export function ProgressCharts({
                   <defs>
                     <linearGradient id="grow-bar" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={1} />
-                      <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.75} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="4 6" vertical={false} />

@@ -74,10 +74,10 @@
 }
 
 @theme {
-  /* Night: Plus Jakarta Sans for everything Latin (bold and geometric for display),
-     Readex Pro for Arabic, drawn to sit with it. */
+  /* Paper, as on the phone: Plus Jakarta Sans for Latin reading and interface, Readex Pro
+     for Arabic; headlines in a serif at one weight, Fraunces (Latin) and Noto Naskh Arabic. */
   --font-sans: "Plus Jakarta Sans Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Noto Naskh Arabic Variable", ui-serif, Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Type scale: 12 / 14 / 16 / 20 / 24 / 32 / 40 */
@@ -141,7 +141,7 @@
 @layer base {
   :lang(ar) {
     --font-sans: "Readex Pro Variable", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Readex Pro Variable", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Noto Naskh Arabic Variable", "Fraunces Variable", ui-serif, serif;
   }
   html {
     -webkit-text-size-adjust: 100%;
@@ -167,11 +167,21 @@
     letter-spacing: -0.006em;
     text-wrap: balance;
   }
-  /* Page and section titles: Plus Jakarta, heavy and tight. */
+  /* Page and section titles: the serif at one weight, as on the phone. */
   h1, h2 {
     font-family: var(--font-display);
-    font-weight: 750;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    font-optical-sizing: auto;
+  }
+  /* Small titles (a card's own heading) stay in the reading face, bold, like the phone's headline. */
+  h2:where(.text-xs, .text-sm, .text-base, .text-\[13px\], .text-\[15px\], .text-\[17px\]) {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.006em;
+  }
+  :lang(ar) h1, :lang(ar) h2 {
+    font-weight: 700;
   }
   :lang(ar) h1, :lang(ar) h2, :lang(ar) h3, :lang(ar) h4 {
     letter-spacing: 0;
@@ -197,23 +207,23 @@
   .tabular { font-variant-numeric: tabular-nums; }
   .reading { max-width: var(--container-reading); }
   .font-display { font-family: var(--font-display); }
-  /* Display: heavy and tight (no capitals in Night). Arabic keeps its own shapes. */
+  /* Display: the serif at one weight, a little tight, sentence case. Arabic keeps its own shapes. */
   .display-x {
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    line-height: 1.06;
+    font-optical-sizing: auto;
   }
   .display-x:where(:lang(ar), :lang(ar) *) {
     text-transform: none;
     letter-spacing: 0;
-    line-height: 1.25;
-    font-weight: 800;
+    line-height: 1.4;
+    font-weight: 700;
   }
-  /* Verbatim evidence: the candidate's words, marked like a reviewer's highlighter. */
-  /* The candidate's own words: a soft violet highlighter across the lower half of the line. */
+  /* The candidate's own words: a highlighter on paper across the lower half of the line. */
   .evidence-mark {
-    background: linear-gradient(to bottom, transparent 52%, color-mix(in oklab, var(--chart-1) 34%, transparent) 52%, color-mix(in oklab, var(--chart-1) 34%, transparent) 92%, transparent 92%);
+    background: linear-gradient(to bottom, transparent 50%, var(--highlight) 50%, var(--highlight) 92%, transparent 92%);
     color: inherit;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -233,7 +243,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   .eyebrow {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     line-height: 1.4;
     font-weight: 700;
@@ -302,20 +312,19 @@
 }
 
 
-/* ── Range ───────────────────────────────────────────────────────────────
-   Flat bone canvas, hairlines instead of blur, and one filled object per
-   screen: an ink panel carrying the mark's narrowing bands in its corner. */
+/* ── Paper ───────────────────────────────────────────────────────────────
+   A flat paper canvas, white sheets lifted barely, and one filled object per
+   screen: a flat ink card carrying the mark's rings in its corner. */
 .app-canvas {
-  background: radial-gradient(60% 50% at 0% 0%, var(--wash-1), transparent 60%), radial-gradient(50% 45% at 100% 100%, var(--wash-2), transparent 62%), var(--background);
-  background-attachment: fixed;
+  background: var(--background);
 }
 .hero-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   color: var(--hero-foreground);
-  background: radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.12), transparent 55%), linear-gradient(160deg, var(--hero-from), var(--hero-via) 55%, var(--hero-to));
-  box-shadow: var(--shadow-raised), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  background: var(--hero-from);
+  box-shadow: var(--shadow-raised);
 }
 /* The signature, opt-in: the rings, faint, in a corner of a raised card; the point stays coral. */
 .hero-sign::after {
@@ -335,27 +344,18 @@
   background: rgb(255 255 255 / 0.1);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
-/* Stat tiles: bold gradient blocks with a soft wave of light across the top. */
+/* Stat tiles: flat blocks of the content colours, as on the phone. */
 .tile-blue, .tile-teal, .tile-violet, .tile-coral {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  color: #ffffff;
+  color: var(--tile-foreground);
   border-radius: 20px;
 }
-.tile-blue { background: linear-gradient(180deg, var(--tile-blue), var(--tile-blue-deep)); box-shadow: 0 18px 36px -18px rgb(33 64 158 / 0.7); }
-.tile-teal { background: linear-gradient(180deg, var(--tile-teal), var(--tile-teal-deep)); box-shadow: 0 18px 36px -18px rgb(37 198 182 / 0.6); }
-.tile-violet { background: linear-gradient(180deg, var(--tile-violet), var(--tile-violet-deep)); box-shadow: 0 18px 36px -18px rgb(108 92 231 / 0.75); }
-.tile-coral { background: linear-gradient(180deg, var(--tile-coral), var(--tile-coral-deep)); box-shadow: 0 18px 36px -18px rgb(255 92 124 / 0.6); }
-.tile-blue::before, .tile-teal::before, .tile-violet::before, .tile-coral::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -40% -15% auto -15%;
-  height: 75%;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.06);
-}
+.tile-blue { background: var(--tile-blue); }
+.tile-teal { background: var(--tile-teal); }
+.tile-violet { background: var(--tile-violet); }
+.tile-coral { background: var(--tile-coral); }
 /* The evidenced range: the signal, solid. */
 .band-gold { background: var(--saffron); }
 /* A hairline rule with a vermilion tick at the start: section openers. */
@@ -374,22 +374,17 @@
   .narrow-band, .narrow-dot { animation: none; }
 }
 
-/* ── Landing (Night) ───────────────────────────────────────────────────────
-   The marketing page follows the theme like the app: deep indigo by default,
-   lavender with white cards when light is chosen. Soft violet and blue light
-   behind the hero, rounded cards lifted by light, pill eyebrows, gradient
-   tiles, and one motion: the range narrowing, answer by answer, into the
-   coral estimate. Every colour comes from the tokens. */
+/* ── Landing (Paper) ───────────────────────────────────────────────────────
+   The marketing page follows the theme like the app: warm paper and white
+   sheets, or the warm dark. Serif headlines, pill eyebrows, flat tiles, and
+   one motion: the range narrowing, answer by answer, into the coral
+   estimate. Every colour comes from the tokens. */
 .range-page {
-  background:
-    radial-gradient(70rem 46rem at 100% 0%, var(--wash-1), transparent 62%),
-    radial-gradient(56rem 40rem at 0% 26rem, var(--wash-2), transparent 60%),
-    var(--background);
-  background-repeat: no-repeat;
+  background: var(--background);
   color: var(--text);
   overflow-x: clip;
 }
-/* On the raised violet card the focus ring turns white so it stays visible. */
+/* On the ink highlight card the focus ring turns white so it stays visible. */
 .range-page .r-on-hero { --focus-ring: #ffffff; }
 
 .r-wrap {
@@ -399,24 +394,24 @@
   padding-inline: clamp(1rem, 3.4vw, 3rem);
 }
 
-/* Display sizes: heavy and tight, sentence case. Weight and family come from .display-x. */
-.r-h1 { font-size: clamp(2.75rem, 5.5vw, 5.375rem); line-height: 1.02; letter-spacing: -0.042em; }
-.r-h2 { font-size: clamp(2rem, 3.9vw, 3.625rem); line-height: 1.06; letter-spacing: -0.034em; }
-.r-h2-xl { font-size: clamp(2.25rem, 4.8vw, 4.5rem); line-height: 1.03; letter-spacing: -0.038em; }
-.r-word { font-size: clamp(2.25rem, 3.2vw, 3rem); line-height: 1; letter-spacing: -0.035em; }
+/* Display sizes: the serif, sentence case. Weight and family come from .display-x. */
+.r-h1 { font-size: clamp(2.75rem, 5.5vw, 5.375rem); line-height: 1.04; letter-spacing: -0.024em; }
+.r-h2 { font-size: clamp(2rem, 3.9vw, 3.625rem); line-height: 1.08; letter-spacing: -0.02em; }
+.r-h2-xl { font-size: clamp(2.25rem, 4.8vw, 4.5rem); line-height: 1.05; letter-spacing: -0.022em; }
+.r-word { font-size: clamp(2.25rem, 3.2vw, 3rem); line-height: 1.04; letter-spacing: -0.02em; }
 .r-h3 {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(1.25rem, 1.55vw, 1.5rem);
-  line-height: 1.22;
-  letter-spacing: -0.02em;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 :lang(ar) .r-h1 { font-size: clamp(2.625rem, 5.4vw, 5rem); line-height: 1.32; letter-spacing: 0; }
 :lang(ar) .r-h2 { font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.36; letter-spacing: 0; }
 :lang(ar) .r-h2-xl { font-size: clamp(2.25rem, 4.6vw, 4.25rem); line-height: 1.34; letter-spacing: 0; }
 :lang(ar) .r-word { font-size: clamp(2.125rem, 3vw, 2.75rem); line-height: 1.35; letter-spacing: 0; }
-:lang(ar) .r-h3 { font-size: clamp(1.3125rem, 1.6vw, 1.5625rem); line-height: 1.45; letter-spacing: 0; }
+:lang(ar) .r-h3 { font-size: clamp(1.3125rem, 1.6vw, 1.5625rem); line-height: 1.5; letter-spacing: 0; font-weight: 700; }
 
 /* Reading sizes: Arabic one step larger and looser. */
 .r-lead { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.6; }
@@ -428,7 +423,7 @@
 .r-label { font-family: var(--font-sans); font-weight: 600; font-size: 0.8125rem; line-height: 1.4; }
 :lang(ar) .r-label { font-size: 0.875rem; line-height: 1.55; }
 /* Numbers in lists and chips: tabular, Latin digits. */
-.r-index { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.r-index { font-family: var(--font-sans); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 
 /* The pill eyebrow that opens the hero and each section. */
 .r-pill {
@@ -453,10 +448,9 @@
   background: var(--accent);
   color: var(--accent-foreground);
   font-size: 0.6875rem;
-  box-shadow: 0 6px 14px -6px rgb(108 92 231 / 0.9);
 }
 
-/* Cards: soft, rounded and lifted by light, a little more on hover. */
+/* Cards: white sheets on paper, lifted barely, a little more on hover. */
 .r-card {
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -487,28 +481,11 @@
   background-color: color-mix(in srgb, var(--background) 80%, transparent);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--border) 70%, transparent), 0 18px 40px -32px rgb(6 4 30 / 0.7);
+  box-shadow: 0 1px 0 var(--border);
 }
 
-/* ── The hero: violet and blue light pooled behind the product. Physical
-   positions, so the light follows the visual to the left in Arabic. */
+/* ── The hero: Paper draws no light behind it; the product sits on the paper. */
 .r-hero { position: relative; isolation: isolate; }
-.r-hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -6rem 0 -4rem;
-  pointer-events: none;
-  background:
-    radial-gradient(38rem 30rem at 76% 38%, rgb(108 92 231 / 0.42), transparent 70%),
-    radial-gradient(26rem 22rem at 96% 82%, rgb(33 60 150 / 0.32), transparent 70%),
-    radial-gradient(30rem 22rem at 6% 6%, rgb(108 92 231 / 0.16), transparent 70%);
-  /* Fade out before the edge so the light never ends in a line. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
-}
-html:not(.dark) .r-hero::before { opacity: 0.5; }
-[dir="rtl"] .r-hero::before { transform: scaleX(-1); }
 
 /* The narrowing chart: the band reveals along the time axis, then the
    estimate lands and keeps a soft pulse. */
@@ -522,8 +499,8 @@ html:not(.dark) .r-hero::before { opacity: 0.5; }
 .r-pop { transform-box: fill-box; transform-origin: center; animation: r-pop 0.6s var(--ease-hero) 1.95s both; }
 .r-halo { transform-box: fill-box; transform-origin: center; opacity: 0; animation: r-halo 2.6s var(--ease-move) 2.5s infinite; }
 .r-rise { animation: r-rise 0.8s var(--ease-enter) calc(var(--d, 0) * 1ms) both; }
-/* The coral band glows. */
-.r-glow { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--signal) 60%, transparent)); }
+/* Kept for callers: in Paper nothing glows. */
+.r-glow { filter: none; }
 
 /* ── Arrival on scroll: sections rise in as they enter; [data-narrow]
    figures narrow their ranges. Without JavaScript, or with reduced motion,

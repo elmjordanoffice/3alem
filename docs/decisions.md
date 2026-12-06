@@ -293,3 +293,12 @@ All motion is CSS or Reanimated, uses springs and short eases, and goes still un
 - **Audit log:** a "Hiring decisions and scorecards" filter (`hire.`), and labels for the new team actions. *(Team, Hire)*
 
 **D-079: "Did you try it?"** Each lesson ends by asking you to try the idea at work ("I'll try it"), but nothing ever followed up, and reflecting on an attempt is what turns an idea into a habit. Now, on a later day within a week, Home asks once how it went (It helped, Partly, Not yet) and answers in a sentence. One at a time, never on the same day, never with a notification (D-059), and the answer stays on the phone. *(Learn)*
+
+**D-080: One look on the phone and the desktop: Paper.** The owner asked for the same theme across both apps, using the phone's. The desktop was still in Night (D-061, dark indigo with violet glows) while the phone had moved to Paper.
+- **Colours:** the web tokens (`src/styles/tokens.css`) now carry the phone's values (`mobile/src/theme/tokens.ts`): warm paper `#F6F3EE` with white sheets, ink `#1C1B22` text and actions, violet for links and focus, coral for the signal, blue and teal for data, one violet ramp for levels. The dark theme is the phone's warm dark (`#141311`, four surface levels), with paper-coloured actions. Token names stay the same, so components didn't change shape.
+- **Light follows the device** (it was dark by default). The browser's theme colour matches.
+- **Type:** page and section headlines in a serif at one weight, Fraunces 600 for Latin and Noto Naskh Arabic 700 for Arabic, as on the phone; small headings and everything else stay in Plus Jakarta Sans and Readex Pro.
+- **Flat, nothing glows:** the highlight card is flat ink, stat tiles are flat blocks with white labels, buttons are flat, and the washes, blooms, blurred chart glows and coloured shadows are gone. Sheets are lifted by a close, soft shadow (a hairline in the dark).
+- **Emails** use the same paper, ink and serif headline; the brand book's colour pages describe Paper and read their swatches from the tokens. Every text pairing is still checked for AA (`tests/unit/contrast.test.ts`).
+- **Left as is:** the logo, app tile and social images keep their colours (indigo rings, the violet-to-navy tile), which are the same on both apps. *(Brand, Design)*
+- **Fixed on the way:** Home crashed for someone who was a member of another organisation's team (the team's row is hidden from a personal workspace, so its name came back empty); Home now reads its own memberships with the team's name. *(Team)*

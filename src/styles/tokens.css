@@ -1,251 +1,255 @@
 /*
- * Aalim design tokens: "Night".
+ * Aalim design tokens: "Paper", the same look as the phone app
+ * (mobile/src/theme/tokens.ts, D-080).
  *
- * Direction (D-061, from the owner's reference): a deep indigo canvas,
- * violet as the action and highlight colour, glowing blue and teal for data,
- * and a coral signal for the estimate dot and the one call to action that
- * matters. Cards are soft, rounded and lifted with light rather than lines;
- * the raised violet card marks what to look at first. Dark is the default;
- * the light theme is the same system on lavender and white.
+ * A calm, serious tool: warm paper and ink in the light theme, a designed
+ * warm dark (four surface levels, lifted by luminance and hairlines, never by
+ * glow). Actions and the current selection are ink; the brand's violet is
+ * kept for links and focus, its coral for the mark's dot, the estimate and
+ * the few signals. Colour is content (data, skill levels, stat tiles), and
+ * the interface around it stays ink on paper. Headlines are a serif
+ * (Fraunces; Noto Naskh Arabic in Arabic), reading text Plus Jakarta Sans
+ * (Readex Pro in Arabic). Light follows the device by default.
  *
  * One source of truth for colour, shadow and light. Components use these
  * through Tailwind utilities (bg-surface, text-secondary, ...). Every
  * text/background pair is checked for WCAG AA in tests/unit/contrast.test.ts.
- * Some names are historical (saffron = the signal colour, hero-* = the raised
- * highlight card, ink = the logo ground).
+ * Some names are historical (saffron = the signal colour, hero-* = the
+ * highlight card, ink and night = the dark grounds, glow-* = kept for callers).
  */
 
 :root {
   color-scheme: light;
 
-  /* Neutrals: lavender canvas, white cards. */
-  --background: #efedfb;
+  /* Neutrals: warm paper canvas, white sheets. */
+  --background: #f6f3ee;
   --surface: #ffffff;
-  --surface-subtle: #f7f6fe;
-  --surface-sunken: #e6e3f8;
-  --border: #e1ddf5;
-  --border-strong: #c3bcec;
-  --text: #1b1840;
-  --text-secondary: #4a4575;
-  --text-tertiary: #5f5a8c;
+  --surface-subtle: #fbf9f6;
+  --surface-sunken: #eee9e1;
+  --border: #e6e0d6;
+  --border-strong: #d2cabd;
+  --text: #1c1b22;
+  --text-secondary: #57534f;
+  --text-tertiary: #6b665f;
   /* Non-text marks only: disabled icons, dividers, chart grid. */
-  --mark-muted: #a9a3d4;
+  --mark-muted: #b7afa3;
 
-  /* Accent: violet. Primary actions, current selection. */
-  --accent: #5847d6;
-  --accent-hover: #4c3bcc;
-  --accent-active: #4030b8;
+  /* Accent: ink. Primary actions, current selection. Links and focus are violet. */
+  --accent: #1c1b22;
+  --accent-hover: #34323b;
+  --accent-active: #000000;
   --accent-foreground: #ffffff;
-  --accent-subtle: #ebe8ff;
-  --accent-text: #4636c2;
-  --focus-ring: #6c5ce7;
+  --accent-subtle: #eee9e1;
+  --accent-text: #4b3bc9;
+  --focus-ring: #5847c4;
 
-  /* The signal: coral. The estimate dot, the evidence band, the one hero call to action. */
-  --signal: #d6345d;
-  --signal-hover: #c22a51;
+  /* The signal: coral. The estimate dot, the evidence band, a streak, a new mark. */
+  --signal: #c8364f;
+  --signal-hover: #b02e45;
   --signal-foreground: #ffffff;
-  --signal-subtle: #fde8ee;
+  --signal-subtle: #fbe6e8;
 
-  /* Data: glowing blue and teal (stat tiles, chart lines). */
-  --blue: #22449f;
-  --blue-deep: #172f80;
-  --teal: #12a597;
-  --teal-deep: #0b8579;
-  --teal-text: #0a7a6f;
-  /* Stat tiles: white text on each, AA at the lightest (top) stop. */
-  --tile-blue: #21409e;
-  --tile-blue-deep: #12245e;
-  --tile-teal: #0a786e;
-  --tile-teal-deep: #065850;
-  --tile-violet: #6a5ae6;
-  --tile-violet-deep: #4a3bc4;
-  --tile-coral: #cf3159;
-  --tile-coral-deep: #a3203f;
+  /* Data: blue and teal (stat tiles, chart lines). */
+  --blue: #2e5a96;
+  --blue-deep: #22477a;
+  --teal: #1d6b66;
+  --teal-deep: #155550;
+  --teal-text: #1d6b66;
+  /* Stat tiles: flat blocks of the content colours, white text AA on each. */
+  --tile-foreground: #ffffff;
+  --tile-blue: #2e5a96;
+  --tile-blue-deep: #2e5a96;
+  --tile-teal: #1d6b66;
+  --tile-teal-deep: #1d6b66;
+  --tile-violet: #5847c4;
+  --tile-violet-deep: #5847c4;
+  --tile-coral: #b5482f;
+  --tile-coral-deep: #b5482f;
 
   /* Semantic */
-  --success: #14784f;
-  --success-subtle: #e3f6ee;
+  --success: #2e6a49;
+  --success-subtle: #e3f0e7;
   --warning: #8a5600;
-  --warning-subtle: #fdf1df;
+  --warning-subtle: #f8edda;
   --critical: #b4233c;
-  --critical-subtle: #fde8ec;
-  --info: #2a5bd7;
-  --info-subtle: #e8efff;
+  --critical-subtle: #fbe6e8;
+  --info: #2e5a96;
+  --info-subtle: #e5edf7;
 
   /* Skill levels: one violet hue, light to deep. Never red/green. */
-  --level-1: #e6e3f8;
-  --level-2: #c9c3ec;
-  --level-3: #9283f2;
-  --level-4: #5847d6;
-  --level-5: #2b2273;
-  --level-1-fg: #1b1840;
-  --level-2-fg: #1b1840;
-  --level-3-fg: #1b1840;
+  --level-1: #e7e3f6;
+  --level-2: #cfc7f0;
+  --level-3: #9c8fea;
+  --level-4: #5847c4;
+  --level-5: #2e2478;
+  --level-1-fg: #1c1b22;
+  --level-2-fg: #1c1b22;
+  --level-3-fg: #1c1b22;
   --level-4-fg: #ffffff;
   --level-5-fg: #ffffff;
-  --level-empty: #e6e3f8;
+  --level-empty: #eee9e1;
 
   /* Charts: categorical, for comparing up to 4 candidates. */
-  --chart-1: #5847d6;
-  --chart-2: #22449f;
-  --chart-3: #12a597;
-  --chart-4: #d6345d;
-  --chart-grid: #e6e3f8;
+  --chart-1: #1c1b22;
+  --chart-2: #2e5a96;
+  --chart-3: #1d6b66;
+  --chart-4: #b5482f;
+  --chart-grid: #eee9e1;
 
-  /* Ink: the logo ground, the marketing page. */
-  --ink: #1b1840;
-  --ink-raised: #26224f;
+  /* Ink: the logo ground and the dark bands of the marketing page. */
+  --ink: #1c1b22;
+  --ink-raised: #2a2830;
   --ink-foreground: #ffffff;
-  --ink-secondary: #bdb8e3;
-  /* Evidence: the person's own words, highlighted. Never decoration. */
-  --highlight: #ddd7ff;
-  --highlight-foreground: #1b1840;
+  --ink-secondary: #d6d0c6;
+  /* Evidence: the person's own words, marked like a highlighter on paper. Never decoration. */
+  --highlight: #f6e5a8;
+  --highlight-foreground: #1c1b22;
   /* Range bands and the estimate dot: the signal. */
-  --saffron: #e8436b;
+  --saffron: #e84d68;
   --saffron-light: #ff5c7c;
 
-  /* The raised highlight card: violet, lit from above. */
-  --hero-from: #5847d6;
-  --hero-via: #5040ce;
-  --hero-to: #4836c4;
+  /* The highlight card: flat ink. */
+  --hero-from: #232129;
+  --hero-via: #232129;
+  --hero-to: #232129;
   --hero-foreground: #ffffff;
-  --hero-secondary: #e3dfff;
+  --hero-secondary: #d6d0c6;
 
-  /* App chrome: a white floating rail, the active item a violet circle. */
+  /* App chrome: a white rail, the current item ink. */
   --sidebar: #ffffff;
-  --sidebar-raised: #f7f6fe;
-  --sidebar-active: #5847d6;
-  --sidebar-foreground: #1b1840;
-  --sidebar-secondary: #4a4575;
-  --sidebar-tertiary: #5f5a8c;
+  --sidebar-raised: #fbf9f6;
+  --sidebar-active: #1c1b22;
+  --sidebar-foreground: #1c1b22;
+  --sidebar-secondary: #57534f;
+  --sidebar-tertiary: #6b665f;
   --sidebar-accent: #ffffff;
-  --sidebar-border: #e1ddf5;
+  --sidebar-border: #e6e0d6;
 
-  --wash-1: rgb(108 92 231 / 0.1);
-  --wash-2: rgb(33 60 150 / 0.06);
+  /* Paper has no washes or glows; kept transparent for callers. */
+  --wash-1: rgb(0 0 0 / 0);
+  --wash-2: rgb(0 0 0 / 0);
+  --glow-indigo: #5847c4;
+  --glow-lavender: #cfc7f0;
+  /* The marketing page's dark bands. */
+  --night: #1c1b22;
+  --night-raised: #2a2830;
 
-  --glow-indigo: #6c5ce7;
-  --glow-lavender: #b8adf7;
-  /* The marketing page's ground. */
-  --night: #141235;
-  --night-raised: #221e4a;
-
-  --shadow-popover: 0 0 0 1px rgb(27 24 64 / 0.06), 0 24px 48px -18px rgb(43 31 122 / 0.35);
-  /* The raised card glows violet. */
-  --shadow-raised: 0 26px 50px -22px rgb(88 71 214 / 0.55);
-  /* Cards: lifted with soft light, no lines. */
-  --shadow-card: 0 1px 2px rgb(27 24 64 / 0.04), 0 14px 32px -20px rgb(43 31 122 / 0.28);
-  --shadow-card-hover: 0 1px 2px rgb(27 24 64 / 0.05), 0 22px 44px -22px rgb(43 31 122 / 0.4);
-  --shadow-window: 0 0 0 1px rgb(27 24 64 / 0.06), 0 40px 80px -36px rgb(43 31 122 / 0.5);
-  --overlay: rgb(20 18 53 / 0.55);
+  /* Lift: barely. A white sheet on warm paper with a close, soft shadow. */
+  --shadow-popover: 0 0 0 1px rgb(28 27 34 / 0.06), 0 20px 44px -18px rgb(59 47 30 / 0.28);
+  --shadow-raised: 0 0 0 1px rgb(28 27 34 / 0.05), 0 18px 40px -20px rgb(59 47 30 / 0.3);
+  --shadow-card: 0 1px 2px rgb(59 47 30 / 0.06), 0 0 0 1px rgb(59 47 30 / 0.04);
+  --shadow-card-hover: 0 1px 2px rgb(59 47 30 / 0.06), 0 0 0 1px rgb(59 47 30 / 0.05), 0 14px 30px -18px rgb(59 47 30 / 0.24);
+  --shadow-window: 0 0 0 1px rgb(28 27 34 / 0.06), 0 40px 80px -36px rgb(59 47 30 / 0.35);
+  --overlay: rgb(28 27 34 / 0.5);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Neutrals: deep indigo canvas, raised indigo cards. */
-  --background: #1b1840;
-  --surface: #26224f;
-  --surface-subtle: #2c2858;
-  --surface-sunken: #141233;
-  --border: #332e66;
-  --border-strong: #4a4485;
-  --text: #ffffff;
-  --text-secondary: #bdb8e3;
-  --text-tertiary: #a09bcb;
-  --mark-muted: #5a548f;
+  /* Neutrals: a warm dark, four surface levels. */
+  --background: #141311;
+  --surface: #1e1c19;
+  --surface-subtle: #26231f;
+  --surface-sunken: #0e0d0c;
+  --border: #2e2b26;
+  --border-strong: #433e37;
+  --text: #f2eee6;
+  --text-secondary: #b8b1a5;
+  --text-tertiary: #9e978b;
+  --mark-muted: #5c564d;
 
-  --accent: #6c5ce7;
-  --accent-hover: #6251de;
-  --accent-active: #5847d6;
-  --accent-foreground: #ffffff;
-  --accent-subtle: #342e72;
+  --accent: #f2eee6;
+  --accent-hover: #ffffff;
+  --accent-active: #ffffff;
+  --accent-foreground: #141311;
+  --accent-subtle: #2c2925;
   --accent-text: #b3a8ff;
-  --focus-ring: #a99dff;
+  --focus-ring: #b3a8ff;
 
-  --signal: #ff5c7c;
-  --signal-hover: #ff7590;
-  --signal-foreground: #1b1840;
-  --signal-subtle: #3e1f40;
+  --signal: #ff7a8a;
+  --signal-hover: #ff8a99;
+  --signal-foreground: #141311;
+  --signal-subtle: #3a2224;
 
-  --blue: #3558c4;
-  --blue-deep: #1f3d9e;
-  --teal: #25c6b6;
-  --teal-deep: #119c90;
-  --teal-text: #5fe0d2;
-  /* Stat tiles: white text on each, AA at the lightest (top) stop. */
-  --tile-blue: #21409e;
-  --tile-blue-deep: #12245e;
-  --tile-teal: #0a786e;
-  --tile-teal-deep: #065850;
-  --tile-violet: #6a5ae6;
-  --tile-violet-deep: #4a3bc4;
-  --tile-coral: #cf3159;
-  --tile-coral-deep: #a3203f;
+  --blue: #8fb2e6;
+  --blue-deep: #2e5a96;
+  --teal: #6fcbc3;
+  --teal-deep: #3fa39a;
+  --teal-text: #6fcbc3;
+  /* Stat tiles: the same flat blocks, white text AA on each. */
+  --tile-foreground: #ffffff;
+  --tile-blue: #2e5a96;
+  --tile-blue-deep: #2e5a96;
+  --tile-teal: #1d6b66;
+  --tile-teal-deep: #1d6b66;
+  --tile-violet: #5847c4;
+  --tile-violet-deep: #5847c4;
+  --tile-coral: #b5482f;
+  --tile-coral-deep: #b5482f;
 
-  --success: #4ade9b;
-  --success-subtle: #173a35;
-  --warning: #ffc562;
-  --warning-subtle: #3a3020;
+  --success: #86c7a2;
+  --success-subtle: #1c2b22;
+  --warning: #e2b35e;
+  --warning-subtle: #2e2618;
   --critical: #ff8a96;
-  --critical-subtle: #3e1f36;
-  --info: #82adff;
-  --info-subtle: #1e2a5e;
+  --critical-subtle: #3a2224;
+  --info: #8fb2e6;
+  --info-subtle: #1c2533;
 
-  --level-1: #36306e;
-  --level-2: #4c43a0;
-  --level-3: #6c5ce7;
-  --level-4: #a497ff;
-  --level-5: #d9d3ff;
-  --level-1-fg: #ffffff;
+  --level-1: #2c2925;
+  --level-2: #3f3870;
+  --level-3: #6a5bd6;
+  --level-4: #b3a8ff;
+  --level-5: #e2ddff;
+  --level-1-fg: #f2eee6;
   --level-2-fg: #ffffff;
   --level-3-fg: #ffffff;
-  --level-4-fg: #1b1840;
-  --level-5-fg: #1b1840;
-  --level-empty: #2f2a5e;
+  --level-4-fg: #141311;
+  --level-5-fg: #141311;
+  --level-empty: #2c2925;
 
-  --chart-1: #8b7cff;
-  --chart-2: #5874cc;
-  --chart-3: #25c6b6;
-  --chart-4: #ff5c7c;
-  --chart-grid: #2f2a5e;
+  --chart-1: #f2eee6;
+  --chart-2: #8fb2e6;
+  --chart-3: #6fcbc3;
+  --chart-4: #e8907c;
+  --chart-grid: #2e2b26;
 
-  --ink: #141233;
-  --ink-raised: #221e4a;
-  --ink-foreground: #ffffff;
-  --ink-secondary: #bdb8e3;
-  --highlight: #4a3ea8;
-  --highlight-foreground: #ffffff;
-  --saffron: #ff5c7c;
-  --saffron-light: #ff8aa0;
+  --ink: #0e0d0c;
+  --ink-raised: #26231f;
+  --ink-foreground: #f2eee6;
+  --ink-secondary: #c2bbaf;
+  --highlight: #4d4020;
+  --highlight-foreground: #f2eee6;
+  --saffron: #ff7a8a;
+  --saffron-light: #ff9aa6;
 
-  --hero-from: #5847d6;
-  --hero-via: #5040ce;
-  --hero-to: #4836c4;
-  --hero-foreground: #ffffff;
-  --hero-secondary: #e3dfff;
+  --hero-from: #2c2925;
+  --hero-via: #2c2925;
+  --hero-to: #2c2925;
+  --hero-foreground: #f2eee6;
+  --hero-secondary: #c2bbaf;
 
-  --sidebar: #221e4a;
-  --sidebar-raised: #2a2658;
-  --sidebar-active: #6c5ce7;
-  --sidebar-foreground: #ffffff;
-  --sidebar-secondary: #bdb8e3;
-  --sidebar-tertiary: #a09bcb;
-  --sidebar-accent: #ffffff;
-  --sidebar-border: #2f2a5e;
+  --sidebar: #1e1c19;
+  --sidebar-raised: #26231f;
+  --sidebar-active: #f2eee6;
+  --sidebar-foreground: #f2eee6;
+  --sidebar-secondary: #b8b1a5;
+  --sidebar-tertiary: #9e978b;
+  --sidebar-accent: #141311;
+  --sidebar-border: #2e2b26;
 
-  --wash-1: rgb(108 92 231 / 0.18);
-  --wash-2: rgb(33 60 150 / 0.14);
+  --wash-1: rgb(0 0 0 / 0);
+  --wash-2: rgb(0 0 0 / 0);
+  --glow-indigo: #b3a8ff;
+  --glow-lavender: #3f3870;
+  --night: #0e0d0c;
+  --night-raised: #26231f;
 
-  --glow-indigo: #6c5ce7;
-  --glow-lavender: #8b7cff;
-  --night: #141235;
-  --night-raised: #221e4a;
-
-  --shadow-popover: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -18px rgb(6 4 30 / 0.8);
-  --shadow-raised: 0 26px 54px -22px rgb(108 92 231 / 0.65);
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 18px 40px -26px rgb(6 4 30 / 0.85);
-  --shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 24px 48px -24px rgb(6 4 30 / 0.95);
-  --shadow-window: 0 0 0 1px rgb(255 255 255 / 0.06), 0 40px 80px -36px rgb(6 4 30 / 0.9);
-  --overlay: rgb(10 8 30 / 0.7);
+  /* In the dark, a lighter surface and a hairline; shadows don't read here. */
+  --shadow-popover: 0 0 0 1px rgb(255 255 255 / 0.07), 0 20px 44px -18px rgb(0 0 0 / 0.75);
+  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 40px -20px rgb(0 0 0 / 0.7);
+  --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  --shadow-card-hover: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  --shadow-window: 0 0 0 1px rgb(255 255 255 / 0.07), 0 40px 80px -36px rgb(0 0 0 / 0.9);
+  --overlay: rgb(0 0 0 / 0.6);
 }

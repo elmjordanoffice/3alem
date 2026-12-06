@@ -42,10 +42,10 @@ export const DOMAIN_ICON: Record<string, LucideIcon> = {
 
 /** Glowing orb colours, in the order skill tiles use them. */
 const ORBS = [
-  "bg-[radial-gradient(circle_at_32%_28%,#7ff0e3,#25c6b6_45%,#0f8f84)] shadow-[0_18px_34px_-12px_#25c6b6]",
-  "bg-[radial-gradient(circle_at_32%_28%,#ffb3c2,#ff5c7c_45%,#c22a51)] shadow-[0_18px_34px_-12px_#ff5c7c]",
-  "bg-[radial-gradient(circle_at_32%_28%,#93a6e8,#2f4fb8_45%,#142966)] shadow-[0_18px_34px_-12px_#2f4fb8]",
-  "bg-[radial-gradient(circle_at_32%_28%,#d8d1ff,#8b7cff_45%,#5847d6)] shadow-[0_18px_34px_-12px_#8b7cff]",
+  "bg-[var(--tile-teal)]",
+  "bg-[var(--tile-coral)]",
+  "bg-[var(--tile-blue)]",
+  "bg-[var(--tile-violet)]",
 ];
 
 function SectionTitle({ id, children, aside }: { id: string; children: React.ReactNode; aside?: React.ReactNode }) {
@@ -78,7 +78,7 @@ function GlowRing({ done, target, size = 156, label }: { done: number; target: n
         <defs>
           <linearGradient id={`ring-${id}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="var(--teal)" />
-            <stop offset="100%" stopColor="var(--chart-1)" />
+            <stop offset="100%" stopColor="var(--teal)" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--level-empty)" strokeWidth={stroke} />
@@ -94,7 +94,6 @@ function GlowRing({ done, target, size = 156, label }: { done: number; target: n
           strokeDasharray={c}
           strokeDashoffset={c * (1 - shown)}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ filter: "drop-shadow(0 0 8px var(--chart-1))" }}
         />
         {done > 0 ? (
           <circle
@@ -145,14 +144,14 @@ export function WeekCard({
           <GlowRing done={m.week.done} target={m.week.target} label={weekText} />
           <dl className="grid min-w-0 flex-1 gap-5">
             <div className="flex gap-3">
-              <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--chart-1)] shadow-[0_0_10px_var(--chart-1)]" aria-hidden />
+              <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--chart-1)]" aria-hidden />
               <div className="min-w-0">
                 <dt className="text-sm text-secondary">{t("bestLevel")}</dt>
                 <dd className="mt-0.5 text-xl font-bold tracking-[-0.01em] text-text">{bestThisWeek ? tl(String(Math.round(bestThisWeek))) : t("noneYet")}</dd>
               </div>
             </div>
             <div className="flex gap-3">
-              <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-teal shadow-[0_0_10px_var(--teal)]" aria-hidden />
+              <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-teal" aria-hidden />
               <div className="min-w-0">
                 <dt className="text-sm text-secondary">{tc("title")}</dt>
                 <dd className="mt-0.5">
@@ -227,7 +226,7 @@ export function RepTiles({ tiles, why }: { tiles: RepTile[]; why?: string | null
                         key={v}
                         className={cn(
                           "w-2.5 rounded-full",
-                          v <= Math.round(tile.level!) ? (hero ? "bg-white" : "bg-teal shadow-[0_0_8px_var(--teal)]") : hero ? "bg-white/20" : "bg-level-empty",
+                          v <= Math.round(tile.level!) ? (hero ? "bg-white" : "bg-teal") : hero ? "bg-white/20" : "bg-level-empty",
                         )}
                         style={{ height: `${8 + v * 4}px` }}
                       />
@@ -247,7 +246,7 @@ export function RepTiles({ tiles, why }: { tiles: RepTile[]; why?: string | null
                     size="sm"
                     onClick={() => go(tile.skillKey)}
                     loading={busy}
-                    className="mx-auto mt-3 rounded-full bg-white px-5 text-accent shadow-[0_10px_24px_-10px_rgb(0_0_0/0.5)] hover:bg-white/90"
+                    className="mx-auto mt-3 rounded-full bg-white px-5 text-[#1c1b22] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.5)] hover:bg-white/90"
                   >
                     {!busy ? <Play aria-hidden /> : null}
                     {t("start")}
@@ -294,7 +293,7 @@ export function GrowthChart({ weeks, daily = false }: { weeks: GrowthWeek[]; dai
         aside={
           <ul className="flex items-center gap-4 text-sm" aria-hidden>
             <li className="flex items-center gap-2 font-medium text-teal-text"><span className="size-2.5 rounded-full bg-teal" />{t("legendSessions")}</li>
-            <li className="flex items-center gap-2 font-medium text-accent-text"><span className="size-2.5 rounded-full bg-[var(--chart-1)]" />{t("legendBest")}</li>
+            <li className="flex items-center gap-2 font-medium text-text"><span className="size-2.5 rounded-full bg-[var(--chart-1)]" />{t("legendBest")}</li>
           </ul>
         }
       >
@@ -306,8 +305,8 @@ export function GrowthChart({ weeks, daily = false }: { weeks: GrowthWeek[]; dai
             <ComposedChart data={weeks} margin={{ top: 10, right: 8, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id={`best-${id}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.55} />
-                  <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.12} />
+                  <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="4 6" vertical={false} />
@@ -349,7 +348,6 @@ export function GrowthChart({ weeks, daily = false }: { weeks: GrowthWeek[]; dai
                 connectNulls
                 dot={false}
                 activeDot={{ r: 7, fill: "#fff", stroke: "var(--chart-1)", strokeWidth: 3 }}
-                style={{ filter: "drop-shadow(0 8px 14px var(--chart-1))" }}
                 isAnimationActive={false}
               />
               <Line
@@ -360,7 +358,6 @@ export function GrowthChart({ weeks, daily = false }: { weeks: GrowthWeek[]; dai
                 strokeWidth={2.5}
                 dot={false}
                 activeDot={{ r: 5, fill: "var(--teal)", stroke: "var(--surface)", strokeWidth: 2 }}
-                style={{ filter: "drop-shadow(0 6px 10px var(--teal))" }}
                 isAnimationActive={false}
               />
             </ComposedChart>
@@ -425,7 +422,7 @@ export function StreakCollection({
               <span
                 className={cn(
                   "grid size-9 place-items-center rounded-full",
-                  d.state === "done" && "bg-accent text-accent-foreground shadow-[0_6px_16px_-6px_var(--accent)]",
+                  d.state === "done" && "bg-accent text-accent-foreground",
                   d.state === "rest" && "bg-surface-sunken text-secondary",
                   d.state === "missed" && "bg-surface-subtle",
                   d.state === "today" && "ring-2 ring-inset ring-signal",

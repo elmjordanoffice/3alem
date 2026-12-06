@@ -28,7 +28,7 @@ export function UsageRing({ used, allowance }: { used: number; allowance: number
         <defs>
           <linearGradient id={`use-${id}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="100%" stopColor="#c9c1ff" />
+            <stop offset="100%" stopColor="#d6d0c6" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth={stroke} />
@@ -45,7 +45,7 @@ export function UsageRing({ used, allowance }: { used: number; allowance: number
             strokeDasharray={c}
             strokeDashoffset={c * (1 - shown)}
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
-            style={{ filter: "drop-shadow(0 0 8px rgb(255 255 255 / 0.45))", opacity: used > 0 ? 1 : 0 }}
+            style={{ opacity: used > 0 ? 1 : 0 }}
           />
         ) : null}
       </svg>

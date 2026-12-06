@@ -31,7 +31,7 @@ export function LogoTile({ className, animated = false }: { className?: string; 
   return (
     <span
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-[30%] bg-[linear-gradient(140deg,#7564ee,#1e2f86)] text-white shadow-[0_10px_24px_-8px_rgb(91_76_214/0.75),inset_0_1px_0_rgb(255_255_255/0.22)]",
+        "grid size-9 shrink-0 place-items-center rounded-[30%] bg-[linear-gradient(140deg,#7564ee,#1e2f86)] text-white shadow-[0_1px_2px_rgb(30_47_134/0.25),inset_0_1px_0_rgb(255_255_255/0.22)]",
         className,
       )}
       aria-hidden

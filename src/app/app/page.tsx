@@ -6,6 +6,7 @@ import { requireViewer, viewerCan, tenantOf, type Viewer } from "@/lib/auth/sess
 import { homeOverview, type HomeOverview } from "@/lib/hire/recruiter";
 import { nextActions, type NextAction } from "@/lib/hire/next-actions";
 import { getGrowProfile } from "@/lib/grow/profile";
+import { myTeamCards } from "@/lib/team";
 import { withTenant } from "@/lib/db";
 import { formatNumber } from "@/lib/i18n/format";
 import { PageContainer } from "@/components/app/page-header";
@@ -56,7 +57,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   const teams = org && viewerCan(viewer, "team.view")
     ? await withTenant(tenantOf(viewer), (tx) => tx.team.findMany({ select: { id: true, name: true, members: { select: { status: true } } }, orderBy: { createdAt: "asc" }, take: 4 }))
     : [];
-  const teamMemberships = await withTenant({ userId: viewer.user.id }, (tx) => tx.teamMember.findMany({ where: { userId: viewer.user.id, status: { in: ["CONSENTED", "ASSESSED"] } }, include: { team: { select: { name: true } } } }));
+  // The team belongs to its organisation's tenant, which a member may not share: read the person's own rows.
+  const teamMemberships = await myTeamCards(viewer.user.id);
   const grow = await getGrowProfile(viewer.user.id);
 
   const summary = overview
@@ -128,7 +130,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           key={m.id}
           tone="info"
           className="mb-6"
-          title={t("teamCard.title", { team: m.team.name })}
+          title={t("teamCard.title", { team: m.team })}
           action={
             m.sessionId ? (
               <Button asChild size="sm" variant="secondary">

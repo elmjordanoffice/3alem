@@ -9,11 +9,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /** Night: violet, lit from above, with a soft glow. */
+        /** Paper: flat ink (paper on ink in the dark), as on the phone. */
         primary:
-          "bg-accent text-accent-foreground font-semibold shadow-[0_12px_26px_-12px_rgb(108_92_231/0.8),inset_0_1px_0_rgb(255_255_255/0.18)] hover:bg-accent-hover active:scale-[0.98] active:bg-accent-active disabled:bg-surface-sunken disabled:text-tertiary disabled:opacity-100 disabled:shadow-none",
-        /** The signal: one per screen at most (the hero call to action). Coral, glowing. */
-        signal: "bg-[var(--signal)] text-[var(--signal-foreground)] hover:bg-[var(--signal-hover)] active:scale-[0.98] font-semibold shadow-[0_12px_26px_-12px_rgb(255_92_124/0.8)]",
+          "bg-accent text-accent-foreground font-semibold hover:bg-accent-hover active:scale-[0.98] active:bg-accent-active disabled:bg-surface-sunken disabled:text-tertiary disabled:opacity-100",
+        /** The signal: one per screen at most (the hero call to action). Flat coral. */
+        signal: "bg-[var(--signal)] text-[var(--signal-foreground)] hover:bg-[var(--signal-hover)] active:scale-[0.98] font-semibold",
         secondary:
           "bg-surface-subtle text-text shadow-[inset_0_0_0_1px_var(--border-strong)] hover:bg-surface hover:shadow-[inset_0_0_0_1px_var(--accent-text)] active:bg-surface-sunken",
         ghost: "text-secondary hover:bg-surface-subtle hover:text-text active:bg-surface-sunken",

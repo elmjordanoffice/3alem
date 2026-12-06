@@ -24,7 +24,7 @@ export function ActivityChart({ days }: { days: { day: string; finished: number;
       <div className="mb-4 flex min-h-9 items-center justify-between gap-4">
         <h2 id="activity-h" className="text-xl font-bold tracking-[-0.015em] text-text">{t("title")}</h2>
         <ul className="flex items-center gap-4 text-sm" aria-hidden>
-          <li className="flex items-center gap-2 font-medium text-accent-text"><span className="size-2.5 rounded-full bg-[var(--chart-1)]" />{t("finished")}</li>
+          <li className="flex items-center gap-2 font-medium text-text"><span className="size-2.5 rounded-full bg-[var(--chart-1)]" />{t("finished")}</li>
           <li className="flex items-center gap-2 font-medium text-teal-text"><span className="size-2.5 rounded-full bg-teal" />{t("decided")}</li>
         </ul>
       </div>
@@ -34,8 +34,8 @@ export function ActivityChart({ days }: { days: { day: string; finished: number;
             <ComposedChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id={`act-${id}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.5} />
-                  <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.12} />
+                  <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="4 6" vertical={false} />
@@ -55,8 +55,8 @@ export function ActivityChart({ days }: { days: { day: string; finished: number;
                   );
                 }}
               />
-              <Area type="monotone" dataKey="finished" stroke="var(--chart-1)" strokeWidth={3} fill={`url(#act-${id})`} dot={false} activeDot={{ r: 6, fill: "#fff", stroke: "var(--chart-1)", strokeWidth: 3 }} style={{ filter: "drop-shadow(0 8px 14px var(--chart-1))" }} isAnimationActive={false} />
-              <Line type="monotone" dataKey="decided" stroke="var(--teal)" strokeWidth={2.5} dot={false} activeDot={{ r: 5, fill: "var(--teal)", stroke: "var(--surface)", strokeWidth: 2 }} style={{ filter: "drop-shadow(0 6px 10px var(--teal))" }} isAnimationActive={false} />
+              <Area type="monotone" dataKey="finished" stroke="var(--chart-1)" strokeWidth={3} fill={`url(#act-${id})`} dot={false} activeDot={{ r: 6, fill: "#fff", stroke: "var(--chart-1)", strokeWidth: 3 }} isAnimationActive={false} />
+              <Line type="monotone" dataKey="decided" stroke="var(--teal)" strokeWidth={2.5} dot={false} activeDot={{ r: 5, fill: "var(--teal)", stroke: "var(--surface)", strokeWidth: 2 }} isAnimationActive={false} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>

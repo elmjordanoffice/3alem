@@ -28,8 +28,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <p className="display-x max-w-lg text-[2.6rem] xl:text-[3.1rem]">{t("title")}</p>
         {/* The mark at billboard scale: the rings close in on the point, then keep finding focus. */}
         <div className="relative mx-auto grid place-items-center">
-          <span className="absolute size-56 rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.18),transparent_68%)] blur-xl" aria-hidden />
-          <LogoMark animated className="relative size-52 text-white [filter:drop-shadow(0_24px_40px_rgb(20_18_60/0.45))]" />
+          <LogoMark animated className="relative size-52 text-white" />
         </div>
         <figure className="max-w-md">
           <blockquote className="text-[15px] leading-relaxed text-hero-foreground" dir="auto">

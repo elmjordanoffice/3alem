@@ -48,7 +48,7 @@ export default async function TeamsPage() {
                   </span>
                   <svg viewBox="0 0 56 56" className="size-14 shrink-0" aria-hidden>
                     <circle cx="28" cy="28" r={r} fill="none" stroke="var(--level-empty)" strokeWidth="6" />
-                    <circle cx="28" cy="28" r={r} fill="none" stroke="var(--teal)" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 28 28)" style={{ filter: "drop-shadow(0 0 6px var(--teal))" }} />
+                    <circle cx="28" cy="28" r={r} fill="none" stroke="var(--teal)" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 28 28)" />
                   </svg>
                   <ArrowRight className="size-4 shrink-0 text-tertiary transition-transform group-hover:translate-x-0.5 flip-rtl" aria-hidden />
                 </Link>

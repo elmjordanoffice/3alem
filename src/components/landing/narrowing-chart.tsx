@@ -59,35 +59,30 @@ export function NarrowingChart({ rtl, id, labels }: { rtl: boolean; id: string; 
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible">
           <defs>
             <linearGradient id={`${id}-band`} gradientUnits="userSpaceOnUse" x1={X(X0)} y1="0" x2={X(X1)} y2="0">
-              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.16} />
-              <stop offset="55%" stopColor="var(--chart-1)" stopOpacity={0.42} />
-              <stop offset="100%" stopColor="var(--signal)" stopOpacity={0.62} />
+              <stop offset="0%" stopColor="var(--chart-2)" stopOpacity={0.08} />
+              <stop offset="55%" stopColor="var(--chart-2)" stopOpacity={0.16} />
+              <stop offset="100%" stopColor="var(--signal)" stopOpacity={0.32} />
             </linearGradient>
             <linearGradient id={`${id}-edge`} gradientUnits="userSpaceOnUse" x1={X(X0)} y1="0" x2={X(X1)} y2="0">
-              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.35} />
+              <stop offset="0%" stopColor="var(--chart-2)" stopOpacity={0.4} />
               <stop offset="100%" stopColor="var(--signal)" stopOpacity={0.9} />
             </linearGradient>
-            <filter id={`${id}-blur`} x="-20%" y="-40%" width="140%" height="180%">
-              <feGaussianBlur stdDeviation="12" />
-            </filter>
           </defs>
           {/* Grid: one line per level, solid at the ends of the scale */}
           {[1, 2, 3, 4, 5].map((l) => (
             <line key={l} x1={X(X0)} x2={X(X1)} y1={yAt(l)} y2={yAt(l)} stroke="var(--chart-grid)" strokeWidth={1} strokeDasharray={l === 1 || l === 5 ? undefined : "4 6"} />
           ))}
           <g className="r-reveal">
-            <path d={area} fill={`url(#${id}-band)`} filter={`url(#${id}-blur)`} opacity={0.85} />
             <path d={area} fill={`url(#${id}-band)`} />
             <path d={curve(upper)} fill="none" stroke={`url(#${id}-edge)`} strokeWidth={1.5} />
             <path d={curve(lower)} fill="none" stroke={`url(#${id}-edge)`} strokeWidth={1.5} />
-            <path d={curve(est)} fill="none" stroke="var(--accent)" strokeWidth={6} strokeLinecap="round" opacity={0.45} filter={`url(#${id}-blur)`} />
             <path d={curve(est)} fill="none" stroke="var(--text)" strokeWidth={2.25} strokeLinecap="round" />
             {est.slice(0, -1).map(([x, y]) => (
               <circle key={x} cx={x} cy={y} r={4} fill="var(--surface)" stroke="var(--text)" strokeWidth={2} />
             ))}
           </g>
           <circle className="r-halo" cx={end[0]} cy={end[1]} r={8} fill="var(--signal)" />
-          <circle className="r-pop" cx={end[0]} cy={end[1]} r={7.5} fill="var(--signal)" stroke="var(--surface)" strokeWidth={3} style={{ filter: "drop-shadow(0 0 8px var(--signal))" }} />
+          <circle className="r-pop" cx={end[0]} cy={end[1]} r={7.5} fill="var(--signal)" stroke="var(--surface)" strokeWidth={3} />
         </svg>
         {/* Level numbers on the start side; the scale's words at the far end, where the band has narrowed away. */}
         {[1, 2, 3, 4, 5].map((l) => (

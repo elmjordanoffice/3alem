@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { contrastRatio } from "@/lib/contrast";
 import { publicRobots } from "@/lib/legal";
 import { cn } from "@/lib/utils";
-import { CORAL, ClearSpace, CoverMark, FocusFigure, INDIGO, LockupArt, Mark, MarkConstruction, NarrowingFigure, SceneCover, Sweep, WHITE, WordmarkGuides, WordmarkShape } from "./figures";
+import { CORAL, ClearSpace, CoverMark, FocusFigure, INDIGO, INK, LockupArt, Mark, MarkConstruction, NarrowingFigure, SceneCover, Sweep, WHITE, WordmarkGuides, WordmarkShape } from "./figures";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("brandbook");
@@ -30,12 +30,12 @@ const READEX: CSSProperties = { fontFamily: '"Readex Pro Variable", sans-serif' 
 
 /** Artboards: fixed brand grounds that never follow the theme, like a printed page. */
 const BOARD = {
-  white: "bg-white text-[#1b1840] ring-1 ring-inset ring-[#e1ddf5]",
-  lavender: "bg-[#efedfb] text-[#1b1840] ring-1 ring-inset ring-[#e1ddf5]",
-  night: "bg-[#141235] bg-[radial-gradient(90%_80%_at_85%_0%,rgb(108_92_231/0.35),transparent_70%)] text-white dark:ring-1 dark:ring-inset dark:ring-white/10",
-  coral: "bg-[#ff5c7c] text-[#1b1840]",
+  white: "bg-white text-[#1c1b22] ring-1 ring-inset ring-[#e6e0d6]",
+  lavender: "bg-[#f6f3ee] text-[#1c1b22] ring-1 ring-inset ring-[#e6e0d6]",
+  night: "bg-[#1c1b22] text-white dark:ring-1 dark:ring-inset dark:ring-white/10",
+  coral: "bg-[#ff5c7c] text-[#1c1b22]",
   /** A stand-in for a busy photograph, for the misuse example. */
-  busy: "bg-[#c9a27e] bg-[radial-gradient(40%_55%_at_20%_30%,#f4d35e,transparent),radial-gradient(45%_60%_at_80%_20%,#3a7d44,transparent),radial-gradient(50%_60%_at_60%_90%,#6b2d5c,transparent),repeating-linear-gradient(115deg,rgb(255_255_255/0.28)_0_6px,transparent_6px_14px)] text-[#1b1840]",
+  busy: "bg-[#c9a27e] bg-[radial-gradient(40%_55%_at_20%_30%,#f4d35e,transparent),radial-gradient(45%_60%_at_80%_20%,#3a7d44,transparent),radial-gradient(50%_60%_at_60%_90%,#6b2d5c,transparent),repeating-linear-gradient(115deg,rgb(255_255_255/0.28)_0_6px,transparent_6px_14px)] text-[#1c1b22]",
 } as const;
 
 function Board({ tone = "white", className, children }: { tone?: keyof typeof BOARD; className?: string; children: ReactNode }) {
@@ -61,8 +61,8 @@ function fileSize(href: string) {
 /** The two token blocks, read from the product's own token file so the swatches can't drift. */
 type Tokens = Record<string, string>;
 const FALLBACK: { light: Tokens; dark: Tokens } = {
-  light: { background: "#efedfb", surface: "#ffffff", "surface-sunken": "#e6e3f8", text: "#1b1840", "text-secondary": "#4a4575", "text-tertiary": "#5f5a8c", accent: "#5847d6", "accent-text": "#4636c2", signal: "#d6345d", blue: "#2f6bff", teal: "#12a597", highlight: "#ddd7ff", "level-1": "#e6e3f8", "level-2": "#c9c3ec", "level-3": "#9283f2", "level-4": "#5847d6", "level-5": "#2b2273", "level-1-fg": "#1b1840", "level-2-fg": "#1b1840", "level-3-fg": "#1b1840", "level-4-fg": "#ffffff", "level-5-fg": "#ffffff", "chart-1": "#5847d6", "chart-2": "#22449f", "chart-3": "#12a597", "chart-4": "#d6345d" },
-  dark: { background: "#1b1840", surface: "#26224f", "surface-sunken": "#141233", text: "#ffffff", "text-secondary": "#bdb8e3", "text-tertiary": "#a09bcb", accent: "#6c5ce7", "accent-text": "#b3a8ff", signal: "#ff5c7c", blue: "#3b78ff", teal: "#25c6b6", highlight: "#4a3ea8", "level-1": "#36306e", "level-2": "#4c43a0", "level-3": "#6c5ce7", "level-4": "#a497ff", "level-5": "#d9d3ff", "level-1-fg": "#ffffff", "level-2-fg": "#ffffff", "level-3-fg": "#ffffff", "level-4-fg": "#1b1840", "level-5-fg": "#1b1840", "chart-1": "#8b7cff", "chart-2": "#5874cc", "chart-3": "#25c6b6", "chart-4": "#ff5c7c" },
+  light: { background: "#f6f3ee", surface: "#ffffff", "surface-sunken": "#eee9e1", text: "#1c1b22", "text-secondary": "#57534f", "text-tertiary": "#6b665f", accent: "#1c1b22", "accent-text": "#4b3bc9", signal: "#c8364f", blue: "#2e5a96", teal: "#1d6b66", highlight: "#f6e5a8", "level-1": "#e7e3f6", "level-2": "#cfc7f0", "level-3": "#9c8fea", "level-4": "#5847c4", "level-5": "#2e2478", "level-1-fg": "#1c1b22", "level-2-fg": "#1c1b22", "level-3-fg": "#1c1b22", "level-4-fg": "#ffffff", "level-5-fg": "#ffffff", "chart-1": "#1c1b22", "chart-2": "#2e5a96", "chart-3": "#1d6b66", "chart-4": "#b5482f" },
+  dark: { background: "#141311", surface: "#1e1c19", "surface-sunken": "#0e0d0c", text: "#f2eee6", "text-secondary": "#b8b1a5", "text-tertiary": "#9e978b", accent: "#f2eee6", "accent-text": "#b3a8ff", signal: "#ff7a8a", blue: "#8fb2e6", teal: "#6fcbc3", highlight: "#4d4020", "level-1": "#2c2925", "level-2": "#3f3870", "level-3": "#6a5bd6", "level-4": "#b3a8ff", "level-5": "#e2ddff", "level-1-fg": "#f2eee6", "level-2-fg": "#ffffff", "level-3-fg": "#ffffff", "level-4-fg": "#141311", "level-5-fg": "#141311", "chart-1": "#f2eee6", "chart-2": "#8fb2e6", "chart-3": "#6fcbc3", "chart-4": "#e8907c" },
 };
 function readTokens(): { light: Tokens; dark: Tokens } {
   try {
@@ -95,7 +95,7 @@ const THEME_TOKENS = [
   ["highlight", "highlight"],
 ] as const;
 
-/** The brand book: Focus in Night colours, built from the product's own components, in both languages and both themes. */
+/** The brand book: Focus in Paper colours (the phone app's look, D-080), built from the product's own components, in both languages and both themes. */
 export default async function BrandPage() {
   const t = await getTranslations("brandbook");
   const tf = await getTranslations("landing.hero.figure");
@@ -118,12 +118,13 @@ export default async function BrandPage() {
   ];
 
   const core = [
-    { key: "night", hex: D.background!, alt: null, fg: WHITE, className: "lg:col-span-4" },
-    { key: "violet", hex: D.accent!, alt: L.accent!, fg: WHITE, className: "lg:col-span-4" },
-    { key: "coral", hex: D.signal!, alt: L.signal!, fg: INDIGO, className: "lg:col-span-4" },
-    { key: "blue", hex: D.blue!, alt: L.blue!, fg: WHITE, className: "lg:col-span-4" },
-    { key: "teal", hex: D.teal!, alt: L.teal!, fg: INDIGO, className: "lg:col-span-4" },
-    { key: "lavender", hex: L.background!, alt: null, fg: INDIGO, className: "lg:col-span-4" },
+    // Light value first (the swatch), the dark theme's value in the dot.
+    { key: "paper", hex: L.background!, alt: D.background!, fg: INK, className: "lg:col-span-4" },
+    { key: "ink", hex: L.accent!, alt: D.accent!, fg: WHITE, className: "lg:col-span-4" },
+    { key: "violet", hex: L["accent-text"]!, alt: D["accent-text"]!, fg: WHITE, className: "lg:col-span-4" },
+    { key: "coral", hex: L.signal!, alt: D.signal!, fg: WHITE, className: "lg:col-span-4" },
+    { key: "blue", hex: L.blue!, alt: D.blue!, fg: WHITE, className: "lg:col-span-4" },
+    { key: "teal", hex: L.teal!, alt: D.teal!, fg: WHITE, className: "lg:col-span-4" },
   ] as const;
 
   return (
@@ -457,7 +458,7 @@ export default async function BrandPage() {
                 <p className="mt-3 leading-relaxed text-secondary">{t("space.minBody")}</p>
                 <p className="mt-3 text-sm text-tertiary">{t("space.print")}</p>
               </div>
-              <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-[#e1ddf5] ring-1 ring-inset ring-[#e1ddf5] sm:grid-cols-4 lg:col-span-7">
+              <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-[#e6e0d6] ring-1 ring-inset ring-[#e6e0d6] sm:grid-cols-4 lg:col-span-7">
                 {(
                   [
                     ["mark", 20, <Mark key="m" style={{ width: 20, height: 20 }} />],
@@ -466,11 +467,11 @@ export default async function BrandPage() {
                     ["english", 80, <LockupArt key="e" variant="latin" style={{ width: 80 }} />],
                   ] as const
                 ).map(([k, px, el]) => (
-                  <li key={k} className="flex flex-col justify-between gap-6 bg-white p-5 text-[#1b1840]">
+                  <li key={k} className="flex flex-col justify-between gap-6 bg-white p-5 text-[#1c1b22]">
                     <div className="flex h-12 items-end">{el}</div>
                     <div>
                       <p className="text-sm font-medium">{t(`space.sizes.${k}`)}</p>
-                      <p className="mt-0.5 text-xs text-[#4a4575] tabular">{t("space.px", { value: px })}</p>
+                      <p className="mt-0.5 text-xs text-[#57534f] tabular">{t("space.px", { value: px })}</p>
                     </div>
                   </li>
                 ))}
@@ -545,8 +546,8 @@ export default async function BrandPage() {
                   fg={c.fg}
                   name={t(`colour.swatches.${c.key}.name`)}
                   role={t(`colour.swatches.${c.key}.role`)}
-                  labels={{ dark: t("colour.dark"), light: t("colour.light"), text: c.fg === WHITE ? n("white") : n("indigo"), levels: { aaa: t("colour.levels.aaa"), aa: t("colour.levels.aa"), large: t("colour.levels.large"), fail: t("colour.levels.fail") } }}
-                  lightGround={c.key === "lavender"}
+                  labels={{ dark: t("colour.dark"), light: t("colour.light"), text: c.fg === WHITE ? n("white") : n("ink"), levels: { aaa: t("colour.levels.aaa"), aa: t("colour.levels.aa"), large: t("colour.levels.large"), fail: t("colour.levels.fail") } }}
+                  lightGround={c.key === "paper"}
                 />
               ))}
             </ul>
@@ -559,18 +560,18 @@ export default async function BrandPage() {
               <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
                 {(
                   [
-                    ["dark", D, `${t("colour.dark")} · ${t("colour.default")}`],
                     ["light", L, t("colour.light")],
+                    ["dark", D, t("colour.dark")],
                   ] as const
                 ).map(([key, tok, title]) => (
-                  <div key={key} className={cn("rounded-card p-5 sm:p-6", key === "dark" ? "bg-[#1b1840] text-white ring-1 ring-inset ring-white/10" : "bg-[#efedfb] text-[#1b1840] ring-1 ring-inset ring-[#e1ddf5]")}>
+                  <div key={key} className={cn("rounded-card p-5 sm:p-6", key === "dark" ? "bg-[#141311] text-[#f2eee6] ring-1 ring-inset ring-white/10" : "bg-[#f6f3ee] text-[#1c1b22] ring-1 ring-inset ring-[#e6e0d6]")}>
                     <p className="font-semibold">{title}</p>
                     <ul className="mt-4 flex flex-col gap-2.5">
                       {THEME_TOKENS.map(([token, label]) => (
                         <li key={token} className="flex items-center gap-3 text-sm">
-                          <span className={cn("size-8 shrink-0 rounded-full", key === "dark" ? "ring-1 ring-inset ring-white/15" : "ring-1 ring-inset ring-[#1b1840]/10")} style={{ background: tok[token] }} />
+                          <span className={cn("size-8 shrink-0 rounded-full", key === "dark" ? "ring-1 ring-inset ring-white/15" : "ring-1 ring-inset ring-[#1c1b22]/10")} style={{ background: tok[token] }} />
                           <span className="min-w-0 flex-1 truncate">{t(`colour.tokens.${label}`)}</span>
-                          <span className={cn("font-mono text-xs", key === "dark" ? "text-[#bdb8e3]" : "text-[#4a4575]")} dir="ltr">
+                          <span className={cn("font-mono text-xs", key === "dark" ? "text-[#b8b1a5]" : "text-[#57534f]")} dir="ltr">
                             {tok[token]!.toUpperCase()}
                           </span>
                         </li>
@@ -595,11 +596,11 @@ export default async function BrandPage() {
               <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
                 {(
                   [
-                    ["dark", D],
                     ["light", L],
+                    ["dark", D],
                   ] as const
                 ).map(([key, tok]) => (
-                  <div key={key} className={cn("flex flex-col gap-5 rounded-card p-5 sm:p-6", key === "dark" ? "bg-[#1b1840] text-white ring-1 ring-inset ring-white/10" : "bg-[#efedfb] text-[#1b1840] ring-1 ring-inset ring-[#e1ddf5]")}>
+                  <div key={key} className={cn("flex flex-col gap-5 rounded-card p-5 sm:p-6", key === "dark" ? "bg-[#141311] text-[#f2eee6] ring-1 ring-inset ring-white/10" : "bg-[#f6f3ee] text-[#1c1b22] ring-1 ring-inset ring-[#e6e0d6]")}>
                     <p className="text-sm font-semibold">{t(`colour.${key}`)}</p>
                     <div className="flex gap-1.5" dir="ltr">
                       {[1, 2, 3, 4, 5].map((l) => (
@@ -610,7 +611,7 @@ export default async function BrandPage() {
                     </div>
                     <div className="flex items-end gap-2" dir="ltr">
                       {[1, 2, 3, 4].map((c, i) => (
-                        <span key={c} className="flex-1 rounded-full" style={{ height: `${[44, 30, 22, 12][i]}px`, background: tok[`chart-${c}`], boxShadow: `0 8px 18px -8px ${tok[`chart-${c}`]}` }} />
+                        <span key={c} className="flex-1 rounded-full" style={{ height: `${[44, 30, 22, 12][i]}px`, background: tok[`chart-${c}`] }} />
                       ))}
                     </div>
                   </div>
@@ -623,12 +624,12 @@ export default async function BrandPage() {
               <div className="mt-4 flex h-14 overflow-hidden rounded-full shadow-card ring-1 ring-border-strong" aria-hidden dir="ltr">
                 {(
                   [
-                    [D.background!, 58],
-                    [D.surface!, 24],
-                    [D.accent!, 9],
-                    [D.blue!, 3],
-                    [D.teal!, 3],
-                    [D.signal!, 3],
+                    [L.background!, 58],
+                    [L.surface!, 24],
+                    [L.accent!, 9],
+                    [L.blue!, 3],
+                    [L.teal!, 3],
+                    [L.signal!, 3],
                   ] as const
                 ).map(([c, w]) => (
                   <span key={c} style={{ background: c, width: `${w}%` }} />
@@ -637,9 +638,9 @@ export default async function BrandPage() {
               <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-secondary">
                 {(
                   [
-                    ["night", 58],
+                    ["paper", 58],
                     ["cards", 24],
-                    ["violet", 9],
+                    ["ink", 9],
                     ["data", 6],
                     ["coral", 3],
                   ] as const
@@ -657,30 +658,31 @@ export default async function BrandPage() {
                 <p className="mt-3 leading-relaxed text-secondary">{t("colour.pairsBody")}</p>
                 <div className="mt-8 rounded-[18px] bg-[var(--signal-subtle)] p-5">
                   <p className="flex items-center gap-2 font-semibold text-text">
-                    <span className="size-2.5 rounded-full bg-[var(--signal)] shadow-[0_0_8px_var(--signal)]" aria-hidden />
+                    <span className="size-2.5 rounded-full bg-[var(--signal)]" aria-hidden />
                     {t("colour.ruleTitle")}
                   </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-text">{t("colour.ruleBody", { ratio: ratio(D.signal!, D.background!) })}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-text">{t("colour.ruleBody", { ratio: ratio(L.signal!, L.background!) })}</p>
                 </div>
               </div>
               <ContrastMatrix
                 className="min-w-0 lg:col-span-8"
                 t={{ fg: t("colour.fg"), bg: t("colour.bg"), levels: { aaa: t("colour.levels.aaa"), aa: t("colour.levels.aa"), large: t("colour.levels.large"), fail: t("colour.levels.fail") } }}
                 fgs={[
+                  [`${n("ink")} ⁦${L.text!.toUpperCase()}⁩`, L.text!],
+                  [`${n("warmGrey")} ⁦${L["text-secondary"]!.toUpperCase()}⁩`, L["text-secondary"]!],
+                  [`${n("violet")} ⁦${L["accent-text"]!.toUpperCase()}⁩`, L["accent-text"]!],
+                  [`${n("coral")} ⁦${L.signal!.toUpperCase()}⁩`, L.signal!],
                   [n("white"), WHITE],
-                  [`${n("lilac")} ⁦${D["text-secondary"]!.toUpperCase()}⁩`, D["text-secondary"]!],
-                  [`${n("violetText")} ⁦${D["accent-text"]!.toUpperCase()}⁩`, D["accent-text"]!],
-                  [`${n("coral")} ⁦${D.signal!.toUpperCase()}⁩`, D.signal!],
-                  [`${n("indigo")} ⁦${L.text!.toUpperCase()}⁩`, L.text!],
-                  [`${n("slate")} ⁦${L["text-secondary"]!.toUpperCase()}⁩`, L["text-secondary"]!],
-                  [`${n("violetDeep")} ⁦${L.accent!.toUpperCase()}⁩`, L.accent!],
+                  [`${n("cream")} ⁦${D.text!.toUpperCase()}⁩`, D.text!],
+                  [`${n("violetSoft")} ⁦${D["accent-text"]!.toUpperCase()}⁩`, D["accent-text"]!],
+                  [`${n("coralSoft")} ⁦${D.signal!.toUpperCase()}⁩`, D.signal!],
                 ]}
                 bgs={[
-                  [n("night"), D.background!],
-                  [n("raised"), D.surface!],
-                  [n("violet"), D.accent!],
-                  [n("lavender"), L.background!],
+                  [n("paper"), L.background!],
                   [n("white"), WHITE],
+                  [n("ink"), L.accent!],
+                  [n("warmDark"), D.background!],
+                  [n("raised"), D.surface!],
                 ]}
               />
             </div>
@@ -846,7 +848,7 @@ export default async function BrandPage() {
                 </span>
                 <div>
                   <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/85 rtl:text-[13px]">
-                    <span className="size-2 rounded-full shadow-[0_0_8px_#ff5c7c]" style={{ background: CORAL }} aria-hidden />
+                    <span className="size-2 rounded-full" style={{ background: CORAL }} aria-hidden />
                     {t("motif.sweepStatus")}
                   </p>
                   <p className="display-x mt-4 max-w-[13ch] text-[clamp(2.2rem,5vw,3.75rem)] text-white">
@@ -1340,7 +1342,7 @@ function WithDot({ text }: { text: string }) {
       {text.slice(0, at)}
       <span className="whitespace-nowrap">
         {text.slice(at)}
-        <span aria-hidden className="ms-[0.06em] inline-block size-[0.2em] rounded-full shadow-[0_0_0.3em_#ff5c7c]" style={{ background: CORAL }} />
+        <span aria-hidden className="ms-[0.06em] inline-block size-[0.2em] rounded-full" style={{ background: CORAL }} />
       </span>
     </>
   );
@@ -1393,7 +1395,7 @@ function Dont({ label, tone = "lavender", children }: { label: string; tone?: ke
     <li className="flex flex-col">
       <Board tone={tone} className="flex aspect-[4/3] items-center justify-center p-4">
         {children}
-        <span className="absolute end-3 top-3 grid size-7 place-items-center rounded-full bg-[#1b1840] text-white shadow-[0_6px_14px_-6px_rgb(27_24_64/0.6)]" aria-hidden>
+        <span className="absolute end-3 top-3 grid size-7 place-items-center rounded-full bg-[#1c1b22] text-white" aria-hidden>
           <X className="size-3.5" strokeWidth={3} />
         </span>
       </Board>
@@ -1408,11 +1410,11 @@ function ColourCard({ hex, alt, fg, name, role, labels, lightGround, className }
   const g = grade(r);
   return (
     <li className={cn(CARD, "flex flex-col overflow-hidden", className)}>
-      <div className={cn("relative flex min-h-36 flex-1 items-end justify-between gap-4 p-5", lightGround ? "shadow-[inset_0_0_0_1px_#e1ddf5]" : "")} style={{ background: hex, color: fg }}>
+      <div className={cn("relative flex min-h-36 flex-1 items-end justify-between gap-4 p-5", lightGround ? "shadow-[inset_0_0_0_1px_#e6e0d6]" : "")} style={{ background: hex, color: fg }}>
         <span className="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.03em]" aria-hidden>
           Aa
         </span>
-        {alt ? <span className="size-10 shrink-0 rounded-full ring-2 ring-white/70" style={{ background: alt }} title={`${labels.light} ${alt.toUpperCase()}`} aria-hidden /> : null}
+        {alt ? <span className="size-10 shrink-0 rounded-full ring-2 ring-white/70" style={{ background: alt }} title={`${labels.dark} ${alt.toUpperCase()}`} aria-hidden /> : null}
       </div>
       <div className="flex flex-col gap-3 p-5">
         <div>
@@ -1420,13 +1422,13 @@ function ColourCard({ hex, alt, fg, name, role, labels, lightGround, className }
           <p className="mt-1 text-sm leading-relaxed text-secondary">{role}</p>
         </div>
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
-          <dt className="text-tertiary">{alt || !lightGround ? labels.dark : labels.light}</dt>
+          <dt className="text-tertiary">{labels.light}</dt>
           <dd className="font-mono text-text" dir="ltr">
             {hex.toUpperCase()} <span className="text-tertiary">· RGB {rgb(hex)}</span>
           </dd>
           {alt ? (
             <>
-              <dt className="text-tertiary">{labels.light}</dt>
+              <dt className="text-tertiary">{labels.dark}</dt>
               <dd className="font-mono text-text" dir="ltr">
                 {alt.toUpperCase()} <span className="text-tertiary">· RGB {rgb(alt)}</span>
               </dd>
@@ -1475,7 +1477,7 @@ function ContrastMatrix({ fgs, bgs, t, className }: { fgs: [string, string][]; b
                 const g = grade(r);
                 return (
                   <td key={bg} className="py-1.5 align-top">
-                    <span className={cn("flex h-14 items-center justify-center rounded-[12px]", (bg === WHITE || bg.toLowerCase() === "#efedfb") && "ring-1 ring-inset ring-[#e1ddf5]")} style={{ background: bg }}>
+                    <span className={cn("flex h-14 items-center justify-center rounded-[12px]", (bg === WHITE || bg.toLowerCase() === "#f6f3ee") && "ring-1 ring-inset ring-[#e6e0d6]")} style={{ background: bg }}>
                       <WordmarkShape fill={fg} className="h-auto w-[68%]" />
                     </span>
                     <span className="mt-1.5 flex items-center justify-between gap-1">

@@ -18,9 +18,9 @@ export function RangeField({ width = 480, height = 520, rows = 9, className }: {
     <svg viewBox={`0 0 ${width} ${height}`} className={className} aria-hidden>
       {items.map((r, i) => (
         <g key={i}>
-          <rect x={0} y={r.y - 1} width={width} height={2} rx={1} fill="#f5f4ff" opacity={0.1} />
+          <rect x={0} y={r.y - 1} width={width} height={2} rx={1} fill="#f2eee6" opacity={0.1} />
           <rect x={r.lo} y={r.y - 9} width={r.hi - r.lo} height={18} rx={9} fill={r.fill} opacity={0.35 + r.t * 0.65} />
-          <circle cx={(r.lo + r.hi) / 2} cy={r.y} r={5} fill="#f5f4ff" opacity={0.35 + r.t * 0.6} />
+          <circle cx={(r.lo + r.hi) / 2} cy={r.y} r={5} fill="#f2eee6" opacity={0.35 + r.t * 0.6} />
         </g>
       ))}
     </svg>

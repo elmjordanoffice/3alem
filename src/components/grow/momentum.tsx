@@ -269,7 +269,7 @@ export function PracticeCelebration({ c }: { c: CelebrationView }) {
                 const Icon = MILESTONE_ICON[k];
                 return (
                   <li key={k} style={{ "--i": i + 2 } as React.CSSProperties} className="joy-pop hero-tile flex items-center gap-2 rounded-full py-1.5 ps-1.5 pe-3 text-sm font-medium">
-                    <span className="grid size-7 place-items-center rounded-full bg-white text-accent"><Icon className="size-3.5" aria-hidden /></span>
+                    <span className="grid size-7 place-items-center rounded-full bg-white text-[#1c1b22]"><Icon className="size-3.5" aria-hidden /></span>
                     {t(`milestones.${k}.title`)}
                   </li>
                 );

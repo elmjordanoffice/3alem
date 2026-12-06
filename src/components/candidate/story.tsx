@@ -54,7 +54,7 @@ export function ColleagueNote({ note, tone = "paper", className }: { note: Story
   const ink = tone === "ink";
   return (
     <div className={cn("note-in flex items-start gap-2.5", className)} role="note">
-      <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-semibold", ink ? "bg-white text-accent" : "bg-accent text-accent-foreground")} aria-hidden>
+      <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-semibold", ink ? "bg-white text-[#1c1b22]" : "bg-accent text-accent-foreground")} aria-hidden>
         {initials(note.from.name)}
       </span>
       <div className="min-w-0 flex-1">

@@ -2,9 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { getLocale, getMessages } from "next-intl/server";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
-// Night type: Plus Jakarta Sans for Latin, Readex Pro for Arabic, everywhere.
+// Paper type, as on the phone: Plus Jakarta Sans (Latin) and Readex Pro (Arabic) for
+// reading and interface; headlines in a serif, Fraunces (with optical sizes) and Noto Naskh Arabic.
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/readex-pro";
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/noto-naskh-arabic";
 // The wordmark is drawn from the same two fonts (outlined paths; see scripts/brand-assets.mts).
 import "./globals.css";
 import { Providers } from "@/components/providers";
@@ -30,8 +33,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#efedfb" },
-    { media: "(prefers-color-scheme: dark)", color: "#1b1840" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f3ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#141311" },
   ],
 };
 
