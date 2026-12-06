@@ -7,6 +7,7 @@ import type { AppLocale, NumeralSystem } from "@/i18n/config";
 import { formatDuration, formatLevel, formatNumber, formatRange } from "@/lib/i18n/format";
 import { TooltipProvider } from "@/components/ui/menu";
 import { Toaster } from "@/components/ui/toaster";
+import { LiquidGlass } from "@/components/ui/liquid-glass";
 
 interface LocaleSettings {
   locale: AppLocale;
@@ -26,6 +27,7 @@ export function Providers({ children, ...settings }: LocaleSettings & { children
           <TooltipProvider>
             {children}
             <Toaster dir={settings.dir} />
+            <LiquidGlass />
           </TooltipProvider>
         </Direction.Provider>
       </LocaleSettingsContext.Provider>

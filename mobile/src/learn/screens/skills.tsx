@@ -11,6 +11,7 @@ import { AreaCard } from "../skill-parts";
 import { useLearn } from "../state";
 import { useTabBarSpace } from "../tab-bar";
 import { FEED_MAX } from "./home";
+import { Ambient } from "../../ui/ambient";
 
 /**
  * Skills: the eight areas of Aalim's competency framework (the same ones the
@@ -32,6 +33,7 @@ export function Skills() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-skills">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width: colW, gap: 12 }}>

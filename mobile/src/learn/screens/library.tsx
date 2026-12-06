@@ -17,6 +17,7 @@ import { useLearn } from "../state";
 import { useTabBarSpace } from "../tab-bar";
 import { inkOf } from "../tones";
 import { FEED_MAX } from "./home";
+import { Ambient } from "../../ui/ambient";
 
 /**
  * The Library: the twelve books as one part of the app. Search every book
@@ -53,6 +54,7 @@ export function Library() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-library">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width: colW, gap: 6, marginBottom: 16 }}>

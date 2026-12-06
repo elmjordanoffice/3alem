@@ -93,6 +93,8 @@ export interface Colors {
   chartGrid: string;
   /** The fill of the bottom bar and other docked chrome. */
   barFill: string;
+  /** Soft washes of colour behind the Learn screens, for the glass to bend (D-082). */
+  ambient: readonly [string, string, string];
   scrim: string;
   /** The colour of a card's soft shadow. */
   shadow: string;
@@ -142,6 +144,7 @@ export const light: Colors = {
   chart: ["#1C1B22", "#2E5A96", "#1D6B66", "#B5482F"],
   chartGrid: "#EEE9E1",
   barFill: "#FFFFFF",
+  ambient: ["rgba(255,184,140,0.55)", "rgba(184,168,255,0.46)", "rgba(140,212,196,0.42)"],
   scrim: "rgba(28,27,34,0.5)",
   shadow: "#3B2F1E",
 };
@@ -190,6 +193,7 @@ export const dark: Colors = {
   chart: ["#F2EEE6", "#8FB2E6", "#6FCBC3", "#E8907C"],
   chartGrid: "#2E2B26",
   barFill: "#1A1816",
+  ambient: ["rgba(214,118,76,0.2)", "rgba(132,110,236,0.22)", "rgba(48,152,140,0.18)"],
   scrim: "rgba(0,0,0,0.6)",
   shadow: "#000000",
 };

@@ -116,24 +116,24 @@ export function AppShell({ user, organizations, activeOrganizationId, nav, comma
       </a>
       {/* The rail: a floating rounded panel; the current page is a glowing violet pill. */}
       <aside className="sticky top-0 hidden h-dvh w-[17.5rem] shrink-0 p-4 pe-0 lg:block">
-        <div className="h-full overflow-hidden rounded-[28px] bg-sidebar text-sidebar-foreground shadow-card">{sidebar}</div>
+        <div className="glass relative h-full overflow-hidden rounded-[28px] text-sidebar-foreground">{sidebar}</div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 bg-background/80 px-3 text-text backdrop-blur-xl lg:hidden">
+        <header className="glass-header sticky top-0 z-30 flex h-16 items-center gap-2 px-3 text-text lg:hidden">
           <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
             <DialogPrimitive.Trigger
-              className="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+              className="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-[var(--glass-hover)] hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
               aria-label={t("openMenu")}
             >
               <Menu className="size-5" aria-hidden />
             </DialogPrimitive.Trigger>
             <DialogPrimitive.Portal>
-              <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay data-[state=open]:animate-fade-in" />
-              <DialogPrimitive.Content className="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground data-[state=open]:animate-fade-in">
+              <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[var(--overlay-glass)] backdrop-blur-[3px] data-[state=open]:animate-fade-in" />
+              <DialogPrimitive.Content className="glass glass-strong fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col rounded-e-[28px] text-sidebar-foreground data-[state=open]:animate-fade-in">
                 <DialogPrimitive.Title className="sr-only">{t("menu")}</DialogPrimitive.Title>
                 <DialogPrimitive.Close
-                  className="absolute end-3 top-4 inline-flex size-8 items-center justify-center rounded-control text-sidebar-secondary hover:bg-sidebar-raised hover:text-sidebar-foreground"
+                  className="absolute end-3 top-4 inline-flex size-8 items-center justify-center rounded-control text-sidebar-secondary hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground"
                   aria-label={t("closeMenu")}
                 >
                   <X className="size-4" aria-hidden />
@@ -144,28 +144,28 @@ export function AppShell({ user, organizations, activeOrganizationId, nav, comma
           </DialogPrimitive.Root>
           <Logo showArabic={false} className="text-[14px]" />
           <div className="ms-auto flex items-center gap-1">
-            <button type="button" onClick={openCommandMenu} className="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-text focus-visible:outline-2 focus-visible:outline-focus" aria-label={t("search")}>
+            <button type="button" onClick={openCommandMenu} className="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-[var(--glass-hover)] hover:text-text focus-visible:outline-2 focus-visible:outline-focus" aria-label={t("search")}>
               <Search className="size-5" aria-hidden />
             </button>
             <ThemeMenu />
           </div>
         </header>
         {/* Desktop top bar: the search pill and round controls. */}
-        <header className="sticky top-0 z-30 hidden h-24 items-center gap-4 bg-gradient-to-b from-background via-background/90 to-transparent px-8 lg:flex">
+        <header className="glass-header sticky top-0 z-30 hidden h-24 items-center gap-4 px-8 lg:flex">
           <button
             type="button"
             onClick={openCommandMenu}
-            className="flex h-12 w-full max-w-[30rem] items-center gap-3 rounded-[16px] bg-surface px-5 text-sm text-tertiary shadow-card transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+            className="glass relative flex h-12 w-full max-w-[30rem] items-center gap-3 rounded-[16px] px-5 text-sm text-secondary transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
           >
             <Search className="size-[18px]" strokeWidth={2} aria-hidden />
             <span className="flex-1 text-start">{t("search")}</span>
-            <kbd className="rounded-[7px] bg-surface-sunken px-1.5 py-0.5 font-sans text-[11px] text-tertiary" dir="ltr">⌘K</kbd>
+            <kbd className="rounded-[7px] bg-[var(--glass-fill)] px-1.5 py-0.5 font-sans text-[11px] text-tertiary shadow-[inset_0_0_0_1px_var(--border)]" dir="ltr">⌘K</kbd>
           </button>
           <div className="ms-auto flex items-center gap-3">
-            <LanguageToggle className="h-11 rounded-full px-4" />
-            <ThemeMenu className="size-11 rounded-full shadow-[inset_0_0_0_1px_var(--border-strong)]" />
+            <LanguageToggle className="glass relative h-11 rounded-full px-4" />
+            <ThemeMenu className="glass relative size-11 rounded-full" />
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full p-1 pe-1 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus xl:pe-4">
+              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full p-1 pe-1 transition-colors hover:bg-[var(--glass-fill)] focus-visible:outline-2 focus-visible:outline-focus xl:pe-4">
                 <Avatar name={user.name} className="size-11 text-sm" />
                 <span className="hidden min-w-0 max-w-40 text-start xl:block">
                   <span className="block truncate text-sm font-semibold text-text">{user.name}</span>
@@ -227,7 +227,7 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
 
       <div className="px-3 pb-2 pt-3">
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-[18px] bg-sidebar-raised px-2.5 py-2.5 text-start text-sm transition-colors hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus">
+          <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-[18px] bg-[var(--glass-fill)] px-2.5 py-2.5 text-start text-sm transition-colors hover:bg-[var(--glass-hover)] focus-visible:outline-2 focus-visible:outline-focus">
             <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent font-sans text-[13px] font-bold text-accent-foreground" aria-hidden>
               {active ? active.name.trim().charAt(0).toUpperCase() : <Building2 className="size-3.5" />}
             </span>
@@ -268,11 +268,11 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
         <button
           type="button"
           onClick={openCommandMenu}
-          className="flex h-11 w-full items-center gap-2.5 rounded-[16px] bg-sidebar-raised px-4 text-sm text-sidebar-secondary transition-colors hover:bg-sidebar-raised hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-focus"
+          className="flex h-11 w-full items-center gap-2.5 rounded-[16px] bg-[var(--glass-fill)] px-4 text-sm text-sidebar-secondary transition-colors hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-focus"
         >
           <Search className="size-4" strokeWidth={1.75} aria-hidden />
           <span className="flex-1 text-start">{t("search")}</span>
-          <kbd className="rounded-[5px] bg-sidebar px-1.5 py-px font-sans text-[11px] text-sidebar-tertiary shadow-[inset_0_0_0_1px_var(--sidebar-border)]" dir="ltr">⌘K</kbd>
+          <kbd className="rounded-[5px] bg-[var(--glass-fill)] px-1.5 py-px font-sans text-[11px] text-sidebar-tertiary shadow-[inset_0_0_0_1px_var(--sidebar-border)]" dir="ltr">⌘K</kbd>
         </button>
       </div>
 
@@ -295,7 +295,7 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
                         "relative flex h-12 items-center gap-3 rounded-full ps-1.5 pe-4 text-[14px] font-medium transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-focus",
                         current
                           ? "bg-sidebar-active font-semibold text-sidebar-accent"
-                          : "text-sidebar-secondary hover:bg-sidebar-raised hover:text-sidebar-foreground",
+                          : "text-sidebar-secondary hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground",
                       )}
                     >
                       <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", current ? "bg-white/15" : "")}>
@@ -313,7 +313,7 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
 
       <div className="flex items-center gap-1 p-3 lg:hidden">
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1.5 text-start transition-colors hover:bg-sidebar-raised focus-visible:outline-2 focus-visible:outline-focus">
+          <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1.5 text-start transition-colors hover:bg-[var(--glass-hover)] focus-visible:outline-2 focus-visible:outline-focus">
             <Avatar name={user.name} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium text-sidebar-foreground">{user.name}</span>
@@ -352,7 +352,7 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
             router.replace("/sign-in");
             router.refresh();
           }}
-          className="flex h-12 w-full items-center gap-3 rounded-full ps-1.5 pe-4 text-[14px] font-medium text-sidebar-secondary transition-colors hover:bg-sidebar-raised hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-focus"
+          className="flex h-12 w-full items-center gap-3 rounded-full ps-1.5 pe-4 text-[14px] font-medium text-sidebar-secondary transition-colors hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-focus"
         >
           <span className="grid size-9 place-items-center rounded-full"><LogOut className="size-[18px] flip-rtl" aria-hidden /></span>
           {t("signOut")}

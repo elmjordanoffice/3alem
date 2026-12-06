@@ -4,7 +4,8 @@ Two things in one app. Expo SDK 58, React Native 0.88 (New Architecture),
 expo-router, Reanimated 4 and Gesture Handler 3. English and Arabic (full RTL).
 The look is **Paper** (D-073): a calm daily coach. Warm paper and ink in the
 light theme, a warm near-black in the dark one (designed, not inverted: four
-surface levels, hairlines instead of shadows); flat colour, no glow; a serif
+surface levels, hairlines instead of shadows); flat colour, no glow, over soft
+washes of warm colour behind the Learn screens (`ui/ambient`, D-082); a serif
 for headlines (Fraunces, and Noto Naskh Arabic in Arabic) over Plus Jakarta Sans
 and Readex Pro; ink buttons (paper in dark). Colour is content: each skill area
 and book has one muted hue with its own geometric motif, which replaces artwork

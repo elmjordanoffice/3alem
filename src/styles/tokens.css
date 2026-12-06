@@ -6,7 +6,9 @@
  * warm dark (four surface levels, lifted by luminance and hairlines, never by
  * glow). Actions and the current selection are ink; the brand's violet is
  * kept for links and focus, its coral for the mark's dot, the estimate and
- * the few signals. Colour is content (data, skill levels, stat tiles), and
+ * the few signals. Floating chrome (the menu rail, search, menus, dialogs) is
+ * liquid glass over soft warm washes of colour (D-082); cards stay solid
+ * white so reading never happens on glass. Colour is content (data, skill levels, stat tiles), and
  * the interface around it stays ink on paper. Headlines are a serif
  * (Fraunces; Noto Naskh Arabic in Arabic), reading text Plus Jakarta Sans
  * (Readex Pro in Arabic). Light follows the device by default.
@@ -125,7 +127,7 @@
   --sidebar-accent: #ffffff;
   --sidebar-border: #e6e0d6;
 
-  /* Paper has no washes or glows; kept transparent for callers. */
+  /* Kept transparent for callers; the app's colour now comes from --amb-*. */
   --wash-1: rgb(0 0 0 / 0);
   --wash-2: rgb(0 0 0 / 0);
   --glow-indigo: #5847c4;
@@ -141,6 +143,25 @@
   --shadow-card-hover: 0 1px 2px rgb(59 47 30 / 0.06), 0 0 0 1px rgb(59 47 30 / 0.05), 0 14px 30px -18px rgb(59 47 30 / 0.24);
   --shadow-window: 0 0 0 1px rgb(28 27 34 / 0.06), 0 40px 80px -36px rgb(59 47 30 / 0.35);
   --overlay: rgb(28 27 34 / 0.5);
+
+  /* Liquid glass (D-082). Soft warm washes behind the app give the glass something to bend. */
+  --amb-1: rgb(255 184 140 / 0.62);
+  --amb-2: rgb(184 168 255 / 0.52);
+  --amb-3: rgb(140 212 196 / 0.48);
+  --glass-tint: rgb(255 255 255 / 0.52);
+  /* Menus, dialogs, toasts: text sits on these, so they are nearly opaque. */
+  --glass-tint-strong: rgb(255 255 255 / 0.9);
+  --glass-fill: rgb(255 255 255 / 0.55);
+  --glass-hover: rgb(28 27 34 / 0.05);
+  --glass-sheen: rgb(255 255 255 / 0.28);
+  --glass-shine: rgb(255 255 255 / 0.45);
+  --glass-e1: rgb(255 255 255 / 0.9);
+  --glass-e2: rgb(255 255 255 / 0.9);
+  --glass-e3: rgb(255 255 255 / 0.7);
+  --glass-e4: rgb(255 255 255 / 0.3);
+  --glass-rim: 1;
+  --glass-drop: 0 18px 40px -18px rgb(74 58 44 / 0.3), 0 2px 8px rgb(74 58 44 / 0.06);
+  --overlay-glass: rgb(28 27 34 / 0.28);
 }
 
 .dark {
@@ -252,4 +273,21 @@
   --shadow-card-hover: inset 0 0 0 1px rgb(255 255 255 / 0.09);
   --shadow-window: 0 0 0 1px rgb(255 255 255 / 0.07), 0 40px 80px -36px rgb(0 0 0 / 0.9);
   --overlay: rgb(0 0 0 / 0.6);
+
+  --amb-1: rgb(214 118 76 / 0.22);
+  --amb-2: rgb(132 110 236 / 0.24);
+  --amb-3: rgb(48 152 140 / 0.2);
+  --glass-tint: rgb(46 43 38 / 0.5);
+  --glass-tint-strong: rgb(34 32 29 / 0.88);
+  --glass-fill: rgb(255 255 255 / 0.06);
+  --glass-hover: rgb(255 255 255 / 0.07);
+  --glass-sheen: rgb(255 255 255 / 0.05);
+  --glass-shine: rgb(255 255 255 / 0.1);
+  --glass-e1: rgb(255 255 255 / 0.16);
+  --glass-e2: rgb(255 255 255 / 0.1);
+  --glass-e3: rgb(255 255 255 / 0.06);
+  --glass-e4: rgb(255 255 255 / 0.06);
+  --glass-rim: 0.45;
+  --glass-drop: 0 18px 40px -18px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.3);
+  --overlay-glass: rgb(0 0 0 / 0.45);
 }

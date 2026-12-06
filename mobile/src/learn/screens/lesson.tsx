@@ -15,6 +15,7 @@ import { LessonPost } from "../post";
 import { PracticeCard, useBookPractice, useSkillPractice } from "../practice";
 import { useLearn } from "../state";
 import { FEED_MAX } from "./home";
+import { Ambient } from "../../ui/ambient";
 
 /**
  * One lesson on its own (from a skill's page, an area, a book's grid, search
@@ -40,6 +41,7 @@ export function LessonScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-lesson">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <ScreenBar title={origin ? (origin.kind === "skill" ? tx(origin.sub.name) : tx(origin.book?.title)) : undefined} />
       {origin ? (

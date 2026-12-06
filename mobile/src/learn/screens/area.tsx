@@ -16,6 +16,7 @@ import { SubSkillRow } from "../skill-parts";
 import { useLearn } from "../state";
 import { inkOf, ON_TONE, tone } from "../tones";
 import { FEED_MAX } from "./home";
+import { Ambient } from "../../ui/ambient";
 
 /**
  * A skill area: its flat hue and motif with the framework's name and
@@ -62,6 +63,7 @@ export function AreaScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-area">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <ScreenBar />
       <ScrollView contentContainerStyle={{ paddingTop: barSpace, paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>

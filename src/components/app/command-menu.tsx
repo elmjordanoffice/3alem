@@ -91,7 +91,7 @@ export function CommandMenu({ pages, canCreateAssessment }: { pages: CommandPage
     fn();
   };
 
-  const item = "flex h-10 cursor-pointer items-center gap-3 rounded-control px-3 text-sm text-text data-[selected=true]:bg-surface-subtle";
+  const item = "flex h-10 cursor-pointer items-center gap-3 rounded-control px-3 text-sm text-text data-[selected=true]:bg-[var(--glass-hover)]";
 
   return (
     <Command.Dialog
@@ -102,8 +102,8 @@ export function CommandMenu({ pages, canCreateAssessment }: { pages: CommandPage
       }}
       label={t("label")}
       shouldFilter={false}
-      overlayClassName="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-fade-in"
-      contentClassName="fixed start-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-popover ltr:-translate-x-1/2 rtl:translate-x-1/2 data-[state=open]:animate-fade-in"
+      overlayClassName="fixed inset-0 z-50 bg-[var(--overlay-glass)] backdrop-blur-[3px] data-[state=open]:animate-fade-in"
+      contentClassName="fixed start-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-2rem))] glass glass-strong overflow-hidden rounded-card ltr:-translate-x-1/2 rtl:translate-x-1/2 data-[state=open]:animate-fade-in"
     >
       <div className="flex items-center gap-3 border-b border-border px-4">
         <Search className="size-4 shrink-0 text-tertiary" aria-hidden />

@@ -12,7 +12,7 @@ export function Toaster({ dir }: { dir: "ltr" | "rtl" }) {
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-card !border !border-border !bg-surface !text-text !shadow-popover !font-sans !text-sm",
+            "!rounded-card !border-0 !bg-[var(--glass-tint-strong)] !text-text !shadow-[inset_0_1px_0_var(--glass-e1),inset_0_0_0_1px_var(--glass-e4),var(--glass-drop)] !backdrop-blur-[22px] !backdrop-saturate-[1.7] !font-sans !text-sm",
           description: "!text-secondary",
           actionButton: "!bg-accent !text-accent-foreground",
         },

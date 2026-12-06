@@ -24,6 +24,7 @@ import { useLearn, useLearnActions } from "../state";
 import { useTabBarSpace } from "../tab-bar";
 import { inkOf } from "../tones";
 import { FEED_MAX } from "./home";
+import { Ambient } from "../../ui/ambient";
 
 /**
  * You: an initials avatar with an optional name, four numbers that belong to
@@ -78,6 +79,7 @@ export function You() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-you">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width: colW, gap: 22 }}>

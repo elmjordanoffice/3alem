@@ -21,6 +21,7 @@ import { areaByKey, areaLook } from "../areas";
 import { AreaAvatar, useFamily, useTx } from "../parts";
 import { MAX_FOCUS, useLearn, useLearnActions } from "../state";
 import { inkOf, tone, washOf } from "../tones";
+import { Ambient } from "../../ui/ambient";
 
 const STEPS = 3;
 
@@ -104,6 +105,7 @@ export function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-onboarding">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
 
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 }}>

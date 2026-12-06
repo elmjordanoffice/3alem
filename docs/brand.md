@@ -59,7 +59,7 @@ Warm paper and ink, the same on the phone (`mobile/src/theme/tokens.ts`) and the
 | Teal | `#1D6B66` | `#6FCBC3` | Data: stat tiles, chart lines, progress |
 | Levels | `#E7E3F6` → `#2E2478` | `#2C2925` → `#E2DDFF` | One violet ramp for skill levels; never red and green |
 
-**Shape and depth.** Sheets are rounded (24 px) and sit on paper with a close, soft shadow; menus and windows float higher. Nothing glows: no washes, blooms, blurred light or coloured shadows. One highlight card per screen (`.hero-card`, flat ink) holds what to look at first. Stat tiles (`.tile-blue`, `.tile-teal`, `.tile-violet`, `.tile-coral`) are flat blocks of colour with white labels (AA on each). Charts are plain lines and light, flat areas in ink, blue, teal and coral.
+**Shape and depth.** Sheets are rounded (24 px) and sit on paper with a close, soft shadow; menus and windows float higher. Behind the app, three soft washes of warm colour (peach, lilac, mint; `--amb-*`) drift very slowly, and the floating chrome is **liquid glass** (D-082): the menu rail, search, header controls, tabs, menus, dialogs and toasts (`.glass`, `.glass-box`, `.glass-header`), on the phone the tab bar and floating buttons. Cards and reports stay solid white, so reading never happens on glass. Otherwise nothing glows: no blooms or coloured shadows. One highlight card per screen (`.hero-card`, flat ink) holds what to look at first. Stat tiles (`.tile-blue`, `.tile-teal`, `.tile-violet`, `.tile-coral`) are flat blocks of colour with white labels (AA on each). Charts are plain lines and light, flat areas in ink, blue, teal and coral.
 
 **The coral rule:** coral marks the estimate and, at most, one call to action per screen. It is never decoration.
 
@@ -88,7 +88,7 @@ Rules for Arabic:
 - **Range bands** (`src/components/report/range-scale.tsx`): every estimate is a coral band on the 1–5 scale, wide while the evidence is thin and narrow once it settles; the dot is the estimate and the tick is the level the role expects. These are data, not decoration.
 - **The highlight card** (`.hero-card`): one flat ink card per screen, holding its verdict or its one next step; it may carry the rings faintly in a corner (`.hero-sign`).
 - **The evidence highlight** (`.evidence-mark`): a soft yellow highlighter under a person's own words, like a marker on paper, used for verbatim quotes only. Evidence cards carry a violet edge.
-- **No glow:** emphasis comes from ink, size and the one coral point, never from a halo.
+- **No glow:** emphasis comes from ink, size and the one coral point, never from a halo. Glass is for chrome that floats, not for content.
 - No characters, mascots or illustrations of people: the product shows real work and real evidence.
 
 ## Voice

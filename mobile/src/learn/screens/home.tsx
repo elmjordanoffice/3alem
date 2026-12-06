@@ -24,6 +24,7 @@ import { LessonPost } from "../post";
 import { PracticeCard, useBookPractice, useSkillPractice } from "../practice";
 import { useLearn, useLearnActions } from "../state";
 import { useTabBarSpace } from "../tab-bar";
+import { Ambient } from "../../ui/ambient";
 
 /** The feed's column never grows wider than this (tablets, the web on a desktop). */
 export const FEED_MAX = 560;
@@ -154,6 +155,7 @@ export function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-home">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <FlatList
         ref={list}

@@ -18,6 +18,7 @@ import { AreaAvatar, ScreenBar, useFamily, useScreenBarSpace, useTx } from "../p
 import { useLearn, useLearnActions } from "../state";
 import { inkOf } from "../tones";
 import { FEED_MAX } from "./home";
+import { Ambient } from "../../ui/ambient";
 
 /**
  * A learning plan from an Aalim assessment, opened from the link or QR code on
@@ -60,6 +61,7 @@ export function PlanScreen() {
   if (!skills.length) {
     return (
       <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-plan">
+        <Ambient />
         <StatusBar style={dark ? "light" : "dark"} />
         <ScreenBar onBack={leave} />
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 }}>
@@ -77,6 +79,7 @@ export function PlanScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-plan">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <ScreenBar onBack={leave} />
       <ScrollView contentContainerStyle={{ paddingTop: barSpace, paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>

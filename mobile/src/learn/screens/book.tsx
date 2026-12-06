@@ -15,6 +15,7 @@ import { bookLook } from "../areas";
 import { useLearn } from "../state";
 import { inkOf, ON_TONE, tone } from "../tones";
 import { FEED_MAX } from "./home";
+import { Ambient } from "../../ui/ambient";
 
 /**
  * A book: its cover (flat hue and motif, title, author and date; tap to watch
@@ -59,6 +60,7 @@ export function BookScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas, direction: dir }} testID="screen-book">
+      <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <ScreenBar />
       <ScrollView contentContainerStyle={{ paddingTop: barSpace, paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>

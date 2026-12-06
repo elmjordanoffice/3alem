@@ -34,7 +34,7 @@ export function SelectContent({ className, children, ...props }: React.Component
         position="popper"
         sideOffset={4}
         className={cn(
-          "z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-border bg-surface p-1 shadow-popover data-[state=open]:animate-fade-in",
+          "z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] glass glass-strong relative overflow-hidden rounded-control p-1 data-[state=open]:animate-fade-in",
           className,
         )}
         {...props}
@@ -49,7 +49,7 @@ export function SelectItem({ className, children, ...props }: React.ComponentPro
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex cursor-default select-none items-center rounded-xl py-2 pe-8 ps-2.5 text-sm text-text outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-subtle",
+        "relative flex cursor-default select-none items-center rounded-xl py-2 pe-8 ps-2.5 text-sm text-text outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-[var(--glass-hover)]",
         className,
       )}
       {...props}

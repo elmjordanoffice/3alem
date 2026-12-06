@@ -16,17 +16,17 @@ export function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { closeLabel: string }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-fade-in" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[var(--overlay-glass)] backdrop-blur-[3px] data-[state=open]:animate-fade-in" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-card border border-border bg-surface p-6 shadow-popover ltr:-translate-x-1/2 rtl:translate-x-1/2 data-[state=open]:animate-fade-in focus-visible:outline-none",
+          "fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-card glass-box glass-strong p-6 ltr:-translate-x-1/2 rtl:translate-x-1/2 data-[state=open]:animate-fade-in focus-visible:outline-none",
           className,
         )}
         {...props}
       >
         {children}
         <DialogPrimitive.Close
-          className="absolute end-4 top-4 rounded-control p-1 text-tertiary transition-colors hover:bg-surface-subtle hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+          className="absolute end-4 top-4 rounded-control p-1 text-tertiary transition-colors hover:bg-[var(--glass-hover)] hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
           aria-label={closeLabel}
         >
           <X className="size-4" aria-hidden />

@@ -24,7 +24,7 @@ export function SectionNav({ title, icon: Icon, tabs, hideOn = [] }: { title: st
   return (
     <div className="pointer-events-none sticky top-14 z-20 px-4 py-2 sm:px-8 lg:top-0">
       <div className="pointer-events-auto mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto [scrollbar-width:none]">
-        <span className="flex shrink-0 items-center gap-2.5 rounded-full bg-surface/90 py-1 pe-4 ps-1 text-sm font-bold text-text shadow-card backdrop-blur-xl">
+        <span className="flex shrink-0 items-center gap-2.5 glass relative rounded-full py-1 pe-4 ps-1 text-sm font-bold text-text">
           {Icon ? (
             <span className="grid size-8 place-items-center rounded-full bg-accent text-accent-foreground">
               <Icon className="size-4" strokeWidth={2} aria-hidden />
@@ -32,7 +32,7 @@ export function SectionNav({ title, icon: Icon, tabs, hideOn = [] }: { title: st
           ) : null}
           {title}
         </span>
-        <nav aria-label={title} className="flex shrink-0 items-center gap-1 rounded-full bg-surface/90 p-1 shadow-card backdrop-blur-xl">
+        <nav aria-label={title} className="glass relative flex shrink-0 items-center gap-1 rounded-full p-1">
           {tabs.map((t) => {
             const active = t.href === current;
             return (
@@ -42,7 +42,7 @@ export function SectionNav({ title, icon: Icon, tabs, hideOn = [] }: { title: st
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-9 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                  active ? "bg-accent font-semibold text-accent-foreground" : "text-secondary hover:bg-surface-subtle hover:text-text",
+                  active ? "bg-accent font-semibold text-accent-foreground" : "text-secondary hover:bg-[var(--glass-hover)] hover:text-text",
                 )}
               >
                 {t.label}
