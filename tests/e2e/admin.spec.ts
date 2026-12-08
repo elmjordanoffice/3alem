@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { withDb } from "./db";
-import { setPrefs, signIn, trackErrors } from "./helpers";
+import { setPrefs, signIn, trackErrors, openOrganisation } from "./helpers";
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -30,7 +30,7 @@ test("org admin tools: fairness, audit, integrations, library", async ({ page, c
   await signIn(page, "orgadmin@aalim.dev");
 
   // Fairness: aggregates only, small groups suppressed. Organisation tools are tabs in the Organisation section.
-  await page.getByRole("link", { name: "Organisation", exact: true }).click();
+  await openOrganisation(page);
   await page.getByRole("link", { name: "Fairness" }).click();
   await expect(page.getByRole("heading", { name: "Fairness", level: 1 })).toBeVisible();
   await expect(page.getByText(/in groups smaller than 5 not shown/).first()).toBeVisible();
@@ -169,8 +169,8 @@ test("an admin deletes their organisation and everything in it", async ({ page, 
   await dialog.getByLabel(`Type ${orgName} to confirm`).fill(orgName);
   expect(await axeClean(page)).toEqual([]);
   await confirm.click();
-  // Back in the workspace (or onboarding, with no organisation left).
-  await expect(page).toHaveURL(/\/app\?orgDeleted=1|\/onboarding/, { timeout: 30_000 });
+  // With no organisation left, they land in their own space: My growth (or onboarding).
+  await expect(page).toHaveURL(/\/app\/grow|\/onboarding/, { timeout: 30_000 });
 
   const left = await withDb(async (c) => ({
     org: (await c.query(`SELECT count(*)::int AS n FROM organization WHERE id = $1`, [orgId])).rows[0].n,

@@ -72,6 +72,9 @@ async function currentLevel(userId: string, key: string, startLevel = 3): Promis
   if (!snap) {
     // Before any assessment, start from the person's own view of the domain, if they gave one.
     const profile = await getGrowProfile(userId);
+    // The quick check's level for the area, if they took it; else their own view of the domain.
+    const checked = (profile?.levels as Record<string, number> | undefined)?.[domainOf(key)];
+    if (typeof checked === "number") return checked;
     const own = (profile?.selfView as Record<string, number> | undefined)?.[domainOf(key)];
     return typeof own === "number" ? own : startLevel;
   }

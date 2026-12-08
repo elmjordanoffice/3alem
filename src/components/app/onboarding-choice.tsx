@@ -71,7 +71,7 @@ export function OnboardingChoice() {
         <div className="flex animate-slide-up flex-col gap-4 rounded-card bg-surface shadow-card p-5">
           <p className="text-sm text-secondary">{t("individual.next")}</p>
           <Button asChild className="self-start">
-            <Link href="/app">
+            <Link href="/app/grow/start">
               {t("individual.submit")}
               <ArrowRight className="flip-rtl" aria-hidden />
             </Link>

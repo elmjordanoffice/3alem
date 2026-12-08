@@ -52,6 +52,8 @@ import { CommandMenu, openCommandMenu, type CommandPage } from "./command-menu";
 export interface ShellNavItem {
   href: string;
   labelKey: string;
+  /** Other paths that belong to this item (e.g. Settings covers /app/org). */
+  match?: string[];
   icon: "home" | "assessments" | "framework" | "members" | "orgSettings" | "settings" | "admin" | "design" | "grow" | "practice" | "tracks" | "progress" | "coach" | "teams" | "fairness" | "integrations" | "audit" | "library" | "items";
 }
 
@@ -95,6 +97,15 @@ export function AppShell({ user, organizations, activeOrganizationId, nav, comma
   const [openAt, setOpenAt] = React.useState<string | null>(null);
   const open = openAt === pathname;
   const setOpen = (next: boolean) => setOpenAt(next ? pathname : null);
+  // The top bars frost only once content scrolls under them; at the top of the page they stay
+  // clear, so the soft background runs on unbroken behind the menu rail.
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 2);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   const sidebar = (
     <SidebarContent
@@ -120,7 +131,7 @@ export function AppShell({ user, organizations, activeOrganizationId, nav, comma
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass-header sticky top-0 z-30 flex h-16 items-center gap-2 px-3 text-text lg:hidden">
+        <header data-scrolled={scrolled || undefined} className="glass-header sticky top-0 z-30 flex h-16 items-center gap-2 px-3 text-text lg:hidden">
           <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
             <DialogPrimitive.Trigger
               className="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-[var(--glass-hover)] hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
@@ -151,7 +162,7 @@ export function AppShell({ user, organizations, activeOrganizationId, nav, comma
           </div>
         </header>
         {/* Desktop top bar: the search pill and round controls. */}
-        <header className="glass-header sticky top-0 z-30 hidden h-24 items-center gap-4 px-8 lg:flex">
+        <header data-scrolled={scrolled || undefined} className="glass-header sticky top-0 z-30 hidden h-24 items-center gap-4 px-8 lg:flex">
           <button
             type="button"
             onClick={openCommandMenu}
@@ -212,9 +223,9 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
   const active = organizations.find((o) => o.id === activeOrganizationId);
   // The most specific nav entry that contains the current path is the current page.
   const currentHref = nav
-    .flatMap((s) => s.items.map((i) => i.href))
-    .filter((h) => pathname === h || (h !== "/app" && pathname.startsWith(`${h}/`)))
-    .sort((a, b) => b.length - a.length)[0];
+    .flatMap((s) => s.items.flatMap((i) => [i.href, ...(i.match ?? [])].map((p) => ({ href: i.href, p }))))
+    .filter(({ p }) => pathname === p || (p !== "/app" && pathname.startsWith(`${p}/`)))
+    .sort((a, b) => b.p.length - a.p.length)[0]?.href;
 
   return (
     <div className="flex h-full flex-col">

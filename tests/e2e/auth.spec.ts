@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { latestMail, setPrefs, trackErrors } from "./helpers";
+import { latestMail, setPrefs, trackErrors, openOrganisation } from "./helpers";
 
 test.describe("authentication and organisations", () => {
   test("sign up, create an organisation, sign out, sign back in", async ({ page, context, baseURL }) => {
@@ -26,7 +26,7 @@ test.describe("authentication and organisations", () => {
     await expect(page.getByRole("heading", { name: /Good to see you, Mariam/ })).toBeVisible();
     await expect(page.getByText(/, Acme Freight$/)).toBeVisible();
 
-    await page.getByRole("link", { name: "Organisation", exact: true }).click();
+    await openOrganisation(page);
     await expect(page.getByRole("cell", { name: /Mariam Haddad/ }).first()).toBeVisible();
     await expect(page.getByRole("cell", { name: /Organisation admin/ }).first()).toBeVisible();
 

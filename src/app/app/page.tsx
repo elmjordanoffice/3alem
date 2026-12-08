@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, ClipboardList, Plus, Sprout } from "lucide-react";
@@ -52,6 +53,8 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
   const fmt = await formatters(viewer);
   const firstName = viewer.user.name.split(" ")[0] ?? viewer.user.name;
   const hiring = Boolean(org) && viewerCan(viewer, "assessment.view");
+  // Home is the hiring desk. Everyone else starts where their work is.
+  if (!hiring && !denied) redirect(org && viewerCan(viewer, "team.view") ? "/app/teams" : "/app/grow");
   const overview = hiring ? await homeOverview(viewer as Parameters<typeof homeOverview>[0]) : null;
   const actions = hiring && viewerCan(viewer, "report.view") ? await nextActions(viewer as Parameters<typeof nextActions>[0]) : [];
   const teams = org && viewerCan(viewer, "team.view")

@@ -88,7 +88,9 @@ export async function practiceRows(userId: string): Promise<PracticeRow[]> {
 
 /** The daily rep streak, for the overview. */
 export async function habitFor(userId: string, locale: "en" | "ar") {
-  const h = habit(await practiceEvents(userId), { locale });
+  // A day counts if the person practised a longer case or answered a short situation.
+  const answers = await withTenant({ userId }, (tx) => tx.growAnswer.findMany({ where: { userId, createdAt: { gte: new Date(Date.now() - 400 * 86_400_000) } }, select: { createdAt: true } }));
+  const h = habit([...(await practiceEvents(userId)), ...answers.map((a) => ({ completedAt: a.createdAt }))], { locale });
   return { ...h, week: h.week.map((d) => ({ ...d, date: new Date(d.date).toISOString() })) };
 }
 

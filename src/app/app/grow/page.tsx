@@ -1,127 +1,59 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, LineChart, Lock, MessagesSquare, Target } from "lucide-react";
-import { RangeScale } from "@/components/report/range-scale";
+import { getTranslations } from "next-intl/server";
+import { ArrowRight, BookOpenText, Check, ClipboardList, LineChart, Lock, MessagesSquare, Moon, Pencil, RotateCcw } from "lucide-react";
 import { requireViewer } from "@/lib/auth/session";
-import { withTenant } from "@/lib/db";
-import { getGrowProfile, growSessions } from "@/lib/grow/profile";
-import { TRACKS } from "@/lib/grow/tracks";
-import { DOMAINS } from "@/lib/framework/data";
-import { nextStep } from "@/lib/grow/next-step";
-import { isLocale } from "@/i18n/config";
-import type { ReportContent } from "@/lib/hire/report-types";
+import { growSessions } from "@/lib/grow/profile";
+import { growState } from "@/lib/grow/quick";
+import { dailySet, todayProgress } from "@/lib/grow/situations";
+import { habitFor } from "@/lib/grow/momentum-data";
+import { myTeamCards } from "@/lib/team";
+import { LEVEL_NAMES } from "@/lib/framework/data";
 import { startBaselineAction } from "@/app/actions/grow";
 import { PageContainer } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
-import { SkillRadar } from "@/components/report/charts";
-import { PracticeLauncher } from "@/components/grow/practice-launcher";
+import { Alert } from "@/components/ui/alert";
+import { LevelBar } from "@/components/grow/level-bar";
+import { ReminderPicker } from "@/components/grow/momentum";
 import { cn } from "@/lib/utils";
-import { GrowthChart, RepTiles, StreakCollection, WeekCard, type GrowthWeek, type RepTile } from "@/components/grow/overview";
-import { challengeFor, collectionFor, habitFor, momentumView, momentumFor, practiceEvents } from "@/lib/grow/momentum-data";
-import { weekStartOf } from "@/lib/grow/momentum";
-
-function daysAgo(d: Date) {
-  return Math.floor((Date.now() - d.getTime()) / 86400_000);
-}
+import { areaNamesFor, growLocale } from "./names";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("grow");
   return { title: t("title") };
 }
 
+/**
+ * My growth: one clear thing to do today, where you stand, and a few ways to
+ * go deeper. Everything here is private to the person.
+ */
 export default async function GrowHome() {
   const viewer = await requireViewer();
-  const t = await getTranslations("grow");
-  const tr = await getTranslations("report");
-  const raw = await getLocale();
-  const locale = isLocale(raw) ? raw : "en";
-  const profile = await getGrowProfile(viewer.user.id);
-  if (!profile) redirect("/app/grow/onboarding");
-  const sessions = await growSessions(viewer.user.id);
-  const momentum = momentumView(await momentumFor(viewer.user.id, locale));
-  const challenge = await challengeFor(viewer.user.id, locale);
-  const daily = await habitFor(viewer.user.id, locale);
-  const shelf = await collectionFor(viewer.user.id);
-  const events = await practiceEvents(viewer.user.id);
+  const userId = viewer.user.id;
+  const state = await growState(userId);
+  if (!state || !state.profile.focus.length) redirect("/app/grow/start");
+  const { profile, levels, checked, areas, answers } = state;
+  const t = await getTranslations("grow.home");
+  const th = await getTranslations("home");
+  const locale = await growLocale();
+  const areaNames = await areaNamesFor();
+  const levelName = (n: number) => LEVEL_NAMES.find((l) => l.level === n)?.name[locale] ?? String(n);
+  const now = new Date();
+  const set = dailySet({ userId, now, areas: profile.focus, levels, history: answers });
+  const today = todayProgress(set, answers, now);
+  const [habit, sessions, teamMemberships] = await Promise.all([habitFor(userId, locale), growSessions(userId), myTeamCards(userId)]);
   const inProgress = sessions.find((s) => ["STARTED", "IN_PROGRESS", "PAUSED"].includes(s.status));
-  const latest = sessions.find((s) => s.report?.status === "READY");
-  const report = (latest?.report?.content as unknown as ReportContent) ?? null;
-  const plan = report?.narrative.plan ?? [];
-  const enrollments = await withTenant({ userId: viewer.user.id }, (tx) => tx.trackEnrollment.findMany({ where: { userId: viewer.user.id }, include: { track: true } }));
-  const daysSince = latest?.report ? daysAgo(latest.report.createdAt) : null;
-  const nameOf = (k: string) => DOMAINS.flatMap((d) => d.subSkills).find((s) => s.key === k)?.name[locale] ?? k;
-  // Today's focus is chosen from the plan by spacing and recent results (src/lib/grow/next-step.ts).
-  const practice = await withTenant({ userId: viewer.user.id }, (tx) =>
-    tx.practiceSession.findMany({ where: { userId: viewer.user.id, completedAt: { not: null } }, orderBy: { completedAt: "desc" }, take: 40, select: { competencyKeys: true, completedAt: true, feedback: true } }),
-  );
-  const next = nextStep(
-    plan.map((p) => p.skillKey),
-    practice.map((p) => ({ skillKeys: p.competencyKeys, completedAt: p.completedAt, scores: ((p.feedback as { scores?: { competencyKey: string; level: number }[] } | null)?.scores ?? []) })),
-  );
-  const today = next?.skillKey ?? plan[0]?.skillKey ?? "judgment.trade-off-reasoning";
-  const tl = await getTranslations("levels");
-  const tm = await getTranslations("grow.roadmap");
-
-  // Every skill's estimate from the latest report, for the ranges below.
-  const skills = new Map((report?.domains ?? []).flatMap((d) => d.subSkills.map((x) => [x.key, x] as const)));
-  const n1 = (v: number) => v.toFixed(1);
-  const domainOf = (k: string) => DOMAINS.find((d) => d.subSkills.some((x) => x.key === k))?.key ?? "";
-
-  // Growth over time: sessions and the best level reached so far (carried forward).
-  // Early on (first practice in the last three weeks) by day over two weeks; later by week over eight.
-  const firstDay: 0 | 1 = locale === "ar" ? 0 : 1;
-  const thisWeek = weekStartOf(new Date(), firstDay);
-  const DAY = 86_400_000;
-  const todayStart = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
-  const daily14 = !events.length || events[0]!.completedAt.getTime() > todayStart - 21 * DAY;
-  const fmtLocale = locale === "ar" ? "ar-u-nu-latn" : "en";
-  const labelFmt = daily14
-    ? new Intl.DateTimeFormat(fmtLocale, { weekday: "short", day: "numeric", timeZone: "UTC" })
-    : new Intl.DateTimeFormat(fmtLocale, { day: "numeric", month: "short", timeZone: "UTC" });
-  const buckets = daily14
-    ? Array.from({ length: 14 }, (_, i) => ({ start: todayStart - (13 - i) * DAY, end: todayStart - (12 - i) * DAY }))
-    : Array.from({ length: 8 }, (_, i) => ({ start: thisWeek - (7 - i) * 7 * DAY, end: thisWeek - (6 - i) * 7 * DAY }));
-  // The line starts where the baseline put the roadmap skills, then rises with the best level reached in practice.
-  const planLevels = plan.map((p) => skills.get(p.skillKey)?.estimate).filter((v): v is number => typeof v === "number");
-  const baseline = latest?.report && planLevels.length ? { at: latest.report.createdAt.getTime(), level: Math.round((planLevels.reduce((a, b) => a + b, 0) / planLevels.length) * 10) / 10 } : null;
-  let runningBest: number | null = null;
-  const before = events.filter((e) => e.completedAt.getTime() < buckets[0]!.start).flatMap((e) => e.levels);
-  if (before.length) runningBest = Math.max(...before);
-  if (baseline && baseline.at < buckets[0]!.start) runningBest = Math.max(runningBest ?? 0, baseline.level);
-  const weeks: GrowthWeek[] = buckets.map((b) => {
-    if (baseline && baseline.at >= b.start && baseline.at < b.end) runningBest = Math.max(runningBest ?? 0, baseline.level);
-    const inside = events.filter((e) => e.completedAt.getTime() >= b.start && e.completedAt.getTime() < b.end);
-    const levels = inside.flatMap((e) => e.levels);
-    if (levels.length) runningBest = Math.max(runningBest ?? 0, ...levels);
-    return { week: labelFmt.format(new Date(b.start)), sessions: inside.length, best: runningBest };
-  });
-  const thisWeekLevels = events.filter((e) => weekStartOf(e.completedAt, firstDay) === thisWeek).flatMap((e) => e.levels);
-  const bestThisWeek = thisWeekLevels.length ? Math.max(...thisWeekLevels) : null;
-  const why = report && next
-    ? next.reason.key === "rested"
-      ? t("today.why.rested", { days: next.reason.days })
-      : next.reason.key === "retry" || next.reason.key === "consolidate"
-        ? t(`today.why.${next.reason.key}`, { level: tl(String(Math.round(next.reason.level))) })
-        : t(`today.why.${next.reason.key}`)
-    : null;
-  // Today's skill first, then the rest of the roadmap.
-  const tiles: RepTile[] = [today, ...plan.map((p) => p.skillKey).filter((k) => k !== today)].slice(0, 4).map((k) => ({
-    skillKey: k,
-    name: nameOf(k),
-    domain: domainOf(k),
-    step: plan.findIndex((p) => p.skillKey === k) + 1,
-    level: skills.get(k)?.estimate ?? null,
-  }));
-  const to = await getTranslations("grow.overview");
+  const report = sessions.find((s) => s.report?.status === "READY");
+  const checkedDone = Boolean(profile.checkedAt);
+  const fmtDay = new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en", { weekday: "narrow", timeZone: "UTC" });
 
   return (
-    <PageContainer className="max-w-[1180px]">
+    <PageContainer className="max-w-[1080px] pb-16">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-text sm:text-[2.75rem]">{to("hi", { name: viewer.user.name.split(" ")[0] ?? "" })}</h1>
-          <p className="mt-2 text-[15px] text-secondary" dir="auto">{to("sub", { n: daily.streak, goal: profile.goal })}</p>
+          <h1 className="text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-text sm:text-[2.75rem]">{t("hi", { name: viewer.user.name.split(" ")[0] ?? "" })}</h1>
+          <p className="mt-2 max-w-xl text-[15px] text-secondary">{t("sub")}</p>
         </div>
         <p className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs text-secondary shadow-card">
           <Lock className="size-3.5" aria-hidden />
@@ -129,141 +61,181 @@ export default async function GrowHome() {
         </p>
       </header>
 
-      {!report ? (
-        <section className="mb-10 hero-card rounded-card p-7 sm:p-10">
-          <h2 className="text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">{inProgress ? t("baseline.resumeTitle") : t("baseline.title")}</h2>
-          <p className="mt-3 max-w-xl text-hero-secondary">{t("baseline.body")}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            {inProgress ? (
-              <Button asChild size="lg" className="rounded-full bg-white text-[#1c1b22] hover:bg-white/90">
-                <Link href={`/grow/session/${inProgress.id}`}>{t("baseline.resume")}</Link>
+      {teamMemberships.map((m) => (
+        <Alert
+          key={m.id}
+          tone="info"
+          className="mb-6"
+          title={th("teamCard.title", { team: m.team })}
+          action={
+            m.sessionId ? (
+              <Button asChild size="sm" variant="secondary">
+                <Link href={m.status === "ASSESSED" || m.reportSeenAt ? `/app/me/reports/${m.sessionId}` : `/grow/session/${m.sessionId}`}>{m.status === "ASSESSED" ? th("teamCard.report") : th("teamCard.continue")}</Link>
               </Button>
-            ) : (
-              <form action={startBaselineAction}>
-                <Button size="lg" type="submit" className="rounded-full bg-white text-[#1c1b22] hover:bg-white/90">
-                  <Target aria-hidden />
-                  {t("baseline.start")}
+            ) : null
+          }
+        >
+          {m.status === "ASSESSED" ? th("teamCard.done") : th("teamCard.pending")}
+        </Alert>
+      ))}
+
+      {/* One thing to do now. */}
+      <section aria-labelledby="today-h" className="hero-card mb-10 grid gap-8 rounded-card p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center">
+        <div className="min-w-0">
+          {!checkedDone ? (
+            <>
+              <p className="eyebrow text-hero-secondary">{t("check.eyebrow")}</p>
+              <h2 id="today-h" className="mt-2 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">{t("check.title")}</h2>
+              <p className="mt-3 max-w-lg text-hero-secondary">{t("check.body")}</p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" variant="signal" className="rounded-full">
+                  <Link href="/app/grow/check">
+                    {t("check.cta")}
+                    <ArrowRight className="rtl:rotate-180" aria-hidden />
+                  </Link>
                 </Button>
-              </form>
-            )}
-            <PracticeLauncher skillKey={today} label={t("today.start")} variant="ghost" className="rounded-full text-hero-foreground hover:bg-white/10 hover:text-hero-foreground" />
-          </div>
-        </section>
-      ) : (
-        <>
-          <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <WeekCard m={momentum} bestThisWeek={bestThisWeek} challenge={challenge} />
-            <RepTiles tiles={tiles} why={why} />
-          </div>
-          <div className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-            <GrowthChart weeks={weeks} daily={daily14} />
-            <StreakCollection habit={daily} collected={shelf.cards.length} total={shelf.total} skillKey={today} skillName={nameOf(today)} reminderHour={profile.reminderHour ?? null} />
-          </div>
-        </>
-      )}
-
-      <div className="grid gap-x-6 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-12">
-          {plan.length ? (
-            <section aria-labelledby="focus-h">
-              <h2 id="focus-h" className="text-xl font-bold tracking-[-0.015em] text-text" dir="auto">{tm("title", { goal: profile.goal })}</h2>
-              <p className="mt-1 text-sm text-secondary">{tm("body")}</p>
-              <ol className="relative mt-6 flex flex-col gap-4">
-                <span className="absolute inset-y-6 start-[2.15rem] w-px bg-gradient-to-b from-accent via-accent/40 to-transparent" aria-hidden />
-                {plan.map((p, i) => {
-                  const sk = skills.get(p.skillKey);
-                  // How far this step has come in practice.
-                  const done = practice.filter((x) => x.competencyKeys.includes(p.skillKey));
-                  const best = Math.max(0, ...done.flatMap((x) => ((x.feedback as { scores?: { competencyKey: string; level: number }[] } | null)?.scores ?? []).filter((sc) => sc.competencyKey === p.skillKey).map((sc) => sc.level)));
-                  return (
-                    <li key={p.skillKey} className="relative grid gap-4 rounded-card bg-surface p-5 shadow-card sm:grid-cols-[2.75rem_minmax(0,1fr)_12rem] sm:items-start">
-                      <span className={cn("relative grid size-11 place-items-center rounded-full text-sm font-extrabold tabular", done.length ? "bg-accent text-accent-foreground" : "bg-surface-sunken text-secondary")}>{i + 1}</span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-accent-text">{tm("step", { n: i + 1 })}</p>
-                        <p className="mt-0.5 text-[17px] font-bold text-text">{nameOf(p.skillKey)}</p>
-                        <p className="mt-0.5 text-xs text-secondary">{done.length ? tm("progress", { n: done.length, level: tl(String(Math.round(best || 1))) }) : tm("notStarted")}</p>
-                        <p className="mt-2 text-sm leading-relaxed text-secondary" dir="auto">{p.why}</p>
-                        <p className="mt-2 text-sm leading-relaxed text-text" dir="auto"><span className="text-tertiary">{t("focus.thirty")} </span>{p.days30}</p>
-                      </div>
-                      {sk ? (
-                        <div className="rounded-2xl bg-surface-subtle p-3 sm:mt-1">
-                          <div className="flex justify-between text-xs text-tertiary"><span>{t("focus.range")}</span><bdi dir="ltr" className="font-semibold text-text tabular">{n1(sk.range[0])}–{n1(sk.range[1])}</bdi></div>
-                          <RangeScale low={sk.range[0]} high={sk.range[1]} estimate={sk.estimate} size="sm" className="mt-2" />
-                        </div>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-          ) : null}
-
-          <section aria-labelledby="tracks-h">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 id="tracks-h" className="text-xl font-bold tracking-[-0.015em] text-text">{t("tracks.title")}</h2>
-              <Link href="/app/grow/tracks" className="text-sm font-medium text-accent-text underline-offset-4 hover:underline">{t("tracks.all")}</Link>
-            </div>
-            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-              {TRACKS.slice(0, 4).map((tr, i) => {
-                const e = enrollments.find((x) => x.track.key === tr.key);
-                const pct = e ? (e.completedSessions / tr.sessions.length) * 100 : 0;
-                return (
-                  <li key={tr.key}>
-                    <Link href={`/app/grow/tracks/${tr.key}`} className="group flex h-full items-center gap-4 rounded-card bg-surface p-4 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus">
-                      <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl text-white", ["tile-violet", "tile-blue", "tile-teal", "tile-coral"][i % 4])}>
-                        <span className="text-base font-extrabold tabular">{e ? `${Math.round(pct)}%` : tr.sessions.length}</span>
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-text">{tr.name[locale]}</span>
-                        <span className="mt-0.5 block text-xs text-secondary">{e ? t("tracks.progress", { done: e.completedSessions, total: tr.sessions.length }) : t("tracks.sessions", { n: tr.sessions.length })}</span>
-                        <span className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-level-empty" aria-hidden>
-                          <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
-                        </span>
-                      </span>
-                      <ArrowRight className="size-4 shrink-0 text-tertiary transition-transform group-hover:translate-x-0.5 flip-rtl" aria-hidden />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </div>
-
-        <aside className="flex flex-col gap-6">
-          {report ? (
-            <section aria-labelledby="snap-h" className="rounded-card bg-surface p-5 shadow-card sm:p-6">
-              <h2 id="snap-h" className="text-lg font-bold text-text">{t("snapshot.title")}</h2>
-              <p className="text-sm text-secondary">{daysSince !== null ? t("snapshot.when", { days: daysSince }) : null}</p>
-              <SkillRadar data={report.domains.map((d) => ({ key: d.key, label: tr(`domainShort.${d.key}` as "domainShort.technical"), values: { c: d.estimate } }))} series={[{ key: "c", label: viewer.user.name }]} label={t("snapshot.title")} />
-              <Button asChild variant="secondary" className="mt-2 w-full">
-                <Link href="/app/grow/profile">{t("snapshot.open")}</Link>
-              </Button>
-              {daysSince !== null && daysSince >= 28 ? (
-                <form action={startBaselineAction} className="mt-2">
-                  <Button type="submit" variant="ghost" className="w-full">{t("snapshot.reassess")}</Button>
-                </form>
-              ) : daysSince !== null ? (
-                <p className="mt-3 text-center text-xs text-tertiary">{t("snapshot.nextIn", { days: 28 - daysSince })}</p>
-              ) : null}
-            </section>
-          ) : null}
-          <nav aria-label={t("title")} className="flex flex-col gap-2 rounded-card bg-surface p-2 shadow-card">
-            {[
-              { href: "/app/grow/progress", icon: LineChart, title: t("nav.progress"), body: t("links.progress"), tile: "tile-blue" },
-              { href: "/app/grow/coach", icon: MessagesSquare, title: t("nav.coach"), body: t("links.coach"), tile: "tile-violet" },
-            ].map((l) => (
-              <Link key={l.href} href={l.href} className="group flex items-center gap-3 rounded-[18px] p-3 text-sm text-text transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-focus">
-                <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", l.tile)}><l.icon className="size-4" aria-hidden /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{l.title}</span>
-                  <span className="block text-xs text-secondary">{l.body}</span>
+                <Button asChild variant="ghost" className="rounded-full text-hero-foreground hover:bg-white/10 hover:text-hero-foreground">
+                  <Link href="/app/grow/today">{t("check.skip")}</Link>
+                </Button>
+              </div>
+            </>
+          ) : today.done ? (
+            <>
+              <p className="eyebrow text-hero-secondary">{t("today.eyebrow")}</p>
+              <h2 id="today-h" className="mt-2 flex items-center gap-3 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15">
+                  <Check className="size-5" strokeWidth={3} aria-hidden />
                 </span>
-                <ArrowRight className="size-4 shrink-0 text-tertiary transition-transform group-hover:translate-x-0.5 flip-rtl" aria-hidden />
-              </Link>
+                {t("today.doneTitle")}
+              </h2>
+              <p className="mt-3 max-w-lg text-hero-secondary">{t("today.doneBody")}</p>
+              <div className="mt-7">
+                <Button asChild variant="ghost" className="rounded-full bg-white/10 text-hero-foreground hover:bg-white/15 hover:text-hero-foreground">
+                  <Link href="/app/grow/today?more=1">{t("today.more")}</Link>
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="eyebrow text-hero-secondary">{t("today.eyebrow")}</p>
+              <h2 id="today-h" className="mt-2 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">{today.remaining.length < set.length ? t("today.leftTitle", { n: today.remaining.length }) : t("today.title", { n: set.length })}</h2>
+              <p className="mt-3 max-w-lg text-hero-secondary">{t("today.body", { areas: new Intl.ListFormat(locale, { type: "conjunction" }).format(profile.focus.map((a) => areaNames[a] ?? a)) })}</p>
+              <div className="mt-7">
+                <Button asChild size="lg" variant="signal" className="rounded-full">
+                  <Link href="/app/grow/today">
+                    {today.remaining.length < set.length ? t("today.continue") : t("today.cta")}
+                    <ArrowRight className="rtl:rotate-180" aria-hidden />
+                  </Link>
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+        {/* The week, kindly: a streak that never scolds, and an optional reminder. */}
+        <div className="rounded-[20px] bg-white/10 p-5">
+          <p className="text-sm font-semibold">{habit.streak > 1 ? t("streak.days", { n: habit.streak }) : habit.doneToday ? t("streak.today") : t("streak.start")}</p>
+          <ol className="mt-4 flex justify-between gap-1" aria-label={t("streak.week")}>
+            {habit.week.map((d) => (
+              <li key={d.date} className="flex flex-col items-center gap-1.5">
+                <span className={cn("grid size-8 place-items-center rounded-full", d.state === "done" ? "bg-white text-[#1c1b22]" : d.state === "today" ? "ring-2 ring-inset ring-white/70" : d.state === "rest" ? "bg-white/15" : "bg-white/5")}>
+                  {d.state === "done" ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : d.state === "rest" ? <Moon className="size-3" aria-hidden /> : null}
+                </span>
+                <span className="text-[11px] text-hero-secondary">{fmtDay.format(new Date(d.date))}</span>
+                <span className="sr-only">{t(`streak.state.${d.state}` as "streak.state.done")}</span>
+              </li>
             ))}
-          </nav>
-        </aside>
-      </div>
+          </ol>
+          <ReminderPicker hourUtc={profile.reminderHour ?? null} className="mt-4 text-hero-secondary" />
+        </div>
+      </section>
+
+      {/* Where you stand. */}
+      <section aria-labelledby="stand-h" className="mb-12">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="stand-h" className="text-xl font-bold tracking-[-0.015em] text-text">{t("stand.title")}</h2>
+            <p className="mt-1 text-sm text-secondary">{checkedDone ? t("stand.body") : t("stand.bodyUnchecked")}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/app/grow/check">
+                <RotateCcw aria-hidden />
+                {checkedDone ? t("stand.retake") : t("stand.take")}
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/app/grow/start">
+                <Pencil aria-hidden />
+                {t("stand.edit")}
+              </Link>
+            </Button>
+          </div>
+        </div>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {areas.map((a) => {
+            const known = checked[a] !== undefined || answers.some((x) => x.areaKey === a);
+            const lv = levels[a] ?? 3;
+            return (
+              <li key={a} className="rounded-card bg-surface p-5 shadow-card">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[15px] font-semibold text-text">{areaNames[a] ?? a}</p>
+                  <span className="shrink-0 rounded-full bg-surface-sunken px-2 py-0.5 text-[11px] font-medium text-secondary">{profile.focus.includes(a) ? t("stand.working") : t("stand.strength")}</span>
+                </div>
+                <p className={cn("mt-3 text-lg font-bold", known ? "text-text" : "text-tertiary")}>{known ? levelName(lv) : t("stand.unknown")}</p>
+                <LevelBar level={known ? lv : 0} className="mt-2" />
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-3 text-xs text-tertiary">{t("stand.note")}</p>
+      </section>
+
+      {/* Go deeper, when there's time. */}
+      <section aria-labelledby="deeper-h">
+        <h2 id="deeper-h" className="text-xl font-bold tracking-[-0.015em] text-text">{t("deeper.title")}</h2>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          <DeeperLink href="/app/grow/coach" icon={MessagesSquare} tile="tile-violet" title={t("deeper.coach.title")} body={t("deeper.coach.body")} />
+          <DeeperLink href="/app/grow/practice" icon={BookOpenText} tile="tile-teal" title={t("deeper.case.title")} body={t("deeper.case.body")} />
+          {inProgress ? (
+            <DeeperLink href={`/grow/session/${inProgress.id}`} icon={ClipboardList} tile="tile-coral" title={t("deeper.assessment.resume")} body={t("deeper.assessment.body")} />
+          ) : report ? (
+            <DeeperLink href="/app/grow/profile" icon={ClipboardList} tile="tile-coral" title={t("deeper.assessment.profile")} body={t("deeper.assessment.profileBody")} />
+          ) : (
+            <li>
+              <form action={startBaselineAction} className="h-full">
+                <button type="submit" className="group flex h-full w-full items-center gap-4 rounded-card bg-surface p-4 text-start shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus">
+                  <span className="tile-coral grid size-11 shrink-0 place-items-center rounded-2xl">
+                    <ClipboardList className="size-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-text">{t("deeper.assessment.title")}</span>
+                    <span className="mt-0.5 block text-sm text-secondary">{t("deeper.assessment.body")}</span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 text-tertiary transition-transform group-hover:translate-x-0.5 flip-rtl" aria-hidden />
+                </button>
+              </form>
+            </li>
+          )}
+          <DeeperLink href="/app/grow/progress" icon={LineChart} tile="tile-blue" title={t("deeper.progress.title")} body={t("deeper.progress.body")} />
+        </ul>
+      </section>
     </PageContainer>
+  );
+}
+
+function DeeperLink({ href, icon: Icon, tile, title, body }: { href: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>; tile: string; title: string; body: string }) {
+  return (
+    <li>
+      <Link href={href} className="group flex h-full items-center gap-4 rounded-card bg-surface p-4 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus">
+        <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", tile)}>
+          <Icon className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-text">{title}</span>
+          <span className="mt-0.5 block text-sm text-secondary">{body}</span>
+        </span>
+        <ArrowRight className="size-4 shrink-0 text-tertiary transition-transform group-hover:translate-x-0.5 flip-rtl" aria-hidden />
+      </Link>
+    </li>
   );
 }

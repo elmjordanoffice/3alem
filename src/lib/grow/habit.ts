@@ -53,7 +53,7 @@ function walk(done: Set<number>, from: number, until: number, firstDay: 0 | 1) {
   return { states, run, best };
 }
 
-export function habit(events: PracticeEvent[], opts: { locale: "en" | "ar"; now?: Date }): Habit {
+export function habit(events: Pick<PracticeEvent, "completedAt">[], opts: { locale: "en" | "ar"; now?: Date }): Habit {
   const now = opts.now ?? new Date();
   const firstDay: 0 | 1 = opts.locale === "ar" ? 0 : 1;
   const today = dayOf(now);

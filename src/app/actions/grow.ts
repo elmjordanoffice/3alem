@@ -11,6 +11,8 @@ import { generateToken, hashToken } from "@/lib/hire/tokens";
 import { appUrl } from "@/lib/hire/invitations";
 import { audit } from "@/lib/audit";
 import { trackByKey } from "@/lib/grow/tracks";
+import { GOALS, WORK_KINDS, YEAR_BUCKETS, finishCheck, recordAnswer, saveQuickStart, type YearBucket } from "@/lib/grow/quick";
+import type { RoleKey } from "@/lib/learn/types";
 
 function localeOf(v: { user: { locale: string } }): "en" | "ar" {
   return v.user.locale === "ar" ? "ar" : "en";
@@ -32,6 +34,50 @@ export async function saveOnboardingAction(input: z.input<typeof onboardingSchem
   await saveGrowProfile(viewer.user.id, p.data);
   revalidatePath("/app/grow");
   return { ok: true as const };
+}
+
+const startSchema = z.object({
+  work: z.enum(WORK_KINDS as [RoleKey, ...RoleKey[]]),
+  title: z.string().trim().max(120).optional(),
+  years: z.enum(Object.keys(YEAR_BUCKETS) as [YearBucket, ...YearBucket[]]),
+  goal: z.enum(GOALS),
+  strengths: z.array(z.string().max(40)).max(8),
+  focus: z.array(z.string().max(40)).min(1).max(3),
+  cvText: z.string().max(40_000).nullable().optional(),
+  goalLabel: z.string().trim().min(2).max(200),
+  workLabel: z.string().trim().min(2).max(120),
+});
+
+/** The quick start: a few taps about the person, what they're good at and what they want to work on. */
+export async function saveStartAction(input: z.input<typeof startSchema>) {
+  const viewer = await requireViewer();
+  const p = startSchema.safeParse(input);
+  if (!p.success) return { ok: false as const, error: "invalid" };
+  await saveQuickStart(viewer.user.id, p.data);
+  revalidatePath("/app/grow");
+  return { ok: true as const };
+}
+
+const answerSchema = z.object({ id: z.string().min(3).max(80), choice: z.number().int().min(0).max(5), source: z.enum(["check", "daily"]) });
+
+/** One answer to a short situation. Whether it was right is decided on the server. */
+export async function recordAnswerAction(input: z.input<typeof answerSchema>) {
+  const viewer = await requireViewer();
+  const p = answerSchema.safeParse(input);
+  if (!p.success) return { ok: false as const };
+  const r = await recordAnswer(viewer.user.id, p.data.id, p.data.choice, p.data.source);
+  if (!r) return { ok: false as const };
+  // No revalidation: refreshing the page mid-run would swap the card before the person reads why.
+  return { ok: true as const, ...r };
+}
+
+/** Finish the quick check and save a level per area. */
+export async function finishCheckAction(startedAt: string) {
+  const viewer = await requireViewer();
+  const at = new Date(startedAt);
+  if (Number.isNaN(at.getTime()) || at.getTime() > Date.now() + 60_000 || at.getTime() < Date.now() - 6 * 3600_000) return { ok: false as const };
+  const levels = await finishCheck(viewer.user.id, at);
+  return levels ? { ok: true as const, levels } : { ok: false as const };
 }
 
 export async function startBaselineAction() {

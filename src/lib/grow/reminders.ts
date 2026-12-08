@@ -28,7 +28,8 @@ export async function sendRepReminders(now = new Date()) {
     if (!user) continue;
     const locale = user.locale === "ar" ? "ar" : "en";
     const events = await practiceEvents(p.userId);
-    const h = habit(events, { locale, now });
+    const answers = await systemDb.growAnswer.findMany({ where: { userId: p.userId, createdAt: { gte: new Date(now.getTime() - 400 * 86_400_000) } }, select: { createdAt: true } });
+    const h = habit([...events, ...answers.map((a) => ({ completedAt: a.createdAt }))], { locale, now });
     if (h.doneToday) continue;
     const report = await systemDb.report.findFirst({ where: { subjectUserId: p.userId, kind: "GROW", status: "READY" }, orderBy: { createdAt: "desc" }, select: { content: true } });
     const plan = ((report?.content as { narrative?: { plan?: { skillKey: string }[] } } | null)?.narrative?.plan ?? []).map((x) => x.skillKey);
@@ -37,7 +38,7 @@ export async function sendRepReminders(now = new Date()) {
     const t = createTranslator({ locale, messages: locale === "ar" ? ar : en, namespace: "emails.repStreak" });
     const streak = h.streak > 1 ? t("keep", { n: h.streak }) : t("start");
     const base = (process.env.APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
-    const mail = brandedEmail("rep", locale, { name: user.name.split(" ")[0] ?? user.name, skill: locale === "en" ? skill.toLowerCase() : skill, streak }, { url: `${base}/app/grow` });
+    const mail = brandedEmail("rep", locale, { name: user.name.split(" ")[0] ?? user.name, skill: locale === "en" ? skill.toLowerCase() : skill, streak }, { url: `${base}/app/grow/today` });
     await sendMail({ to: user.email, ...mail });
     await systemDb.growProfile.update({ where: { id: p.id }, data: { lastRemindedAt: now } });
     sent++;

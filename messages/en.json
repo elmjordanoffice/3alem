@@ -1300,13 +1300,13 @@
     },
     "nav": {
       "home": "Home",
-      "framework": "Competency framework",
+      "framework": "Skills framework",
       "members": "Members",
       "orgSettings": "Organisation settings",
       "settings": "Settings",
       "admin": "Platform admin",
       "assessments": "Assessments",
-      "grow": "My development",
+      "grow": "My growth",
       "practice": "Practice",
       "tracks": "Tracks",
       "progress": "Progress",
@@ -1319,7 +1319,12 @@
       "items": "Item bank review",
       "organization": "Organisation",
       "overview": "Overview",
-      "itemBank": "Item bank"
+      "itemBank": "Item bank",
+      "hiring": "Hiring",
+      "team": "Team",
+      "today": "Today's practice",
+      "check": "Quick level check",
+      "cases": "Longer cases"
     },
     "search": "Search",
     "command": {
@@ -1433,10 +1438,10 @@
     },
     "grow": {
       "title": "Your own development",
-      "bodyNew": "Find your level with a 30-minute baseline, then practise where it matters. Private to you.",
-      "bodyActive": "Pick up today’s practice or check how your profile is moving. Private to you.",
-      "ctaNew": "Start your baseline",
-      "ctaActive": "Open my development"
+      "bodyNew": "Find your level in about three minutes, then answer three short situations a day. Private to you.",
+      "bodyActive": "Answer today’s three situations or see where you stand. Private to you.",
+      "ctaNew": "Find my level",
+      "ctaActive": "Open My growth"
     },
     "fit": {
       "STRONG": "Strong fit",
@@ -1584,6 +1589,16 @@
       "download": "Download your data",
       "confirmAction": "Leave and delete",
       "withdrawn": "You've left {team}."
+    },
+    "places": {
+      "org": {
+        "title": "Organisation",
+        "body": "Members, roles and settings for {org}."
+      },
+      "framework": {
+        "title": "Skills framework",
+        "body": "The skills and levels Aalim assesses and teaches."
+      }
     }
   },
   "orgSettings": {
@@ -2960,7 +2975,7 @@
     }
   },
   "grow": {
-    "title": "My development",
+    "title": "My growth",
     "homeTitle": "Your development, {name}",
     "homeSubtitle": "Goal: {goal}",
     "private": "Everything here is private to you. No employer sees it unless you choose to share a verified profile link.",
@@ -3341,6 +3356,232 @@
       "more": "More",
       "growthLabelDays": "Sessions per day and your level (the baseline, then the best reached in practice), last two weeks",
       "noneYet": "Not yet"
+    },
+    "quick": {
+      "metaTitle": "Get started",
+      "stepOf": "Step {n} of {total}",
+      "q": {
+        "work": "What kind of work do you do?",
+        "years": "How long have you been working?",
+        "title": "Your job title",
+        "goal": "What do you want from this?",
+        "strengths": "What are you already good at?",
+        "strengthsHint": "Pick up to three, or skip. The quick check will confirm it.",
+        "focus": "What do you want to work on?",
+        "focusHint": "Pick one to three. Your daily practice comes from these."
+      },
+      "optional": "(optional)",
+      "titlePlaceholder": "e.g. Operations lead",
+      "work": {
+        "manager": "People manager",
+        "engineer": "Engineering or tech",
+        "sales": "Sales or customers",
+        "founder": "Founder or executive",
+        "hr": "HR or people",
+        "freelancer": "Freelance",
+        "student": "Student or graduate",
+        "other": "Something else"
+      },
+      "years": {
+        "0-2": "Under 2 years",
+        "2-5": "2–5 years",
+        "5-10": "5–10 years",
+        "10+": "10+ years"
+      },
+      "goal": {
+        "better": "Do my current job better",
+        "promotion": "Get promoted",
+        "lead": "Become a team lead",
+        "change": "Move to a new role",
+        "interviews": "Prepare for interviews"
+      },
+      "area": {
+        "communication": {
+          "name": "Communication",
+          "hint": "Explaining clearly, listening, hard conversations"
+        },
+        "critical-thinking": {
+          "name": "Critical thinking",
+          "hint": "Weighing evidence and spotting weak reasoning"
+        },
+        "judgment": {
+          "name": "Decisions",
+          "hint": "Making good calls when information is missing"
+        },
+        "leadership": {
+          "name": "Leadership",
+          "hint": "Setting direction and bringing people with you"
+        },
+        "management": {
+          "name": "Management",
+          "hint": "Planning, priorities and delegation"
+        },
+        "product-thinking": {
+          "name": "Product thinking",
+          "hint": "Knowing what customers need, and why"
+        },
+        "collaboration": {
+          "name": "Teamwork",
+          "hint": "Working across teams and handling friction"
+        },
+        "adaptability": {
+          "name": "Adaptability",
+          "hint": "Handling change, setbacks and new things"
+        }
+      },
+      "fromCv": "From your CV",
+      "suggested": "Suggested",
+      "cv": {
+        "title": "Have a CV? Add it and we'll suggest your strengths",
+        "body": "Optional, and private to you.",
+        "upload": "Upload a file",
+        "placeholder": "Or paste your CV text here",
+        "error": "We couldn't read that file. Try pasting the text instead.",
+        "found": "{n, plural, one {Your CV points to # strength. It's selected above.} other {Your CV points to # strengths. They're selected above.}}",
+        "none": "We read it, but it doesn't clearly show any of these yet. Pick what feels right.",
+        "private": "Only you can see your CV. You can delete it any time in Settings."
+      },
+      "back": "Back",
+      "next": "Next",
+      "skip": "Skip",
+      "save": "Save",
+      "finish": "Find my level",
+      "error": "Something went wrong saving this. Please try again.",
+      "private": "Everything here is private to you. No employer sees it unless you choose to share a verified profile link.",
+      "card": {
+        "best": "Best answer",
+        "yours": "Your answer",
+        "right": {
+          "0": "Good call.",
+          "1": "Spot on.",
+          "2": "Nicely judged."
+        },
+        "wrong": {
+          "0": "Not quite. Here's why.",
+          "1": "Close, but there's a better option.",
+          "2": "A tricky one. The reasons are above."
+        },
+        "idea": "The idea:",
+        "keys": "Tip: press 1, 2 or 3 to choose."
+      },
+      "check": {
+        "eyebrow": "Quick check",
+        "title": "Let's find your level",
+        "body": "{n} short work situations, about two minutes. Each one adjusts to how you answered the one before.",
+        "point": {
+          "real": "Pick what you'd actually do, not what sounds best.",
+          "noTrick": "No trick questions, and you'll see why after each one.",
+          "private": "Only you see the result."
+        },
+        "areas": "Covering {areas}.",
+        "start": "Start",
+        "skip": "Skip, just practise",
+        "progress": "{n} of {total}",
+        "next": "Next",
+        "seeLevels": "See my levels",
+        "working": "Working out where you stand…",
+        "doneEyebrow": "Your levels",
+        "doneTitle": "Here's where you stand",
+        "meaning": {
+          "1": "You're starting out here. Lots of quick wins ahead.",
+          "2": "You know the basics. Practice will make them stick.",
+          "3": "You handle the usual situations well.",
+          "4": "You handle the hard ones too. We'll keep it challenging."
+        },
+        "doneNote": "Your daily practice starts at these levels and moves with you: three good calls in a row and it steps up.",
+        "saveFailed": "We couldn't save these levels. Your practice still works; try the check again later.",
+        "toToday": "Start today's practice",
+        "toHome": "Go to My growth"
+      },
+      "today": {
+        "metaTitle": "Today's practice",
+        "eyebrow": "Today",
+        "moreEyebrow": "Three more",
+        "progress": "{n} of {total}",
+        "kind": {
+          "review": "Second look",
+          "stretch": "A step up"
+        },
+        "next": "Next",
+        "finish": "Finish",
+        "doneTitle": "That's today done",
+        "doneMoreTitle": "Three more, done",
+        "best": "Best answer on {n} of {total}",
+        "levelUp": "Level up: you're now {level} in {area}.",
+        "tomorrow": "Come back tomorrow for three new ones.",
+        "toHome": "Back to My growth",
+        "more": "Three more"
+      }
+    },
+    "home": {
+      "hi": "Hi, {name}",
+      "sub": "Short work situations that sharpen how you think and decide. A few minutes a day.",
+      "private": "Private to you",
+      "check": {
+        "eyebrow": "Start here",
+        "title": "Find your level in two minutes",
+        "body": "Six quick situations. Then your daily practice is set at the right level for you.",
+        "cta": "Start the quick check",
+        "skip": "Skip, just practise"
+      },
+      "today": {
+        "eyebrow": "Today",
+        "title": "{n} situations, about two minutes",
+        "leftTitle": "{n, plural, one {One situation left} other {# situations left}}",
+        "body": "From {areas}.",
+        "cta": "Start",
+        "continue": "Continue",
+        "doneTitle": "Done for today",
+        "doneBody": "Nice work. Come back tomorrow for three new situations.",
+        "more": "Do three more"
+      },
+      "streak": {
+        "days": "{n} days in a row",
+        "today": "You practised today",
+        "start": "Practise today to start a streak",
+        "week": "This week",
+        "state": {
+          "done": "Practised",
+          "rest": "Rest day",
+          "missed": "No practice",
+          "today": "Today",
+          "future": "Coming up"
+        }
+      },
+      "stand": {
+        "title": "Where you stand",
+        "body": "From your quick check, updated as you practise.",
+        "bodyUnchecked": "Take the quick check to see your level in each area.",
+        "retake": "Retake the check",
+        "take": "Take the check",
+        "edit": "Change what I work on",
+        "working": "Working on",
+        "strength": "Strength",
+        "unknown": "Not checked yet",
+        "note": "Practice shows levels up to Advanced. Expert takes a full assessment."
+      },
+      "deeper": {
+        "title": "Go deeper",
+        "coach": {
+          "title": "Talk it through with the coach",
+          "body": "Bring a real situation from your week and think it through."
+        },
+        "case": {
+          "title": "A longer case",
+          "body": "A realistic work case in 10 to 15 minutes, with written feedback."
+        },
+        "assessment": {
+          "title": "Full skills assessment",
+          "body": "About 30 minutes for a detailed profile of all your skills.",
+          "resume": "Continue your assessment",
+          "profile": "Your skills profile",
+          "profileBody": "The detailed results of your full assessment."
+        },
+        "progress": {
+          "title": "Your progress",
+          "body": "Everything you've practised, over time."
+        }
+      }
     }
   },
   "team": {

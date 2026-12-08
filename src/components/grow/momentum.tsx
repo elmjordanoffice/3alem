@@ -386,7 +386,7 @@ export function RepCard({ habit, skillKey, skillName, reminderHour = null }: { h
 const LOCAL_HOURS = [7, 8, 9, 12, 17, 18, 20, 21];
 
 /** The opt-in reminder, in the person's own time; stored as an hour in UTC. */
-export function ReminderPicker({ hourUtc }: { hourUtc: number | null }) {
+export function ReminderPicker({ hourUtc, className }: { hourUtc: number | null; className?: string }) {
   const t = useTranslations("grow.rep.reminder");
   const n = useNumbers();
   const [value, setValue] = React.useState<number | null>(hourUtc);
@@ -401,7 +401,7 @@ export function ReminderPicker({ hourUtc }: { hourUtc: number | null }) {
   const toUtc = (l: number) => (((l - offset) % 24) + 24) % 24;
   const local = value === null ? "off" : String(toLocal(value));
   return (
-    <label className="mt-1 flex items-center gap-2 text-xs text-secondary">
+    <label className={cn("mt-1 flex items-center gap-2 text-xs text-secondary", className)}>
       <Bell className="size-3.5" aria-hidden />
       {t("label")}
       <select
@@ -420,7 +420,7 @@ export function ReminderPicker({ hourUtc }: { hourUtc: number | null }) {
           <option key={h} value={String(h)}>{`${n.number(h, { minimumIntegerDigits: 2 })}:00`}</option>
         ))}
       </select>
-      {saved ? <span className="text-tertiary" role="status">{t("saved")}</span> : null}
+      {saved ? <span className="opacity-80" role="status">{t("saved")}</span> : null}
     </label>
   );
 }

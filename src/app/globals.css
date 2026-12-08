@@ -422,11 +422,28 @@
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
   mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+/* Frosted only once something scrolls beneath it (the shell sets data-scrolled). */
+.glass-header[data-scrolled]::before { opacity: 1; }
+/* Beside the sidebar, the frost fades in over 48px instead of starting at a hard edge. */
+@media (min-width: 1024px) {
+  .glass-header::before {
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to right, transparent, #000 48px);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to right, transparent, #000 48px);
+    mask-composite: intersect;
+  }
+  [dir="rtl"] .glass-header::before {
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to left, transparent, #000 48px);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to left, transparent, #000 48px);
+  }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass::before, .lg-on .glass::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
   .glass-box, .lg-on .glass-box { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
-  .glass-header::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--background); -webkit-mask-image: none; mask-image: none; }
+  .glass-header::before, [dir="rtl"] .glass-header::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--background); -webkit-mask-image: none; mask-image: none; }
   .app-canvas::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

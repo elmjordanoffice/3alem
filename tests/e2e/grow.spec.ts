@@ -5,7 +5,79 @@ import { setPrefs, trackErrors } from "./helpers";
 
 test.describe.configure({ timeout: 300_000 });
 
-test("an individual onboards, takes a baseline, practises and talks to the coach", async ({ page, context, baseURL }) => {
+test("a newcomer is up and running in a few minutes: quick start, level check, today's three", async ({ page, context, baseURL }) => {
+  await setPrefs(context, baseURL!, { locale: "en" });
+  const errors = trackErrors(page);
+  const email = `quick-${Date.now()}@test.aalim`;
+  await page.goto("/sign-up");
+  await page.getByLabel("Full name").fill("Omar Saleh");
+  await page.getByLabel("Work email").fill(email);
+  await page.getByLabel("Password").fill("quick-password-123");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("radio", { name: /For myself/ }).click();
+  await page.getByRole("link", { name: "Go to my space" }).click();
+  await expect(page).toHaveURL(/\/app\/grow\/start/);
+
+  // Four short questions, mostly one tap each.
+  await expect(page.getByRole("heading", { name: "What kind of work do you do?" })).toBeVisible();
+  await page.getByRole("radio", { name: "People manager" }).click();
+  await page.getByRole("radio", { name: "5–10 years" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("radio", { name: "Get promoted" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  // A CV is optional; it only suggests strengths.
+  await page.getByRole("button", { name: /Have a CV/ }).click();
+  await page.getByRole("textbox", { name: /Have a CV/ }).fill(
+    "Omar Saleh\nOperations Manager, Northwind | 2019 - present\n- Led a team of 12 and ran weekly planning and prioritisation.\n- Analysed delivery data to find the root cause of late shipments.",
+  );
+  await page.getByRole("textbox", { name: /Have a CV/ }).blur();
+  await expect(page.getByText(/Your CV points to/)).toBeVisible();
+  await expect(page.getByText("From your CV").first()).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  // What to work on: two suggestions are preselected (not the strengths the CV showed); add a third.
+  await expect(page.getByRole("heading", { name: "What do you want to work on?" })).toBeVisible();
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(2);
+  await page.getByRole("checkbox", { name: /Adaptability/ }).click();
+  await page.getByRole("button", { name: "Find my level" }).click();
+
+  // The quick check: six situations, a reason after each.
+  await expect(page).toHaveURL(/\/app\/grow\/check/);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  for (let i = 0; i < 6; i++) {
+    const card = page.locator("article");
+    await expect(page.getByText(`${i + 1} of 6`, { exact: true })).toBeVisible();
+    await card.locator("ul button").nth(i % 3).click();
+    await expect(card.getByText("The idea:")).toBeVisible();
+    await card.getByRole("button", { name: i === 5 ? "See my levels" : "Next", exact: true }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Here's where you stand" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("li").filter({ hasText: /Emerging|Developing|Proficient|Advanced/ })).toHaveCount(3);
+
+  // Today's three, then a clear place to stop.
+  await page.getByRole("link", { name: "Start today's practice" }).click();
+  await expect(page).toHaveURL(/\/app\/grow\/today/);
+  for (let i = 0; i < 3; i++) {
+    const card = page.locator("article");
+    await card.locator("ul button").first().click();
+    // The card stays put after answering, so the reasons can be read.
+    await expect(card.getByText("The idea:")).toBeVisible();
+    await card.getByRole("button", { name: i === 2 ? "Finish" : "Next", exact: true }).click();
+  }
+  await expect(page.getByRole("heading", { name: "That's today done" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to My growth" }).click();
+  await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
+  await expect(page.getByText("You practised today")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Where you stand" })).toBeVisible();
+
+  // Answers are scored on the server, and stay private.
+  const rows = await withDb(async (c) => (await c.query(`SELECT a.source, count(*)::int AS n FROM grow_answer a JOIN "user" u ON u.id = a."userId" WHERE u.email = $1 GROUP BY a.source ORDER BY a.source`, [email])).rows);
+  expect(rows).toEqual([{ source: "check", n: 6 }, { source: "daily", n: 3 }]);
+  const leaked = await withDb(async (c) => (await c.query(`SELECT count(*)::int AS n FROM assessment_session s JOIN "user" u ON u.id = s."subjectUserId" WHERE u.email = $1 AND s."organizationId" IS NOT NULL`, [email])).rows[0].n);
+  expect(leaked).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("going deeper: a full assessment, a longer case with feedback, and the coach", async ({ page, context, baseURL }) => {
   await setPrefs(context, baseURL!, { locale: "en" });
   const errors = trackErrors(page);
   const email = `grow-${Date.now()}@test.aalim`;
@@ -16,29 +88,22 @@ test("an individual onboards, takes a baseline, practises and talks to the coach
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("radio", { name: /For myself/ }).click();
   await page.getByRole("link", { name: "Go to my space" }).click();
-
+  await expect(page).toHaveURL(/\/app\/grow\/start/);
+  await page.getByRole("radio", { name: "Engineering or tech" }).click();
+  await page.getByRole("radio", { name: "2–5 years" }).click();
+  await page.getByLabel(/Your job title/).fill("Software engineer");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("radio", { name: "Become a team lead" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Find my level" }).click();
+  // Skipping the check is fine: practice starts in the middle.
+  await page.getByRole("link", { name: "Skip, just practise" }).click();
   await page.goto("/app/grow");
-  await expect(page).toHaveURL(/\/app\/grow\/onboarding/);
-  // The CV shapes practice: we show what was read from it before anything is saved.
-  await page.getByRole("textbox", { name: /Your CV/ }).fill(
-    "Layla Nasser\nSoftware Engineer, Lumen Apps | 2021 - present\n- Built the mobile app's release pipeline and on-call rota.\n- Analysed crash data to find the root cause of failed releases.\nJunior Developer at Byte Studio, 2018-2021\n- Worked with product and design on new features for customers.",
-  );
-  await page.getByRole("textbox", { name: /Your CV/ }).blur();
-  await expect(page.getByText("What we read from your CV")).toBeVisible();
-  await expect(page.getByText(/Recent roles: Software Engineer/)).toBeVisible();
-  await expect(page.getByText(/Industry: software and technology/)).toBeVisible();
-  // Wait for streaming to settle: React briefly keeps a hidden copy of streamed content.
-  await expect(page.getByLabel("Your current role")).toHaveCount(1);
-  await page.getByLabel("Your current role").fill("Software engineer");
-  await page.getByLabel("Your goal").fill("Move from engineer to team lead");
-  await page.getByRole("radio", { name: "3 hours" }).click();
-  // Their own view of one area; the rest left as "I'm not sure".
-  await page.getByRole("radiogroup", { name: /Decision-making and judgment/ }).getByRole("radio", { name: "Often" }).click();
-  await page.getByRole("button", { name: "Save and continue" }).click();
   await expect(page.getByRole("heading", { name: /Hi, Layla/ })).toBeVisible();
-  await expect(page.getByText(/Everything here is private to you/)).toBeVisible();
+  await expect(page.getByText("Private to you")).toBeVisible();
 
-  await page.getByRole("button", { name: "Start the baseline" }).click();
+  await page.getByRole("button", { name: /Full skills assessment/ }).click();
   await expect(page).toHaveURL(/\/grow\/session\//);
   await page.getByRole("button", { name: "I'm ready" }).click();
   await page.getByRole("button", { name: "Start chapter 1" }).click();
@@ -46,7 +111,6 @@ test("an individual onboards, takes a baseline, practises and talks to the coach
   await runSession(page, /Your profile is on its way/);
   await page.getByRole("link", { name: "See my profile" }).click();
   await expect(page.getByRole("heading", { name: "Your development plan" })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole("heading", { name: "Your view and the evidence" })).toBeVisible();
   // The candidate view hides hiring-only sections.
   await expect(page.getByRole("heading", { name: "Interview questions" })).toHaveCount(0);
 
@@ -55,9 +119,8 @@ test("an individual onboards, takes a baseline, practises and talks to the coach
   await expect(page).toHaveURL(/\/app\/grow\/practice\//);
   // Personal: tied to the roadmap, the role they're aiming for and their industry.
   const why = page.getByRole("region", { name: "Why this one" });
-  await expect(why).toContainText(/roadmap to “Move from engineer to team lead”|which your goal needs/);
+  await expect(why).toContainText(/roadmap to “Become a team lead”|which your goal needs/);
   await expect(why).toContainText("Team lead");
-  await expect(why).toContainText(/software/i);
   const editor = page.locator(".ProseMirror");
   if (await editor.count()) {
     await editor.click();
@@ -86,9 +149,9 @@ test("an individual onboards, takes a baseline, practises and talks to the coach
   await expect(page).not.toHaveURL(firstUrl);
   await expect(page.getByText(/Second attempt: same scenario/)).toBeVisible();
 
-  // The daily rep: today's is done, and the scenarios practised are on the shelf.
+  // A longer case counts towards the day too, and the scenarios practised are on the shelf.
   await page.goto("/app/grow");
-  await expect(page.getByRole("region", { name: "Streak & collection" })).toContainText("Today's rep done");
+  await expect(page.getByText("You practised today")).toBeVisible();
   await page.goto("/app/grow/progress");
   await expect(page.getByRole("region", { name: "Your collection" })).toContainText(/\d+ of \d+ scenes/);
 

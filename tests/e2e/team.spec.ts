@@ -10,7 +10,7 @@ test("a team of six shows a named heatmap, pipeline and pairings", async ({ page
   test.skip(!teamId, "run npm run db:seed:demo first");
   const errors = trackErrors(page);
   await signIn(page, "team@aalim.dev");
-  await page.getByRole("link", { name: "Teams" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Team" }).click();
   await page.getByRole("link", { name: /Regional Operations/ }).click();
   await expect(page.getByText("A development tool, not a performance review")).toBeVisible();
   await expect(page.getByRole("table")).toBeVisible();
