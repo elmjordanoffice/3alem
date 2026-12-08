@@ -1,0 +1,68 @@
+# Render Blueprint: the Aalim web app (built from the Dockerfile) and its Postgres database.
+#
+# In Render: New > Blueprint, connect this repository, pick the branch, then Deploy Blueprint.
+# docs/deploy.md ("Render") walks through it, including the settings Render asks you for.
+#
+# Both start on Render's free plans so you can try it at no cost. The free web service sleeps
+# after 15 idle minutes (the next visit takes about a minute), and the free database is deleted
+# 30 days after it's created. For real use, change the plans below to 0.5c-512mb (web) and
+# 0.1c-256mb (database), or upgrade each one on its page in Render.
+
+databases:
+  - name: aalim-db
+    databaseName: aalim
+    user: aalim
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: aalim
+    runtime: docker
+    region: frankfurt
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # The database. The app makes its own non-owner role (aalim_app) with this generated
+      # password, so row-level security keeps organisations apart (docker-entrypoint.sh).
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aalim-db
+          property: connectionString
+      - key: DATABASE_APP_PASSWORD
+        generateValue: true
+      # Free plans have no pre-deploy step or shell, so the container migrates the database
+      # and loads the competency framework itself when it starts. Both are safe to repeat.
+      - key: MIGRATE_ON_START
+        value: "1"
+      - key: SEED_ON_START
+        value: "1"
+
+      # Sign-in. The site's address defaults to its onrender.com URL; set BETTER_AUTH_URL
+      # (and APP_URL) when you add your own domain.
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+
+      # AI. Leave the key empty to run on the offline engine.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AI_PROVIDER
+        value: auto
+
+      # Email. Leave both empty to start: invite candidates with "Links only" until you add
+      # an SMTP provider such as Resend (smtps://resend:API_KEY@smtp.resend.com:465).
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+      # Named on the privacy page's list of providers.
+      - key: HOSTING_PROVIDER
+        value: Render
+      - key: HOSTING_REGION
+        value: Frankfurt, Germany (EU)
+      - key: DATABASE_PROVIDER
+        value: Render Postgres

@@ -32,7 +32,7 @@ async function smtp(): Promise<Transporter> {
 
 export async function sendMail(mail: Mail): Promise<void> {
   if (process.env.SMTP_URL) {
-    const from = process.env.MAIL_FROM ?? "Aalim <no-reply@localhost>";
+    const from = process.env.MAIL_FROM || "Aalim <no-reply@localhost>";
     await (await smtp()).sendMail({ from, to: mail.to, subject: mail.subject, text: mail.text, html: mail.html });
     return;
   }

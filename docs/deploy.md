@@ -24,6 +24,35 @@ Don't use a serverless-only host (for example Vercel on its own) unless you also
 
 ## Option A: a platform
 
+### Quickest: Render with the Blueprint
+
+The repository includes `render.yaml`, a Render Blueprint: one web service built from the `Dockerfile` and one Postgres database, both in Frankfurt. It works on Render's free plans, which have no pre-deploy step or shell, so the container does the set-up itself each time it starts (`docker-entrypoint.sh`):
+
+- creates the runtime role `aalim_app` with a generated password and connects the app as it, so row-level security applies;
+- applies pending migrations (`MIGRATE_ON_START=1`);
+- loads the competency framework if it isn't there yet (`SEED_ON_START=1`);
+- uses the service's `onrender.com` address for sign-in and links until you set `BETTER_AUTH_URL`.
+
+Steps:
+
+1. Sign in at [dashboard.render.com](https://dashboard.render.com) with GitHub, and allow Render to see this repository.
+2. Choose **New > Blueprint**, pick the repository and the branch to deploy.
+3. Render lists what it will create (`aalim` and `aalim-db`) and asks for four values. All can stay empty to start:
+   - `ANTHROPIC_API_KEY`: empty runs the offline engine.
+   - `SMTP_URL` and `MAIL_FROM`: empty means no emails go out; invite candidates with **Links only**.
+   - Render accepts these values only now; later, change them on the service's **Environment** page.
+4. Choose **Deploy Blueprint**. The first build takes about 10 to 15 minutes (it installs a browser for PDF export).
+5. Open the service's `onrender.com` address. `/api/health` should say `"status":"ok"`. Sign up, choose **For my organisation**, and you're its admin.
+
+Good to know:
+
+- **Free plans.** The web service sleeps after 15 minutes without visits, and the next visit takes about a minute. The free database is deleted 30 days after it's created, has 1 GB and no backups, and you can have only one. For real use, change `plan:` in `render.yaml` to `0.5c-512mb` (web, $7 a month) and `0.1c-256mb` (database, $6 a month), or upgrade each one on its page in Render.
+- **The runtime role.** If the start-up log says the database user may not create roles, the app connects as the owner: everything works, but row-level security isn't the second line of defence. Create `aalim_app` yourself (step A2) and set `DATABASE_APP_URL` to turn it on.
+- **Your own domain.** Add it under the service's **Settings > Custom Domains**, then set `BETTER_AUTH_URL` and `APP_URL` to `https://` plus the domain.
+- **The two scheduled jobs** (step A8) aren't in the Blueprint: Render's cron jobs cost at least $1 a month each. A free scheduler such as cron-job.org can call them with the service's `CRON_SECRET` (on its **Environment** page).
+
+The steps below are for any platform, or for setting Render up by hand.
+
 ### A1. Put the code on the main branch
 
 Merge the development branch into `main` (via a pull request), then connect the platform to the repository so it deploys `main`. Choose **Dockerfile** as the build method if asked.
@@ -267,6 +296,8 @@ Everything optional, with its default. Required settings are in step A3.
 | `BETTER_AUTH_TRUSTED_ORIGINS` | none | Extra allowed origins, comma-separated |
 | `CHROMIUM_PATH` | Playwright's Chromium | Browser used for PDF export, if not the bundled one |
 | `MIGRATE_ON_START` | off | `1` to apply migrations when the container starts |
+| `SEED_ON_START` | off | `1` to load the competency framework when the container starts, if it isn't there yet |
+| `DATABASE_APP_PASSWORD` | none | For hosts with one database user: the container creates the runtime role `aalim_app` with this password and sets `DATABASE_APP_URL` (ignored when `DATABASE_APP_URL` is set) |
 | `DESIGN_GALLERY` | off | `on` to show the internal component gallery at `/design` in production |
 | `AALIM_WEBHOOK_SECRET` | none | Signs outgoing webhooks to your own systems |
 | `MOBILE_APP_ID` | `com.aalim.app` | The phone app's identifier, for the two link files below |

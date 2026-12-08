@@ -9,9 +9,10 @@
 #   docker run --env-file .env.production aalim npx prisma migrate deploy  # migrations
 #   docker run --env-file .env.production aalim npm run db:seed            # framework, once
 #
-# Set MIGRATE_ON_START=1 to run migrations each time the web container starts
-# (handy on a single server; on a platform, use its release command instead).
-# See docs/deploy.md.
+# Set MIGRATE_ON_START=1 to run migrations each time the web container starts, and
+# SEED_ON_START=1 to load the framework if it's missing (handy on a single server or a
+# free plan; on a paid platform, a release command can migrate instead). render.yaml
+# uses both. See docker-entrypoint.sh and docs/deploy.md.
 
 ARG NODE_VERSION=22
 
