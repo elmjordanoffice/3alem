@@ -2,7 +2,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Clock, Coffee, Lock, PauseCircle, Route, ShieldCheck, Sparkles, UserCheck, Wifi } from "lucide-react";
+import { Clock, Coffee, FileText, Lock, PauseCircle, Route, ShieldCheck, Sparkles, UserCheck, Wifi } from "lucide-react";
 import type { Branding, CandidateView, PublicWorld } from "@/lib/hire/candidate-state";
 import { setLocale, setTextSize } from "@/app/actions/preferences";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { PolicyLinks } from "@/components/legal/policy-links";
 import { PracticeScene } from "./practice-scene";
 import { cn } from "@/lib/utils";
 import { CountUp, FinishMark } from "./delight";
+import { CvAttach } from "./cv-attach";
 
 type View<K extends CandidateView["view"]> = Extract<CandidateView, { view: K }>;
 
@@ -35,7 +36,7 @@ export function StateScreen({ branding, icon: Icon, title, body }: { branding?: 
   );
 }
 
-export function Landing({ v, onStart }: { v: View<"landing">; onStart: (o: { locale: "en" | "ar"; extraTime: 1 | 1.25 | 1.5; untimed: boolean; largerText: boolean; humanReview: boolean }) => Promise<void> }) {
+export function Landing({ v, token, onStart }: { v: View<"landing">; token?: string; onStart: (o: { locale: "en" | "ar"; extraTime: 1 | 1.25 | 1.5; untimed: boolean; largerText: boolean; humanReview: boolean; cvText?: string }) => Promise<void> }) {
   const t = useTranslations("candidate.landing");
   const n = useNumbers();
   const router = useRouter();
@@ -46,6 +47,7 @@ export function Landing({ v, onStart }: { v: View<"landing">; onStart: (o: { loc
   const [largerText, setLargerText] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
   const [humanReview, setHumanReview] = React.useState(false);
+  const [cvText, setCvText] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -78,7 +80,7 @@ export function Landing({ v, onStart }: { v: View<"landing">; onStart: (o: { loc
               {t("data.title")}
             </h2>
             <ul className="mt-3 flex list-disc flex-col gap-1.5 ps-5 text-sm text-secondary">
-              {(["who", "how", "ai", "keep", "rights"] as const).map((k) => (
+              {(["who", "how", "ai", "cv", "keep", "rights"] as const).map((k) => (
                 <li key={k}>{t(`data.${k}`, { org: v.branding.orgName })}</li>
               ))}
             </ul>
@@ -147,6 +149,8 @@ export function Landing({ v, onStart }: { v: View<"landing">; onStart: (o: { loc
             </fieldset>
           ) : null}
 
+          {token ? <CvAttach token={token} value={cvText} onChange={setCvText} /> : null}
+
           {humanReview ? (
             <p className="flex items-start gap-2 rounded-control bg-accent-subtle px-3 py-2 text-sm text-accent-text" role="status">
               <UserCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -175,7 +179,7 @@ export function Landing({ v, onStart }: { v: View<"landing">; onStart: (o: { loc
                 setPending(true);
                 setError(null);
                 try {
-                  await onStart({ locale, extraTime: Number(extraTime) as 1 | 1.25 | 1.5, untimed, largerText, humanReview });
+                  await onStart({ locale, extraTime: Number(extraTime) as 1 | 1.25 | 1.5, untimed, largerText, humanReview, cvText: cvText.trim() ? cvText : undefined });
                 } catch {
                   setError(t("startError"));
                   setPending(false);
@@ -215,14 +219,15 @@ export function Briefing({ v, onBegin }: { v: View<"briefing">; onBegin: () => P
               { icon: PauseCircle, k: "pause" },
               { icon: Route, k: "noBack" },
               { icon: Wifi, k: "offline" },
+              ...(v.cvQuestions ? [{ icon: FileText, k: "cv" }] : []),
             ].map(({ icon: Icon, k }, i) => (
               <li key={k} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-start gap-4 border-t border-border py-5 last:border-b">
                 <span className="font-display text-2xl font-extrabold leading-none text-text tabular [font-stretch:125%]" aria-hidden>
                   {n.number(i + 1, { minimumIntegerDigits: 2 })}
                 </span>
                 <span className="flex flex-col gap-1">
-                  <span className="font-semibold text-text">{t(`before.${k}.title`, { minutes: n.number(v.minutes) })}</span>
-                  <span className="text-sm leading-relaxed text-secondary">{t(`before.${k}.body`, { minutes: n.number(v.minutes) })}</span>
+                  <span className="font-semibold text-text">{t(`before.${k}.title`, { minutes: n.number(v.minutes), count: v.cvQuestions ?? 0 })}</span>
+                  <span className="text-sm leading-relaxed text-secondary">{t(`before.${k}.body`, { minutes: n.number(v.minutes), count: v.cvQuestions ?? 0 })}</span>
                 </span>
                 <Icon className="mt-0.5 size-[18px] text-tertiary" strokeWidth={1.75} aria-hidden />
               </li>

@@ -16,6 +16,7 @@ import { levelRangeFromVariance } from "@/lib/levels";
 import { reportWriter, reportNarrativeSchema, writerKindFor, type ReportNarrative } from "@/lib/ai/prompts/report-writer";
 import { getProvider, runAgent } from "@/lib/ai/run";
 import { latestModel, loadRoleProfileForSession } from "./model-store";
+import { finaliseClaims } from "./claims";
 import { templateAnalysis } from "./templates";
 import { analyseIntegrity } from "./integrity";
 import { offlineNarrative } from "./report-offline";
@@ -135,6 +136,8 @@ export async function buildReport(sessionId: string): Promise<void> {
   const versions = [...new Set((await systemDb.itemScore.findMany({ where: { sessionId }, select: { scorerVersion: true } })).map((s) => s.scorerVersion))];
   const doubleScored = (await systemDb.itemScore.groupBy({ by: ["responseId"], where: { sessionId, pass: 2 } })).length;
 
+  const claims = kind === "HIRE" ? await finaliseClaims(sessionId, model, catalog) : [];
+
   const content: ReportContent = {
     version: "report.v1",
     kind,
@@ -166,6 +169,7 @@ export async function buildReport(sessionId: string): Promise<void> {
       engineVersion: ENGINE_VERSION,
       doubleScoredItems: doubleScored,
     },
+    ...(claims.length ? { claims } : {}),
   };
 
   await systemDb.report.upsert({

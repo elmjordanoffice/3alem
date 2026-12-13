@@ -7,6 +7,7 @@ import { templateAccommodations, templateAnalysis, type TemplateRow } from "./te
 import type { ItemMeta } from "./items";
 import { recapFrom, type Recap } from "./recap";
 import { clockFor, noteFor, type StoryClock, type StoryNote } from "./story";
+import { claimQuestionCount } from "./claims";
 
 export interface PublicWorld {
   companyName: string;
@@ -36,7 +37,7 @@ export type CandidateView =
       allowed: { extraTime: boolean; untimed: boolean; largerText: boolean };
       defaultLocale: "en" | "ar";
     }
-  | { view: "briefing"; branding: Branding; world: PublicWorld; minutes: number; roleTitle: string }
+  | { view: "briefing"; branding: Branding; world: PublicWorld; minutes: number; roleTitle: string; /** "Your work in your words" questions asked before the story (D-084). */ cvQuestions?: number }
   | { view: "preparing"; branding: Branding }
   | {
       view: "transition";
@@ -60,6 +61,8 @@ export type CandidateView =
         timed: boolean;
         presentedAt: string;
         roleplay?: { transcript: { from: "candidate" | "stakeholder"; text: string }[] };
+        /** A question about the person's own CV, outside the story (D-084). */
+        aboutYou?: boolean;
       };
       /** Where the scene sits in the in-story week, and a colleague's note about the last one (see story.ts). */
       story?: { clock: StoryClock; note: StoryNote | null };
@@ -127,7 +130,10 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
   if (!worldRow) return { view: "preparing", branding: brand };
   const world = publicWorld(worldRow.summary);
 
-  if (session.status === "STARTED") return { view: "briefing", branding: brand, world, minutes: session.timeBudgetMinutes, roleTitle };
+  if (session.status === "STARTED") {
+    const cvQuestions = await claimQuestionCount(session.id);
+    return { view: "briefing", branding: brand, world, minutes: session.timeBudgetMinutes, roleTitle, ...(cvQuestions ? { cvQuestions } : {}) };
+  }
 
   const item = await currentItem(session.id);
   const left = await minutesLeft(session);
@@ -143,6 +149,7 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
   const content = itemContentSchema.parse(item.content);
   const stage = await currentStage(item.id, content);
   const meta = item.meta as unknown as ItemMeta;
+  const aboutYou = meta?.purpose === "claim";
   const acc = (session.accommodations ?? {}) as { untimed?: boolean; extraTime?: number };
   // Timed tasks get extra time with the accommodation; untimed mode removes the clock.
   if (content.timeLimitSeconds && acc.extraTime) content.timeLimitSeconds = Math.round(content.timeLimitSeconds * acc.extraTime);
@@ -154,8 +161,9 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
   const clock = clockFor(world.chapters[chapterIndex]?.title ?? "", chapterIndex, sceneInChapter, storyStage);
   let note: StoryNote | null = null;
   if (storyStage === "MAIN") {
-    const prev = await systemDb.item.findFirst({ where: { sessionId: session.id, sequence: { lt: item.sequence }, status: "ANSWERED" }, orderBy: { sequence: "desc" }, select: { content: true } });
-    const pc = prev ? itemContentSchema.safeParse(prev.content) : null;
+    const prev = await systemDb.item.findFirst({ where: { sessionId: session.id, sequence: { lt: item.sequence }, status: "ANSWERED" }, orderBy: { sequence: "desc" }, select: { content: true, meta: true } });
+    // Colleagues only comment on story scenes, never on the questions about the person's own CV.
+    const pc = prev && (prev.meta as { purpose?: string } | null)?.purpose !== "claim" ? itemContentSchema.safeParse(prev.content) : null;
     note = pc?.success ? noteFor({ title: pc.data.title, scenario: pc.data.scenario }, world.cast, session.locale === "ar" ? "ar" : "en", clock.minutes) : null;
   }
 
@@ -165,7 +173,7 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
     world,
     chapterIndex,
     minutesLeft: Math.round(left),
-    story: { clock, note },
+    story: aboutYou ? undefined : { clock, note },
     untimed: Boolean(acc.untimed),
     item: {
       id: item.id,
@@ -175,6 +183,7 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
       timed: Boolean(meta?.timed && content.timeLimitSeconds),
       presentedAt: (item.presentedAt ?? item.createdAt).toISOString(),
       roleplay: item.type === "ROLE_PLAY" && content.task.roleplay ? { transcript: await roleplayTranscript(item.id, content.task.roleplay.openingLine) } : undefined,
+      ...(aboutYou ? { aboutYou: true } : {}),
     },
   };
 }

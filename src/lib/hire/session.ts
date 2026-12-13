@@ -28,6 +28,8 @@ import { roleProfileFor, templateAnalysis, technicalSkills, type TemplateRow } f
 import { withModelLock } from "./scoring";
 import { dispatchWebhook } from "@/lib/webhooks";
 import { getGrowProfile, growContext } from "@/lib/grow/profile";
+import { ACCOUNT_MINUTES } from "@/lib/claims";
+import { nextClaimProbe, prepareClaims, withClaimFocus } from "./claims";
 
 export const CONSENT_TEXT_VERSION = "candidate-consent.v1";
 /** Longest time one stage can add to the clock (a tab left open doesn't eat the budget). */
@@ -53,7 +55,7 @@ export async function candidateContext(token: string) {
 /** Consent given: create the session, the candidate's identity and the world. */
 export async function startSession(
   token: string,
-  opts: { locale: "en" | "ar"; accommodations: CandidateAccommodations; consent: boolean; humanReview?: boolean },
+  opts: { locale: "en" | "ar"; accommodations: CandidateAccommodations; consent: boolean; humanReview?: boolean; cvText?: string },
 ) {
   const ctx = await candidateContext(token);
   if (ctx.state !== "valid") throw new Error(`Invitation ${ctx.state}`);
@@ -101,15 +103,24 @@ export async function startSession(
     return s;
   });
 
-  const { world, source } = await buildWorld({
-    industry: analysis?.industry ?? "General business",
-    industryKeywords: analysis?.industryKeywords ?? [],
-    roleTitle: analysis?.roleTitle ?? template.title,
-    roleSummary: analysis?.summary ?? "",
-    roleLanguage: analysis?.language ?? "en",
-    locale: opts.locale,
-    ctx: { organizationId: inv.organizationId, sessionId: session.id },
-  });
+  // The story's world and the CV's claims are prepared side by side while the candidate reads the briefing.
+  const [{ world, source }] = await Promise.all([
+    buildWorld({
+      industry: analysis?.industry ?? "General business",
+      industryKeywords: analysis?.industryKeywords ?? [],
+      roleTitle: analysis?.roleTitle ?? template.title,
+      roleSummary: analysis?.summary ?? "",
+      roleLanguage: analysis?.language ?? "en",
+      locale: opts.locale,
+      ctx: { organizationId: inv.organizationId, sessionId: session.id },
+    }),
+    opts.cvText?.trim()
+      ? prepareClaims(session.id, opts.cvText).catch((e) => {
+          console.error("[claims] could not read the CV", e);
+          return 0;
+        })
+      : Promise.resolve(0),
+  ]);
   await systemDb.scenarioWorld.create({
     data: {
       sessionId: session.id,
@@ -205,7 +216,7 @@ export async function pregenerate(sessionId: string) {
   if (!session || ["COMPLETED", "SCORED", "REPORTED"].includes(session.status)) return;
   const existing = await systemDb.item.count({ where: { sessionId, status: "PREGENERATED" } });
   if (existing >= 2) return;
-  const { role } = await loadRoleProfileForSession(sessionId);
+  const role = withClaimFocus((await loadRoleProfileForSession(sessionId)).role, session.claimFocus);
   const { model } = await latestModel(sessionId);
   const budget = await sessionBudget(session);
   const first = selectNextTarget(model, role, budget);
@@ -247,9 +258,22 @@ export async function advance(sessionId: string) {
   await settle(sessionId, 1200);
   const session = await systemDb.assessmentSession.findUniqueOrThrow({ where: { id: sessionId } });
   if (["COMPLETED", "SCORED", "REPORTED"].includes(session.status)) return null;
-  const { role } = await loadRoleProfileForSession(sessionId);
-  const { model } = await latestModel(sessionId);
   const budget = await sessionBudget(session);
+
+  // The CV part comes first: "your work in your words" (D-084). Outside the engine: no skill is scored.
+  if (remainingMinutes(budget) > ACCOUNT_MINUTES + 15) {
+    const probe = await nextClaimProbe(sessionId, session.locale === "ar" ? "ar" : "en");
+    if (probe) {
+      const item = await storeItem(sessionId, probe.prepared, "PRESENTED", 1);
+      await systemDb.cvClaim.update({ where: { id: probe.claimId }, data: { probeItemId: item.id } });
+      if (session.status === "STARTED") await systemDb.assessmentSession.update({ where: { id: sessionId }, data: { status: "IN_PROGRESS" } });
+      return item;
+    }
+  }
+
+  // Skills the CV claims are explored first; role fit always uses the plain role.
+  const role = withClaimFocus((await loadRoleProfileForSession(sessionId)).role, session.claimFocus);
+  const { model } = await latestModel(sessionId);
   if (shouldStop(model, role, budget)) return completeSession(sessionId);
   const target = selectNextTarget(model, role, budget);
   if (!target) return completeSession(sessionId);

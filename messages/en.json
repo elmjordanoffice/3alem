@@ -2129,7 +2129,8 @@
         "how": "Answers are scored against written descriptions of each skill level. Length, grammar and accent are not scored.",
         "ai": "Some scenarios and scoring use AI. People at {org} review the results and make every decision.",
         "keep": "Your data is kept for a limited time set by {org} (usually 12 months), then deleted.",
-        "rights": "You can ask {org} for a copy of your data or for it to be deleted."
+        "rights": "You can ask {org} for a copy of your data or for it to be deleted.",
+        "cv": "If you add a CV, personal details are removed first. {org} sees which parts of it your answers showed, and which still need a document or a conversation."
       },
       "language": "Assessment language",
       "accommodations": "Accommodations",
@@ -2148,7 +2149,25 @@
       "aiLink": "How AI is used in this assessment",
       "practice": "Try a practice scene",
       "practiceNote": "The practice scene isn’t scored or saved.",
-      "humanReviewOn": "You asked for a person to review every score."
+      "humanReviewOn": "You asked for a person to review every score.",
+      "cv": {
+        "title": "Your CV (optional)",
+        "body": "Add your CV and the first few questions will be about your own work, so you can show what is behind it. Your score for the role is the same with or without it.",
+        "upload": "Upload a file",
+        "paste": "Paste the text",
+        "placeholder": "Paste your CV here",
+        "done": "Done",
+        "added": "CV added · {words} words",
+        "addedFile": "{name} · {words} words",
+        "remove": "Remove",
+        "privacy": "Your name, contact details and personal details such as age or marital status are removed before anything reads it. It is not used to score you.",
+        "errors": {
+          "too_large": "That file is over 5 MB. Try a smaller file or paste the text.",
+          "unsupported": "That file type can't be read. Use PDF, Word (.docx) or plain text, or paste the text.",
+          "empty": "We couldn't find text in that file. If it is a scanned image, paste the text instead.",
+          "unreadable": "We couldn't read that file. Try again or paste the text."
+        }
+      }
     },
     "briefing": {
       "beforeTitle": "Before you begin",
@@ -2172,6 +2191,10 @@
         "noBack": {
           "title": "One way, like a real week",
           "body": "Each answer shapes what happens next, so earlier scenes can't be reopened."
+        },
+        "cv": {
+          "title": "First, {count, plural, one {one question} other {# questions}} about your own work",
+          "body": "They ask how you did something from your CV. Describe what you did yourself, with the details you remember. There are no trick questions and no figures to match."
         }
       },
       "ready": "I'm ready",
@@ -2198,7 +2221,8 @@
       "retry": "Try again",
       "timeUp": "Time is up for the inbox. Submit what you have; unfinished parts won't count against you.",
       "showScenario": "Show the scenario again",
-      "hideScenario": "Hide the scenario"
+      "hideScenario": "Hide the scenario",
+      "aboutYou": "About your own work"
     },
     "tasks": {
       "justificationLabel": "Why this option?",
@@ -2765,7 +2789,9 @@
       "interview": "Interview questions",
       "integrity": "Confidence and integrity",
       "method": "How these scores were produced",
-      "firstDays": "First 90 days"
+      "firstDays": "First 90 days",
+      "cv": "What the CV says",
+      "cvPerson": "Your CV"
     },
     "roleFit": "Role fit",
     "fit": {
@@ -2972,6 +2998,36 @@
         "learning": "they name what they'd do differently next time",
         "people": "they think about who a decision affects"
       }
+    },
+    "cv": {
+      "tallyLabel": "CV lines by what this assessment saw",
+      "tally": {
+        "shown": "shown in the tasks",
+        "consistent": "consistent account",
+        "partly": "partly shown",
+        "littleDetail": "account with little detail",
+        "ask": "worth asking about",
+        "notShown": "not shown",
+        "document": "can be confirmed with a document",
+        "notCovered": "not covered"
+      },
+      "skillLine": "measured at level {measured} across {items, plural, one {# task} other {# tasks}} · the CV suggests level {claimed}",
+      "skillTooFew": "{items, plural, =0 {no tasks on this skill} one {only one task on this skill} other {# tasks}}",
+      "detailsTitle": "Checkable details in the answer",
+      "detail": {
+        "number": "A figure",
+        "timeframe": "When or how long",
+        "own_action": "Their own part",
+        "others_role": "What others did",
+        "method_tool": "Method or tool",
+        "obstacle": "An obstacle",
+        "baseline": "The starting point"
+      },
+      "askLabel": "Worth asking:",
+      "askAccount": "Walk me through “{topic}”. What was your own part, and what were things like before and after?",
+      "askCapability": "Tell me about a recent time you used “{topic}”. What did you do, and how did it turn out?",
+      "notCoveredTitle": "{count, plural, one {# CV line} other {# CV lines}} this assessment did not cover",
+      "implied": "That is a change of about {n}%."
     }
   },
   "grow": {
@@ -4867,7 +4923,9 @@
     "disagreeTitle": "{n, plural, one {1 area to discuss} other {# areas to discuss}}",
     "disagreeBody": "An interview rating sits more than a level away from the assessment on: {skills}. Look at the evidence together before deciding.",
     "agree": "Interview ratings sit within the assessment's ranges.",
-    "listSep": ", "
+    "listSep": ", ",
+    "cvTitle": "From the CV",
+    "cvBody": "Lines from the CV that the assessment could not settle. Ask for one concrete example; these lines are not scored."
   },
   "learnPlan": {
     "panel": {

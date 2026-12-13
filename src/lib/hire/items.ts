@@ -21,7 +21,9 @@ export interface PreparedItem {
 }
 
 export interface ItemMeta {
-  purpose: Target["purpose"];
+  /** "claim": a "your work in your words" question about the CV (D-084); never scored as a skill. */
+  purpose: Target["purpose"] | "claim";
+  claimId?: string;
   hypothesisId?: string;
   timed: boolean;
   minutes: number;

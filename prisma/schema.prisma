@@ -335,6 +335,10 @@ model AssessmentSession {
   humanReviewedAt      DateTime?
   humanReviewedById    String?
   humanReviewNote      String?
+  /// The CV the candidate added, as text. Seen by the organisation and the person; deleted with the session (D-084).
+  cvText               String?
+  /// Skills the engine makes sure to cover because the CV claims them. Changes what is asked, never role fit (D-084).
+  claimFocus           String[]                 @default([])
   startedAt            DateTime?
   completedAt          DateTime?
   createdAt            DateTime                 @default(now())
@@ -354,10 +358,73 @@ model AssessmentSession {
   adjustments          ReportAdjustment[]
   decision             HiringDecision?
   scorecards           InterviewScorecard[]
+  claims               CvClaim[]
 
   @@index([organizationId, status])
   @@index([subjectUserId])
   @@map("assessment_session")
+}
+
+enum ClaimBand {
+  CAPABILITY
+  SCOPE
+  OUTCOME
+  FACT
+}
+
+/// Fixed wording for each in src/lib/claims/vocabulary.ts. None judges honesty.
+enum ClaimStatus {
+  PENDING
+  SHOWN
+  PARTLY_SHOWN
+  NOT_SHOWN
+  ACCOUNT_CONSISTENT
+  ACCOUNT_LITTLE_DETAIL
+  WORTH_CLARIFYING
+  NEEDS_DOCUMENT
+  CANDIDATE_RECORD
+  CONFIRMED_WITH_ISSUER
+  NOT_COVERED
+}
+
+/// One statement from a candidate's CV, typed so the assessment can test it (D-084). The CV earns no points.
+model CvClaim {
+  id             String            @id @default(cuid())
+  sessionId      String
+  organizationId String?
+  subjectUserId  String?
+  /// Reading order in the CV, from 1.
+  position       Int
+  band           ClaimBand
+  /// duty | achievement | skill | credential | project | employment
+  kind           String
+  /// The CV's exact words.
+  quote          String
+  /// Where the quote sits in the session's CV text, when it could be placed.
+  quoteStart     Int?
+  quoteEnd       Int?
+  /// What the claim is about, without figures; the question shows this, never the figures.
+  topic          String
+  /// Skill keys of the role this claim is evidence of.
+  skills         String[]
+  /// led | owned | contributed | supported | unclear
+  roleInClaim    String
+  claimedLevel   Int?
+  /// Figures, team size, period, specificity, evidence strength, recency.
+  facts          Json              @default("{}")
+  /// Tested in this session: asked about ("your work in your words") or covered by work tasks.
+  selected       Boolean           @default(false)
+  probeItemId    String?
+  status         ClaimStatus       @default(PENDING)
+  /// Why: skills measured, details with quotes, differences between the CV and the answer.
+  statusDetail   Json              @default("{}")
+  readerVersion  String
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  session        AssessmentSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, position])
+  @@map("cv_claim")
 }
 
 /// The fictional company the session's story takes place in.

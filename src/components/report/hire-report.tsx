@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, CalendarRange, ChevronDown, Info, Lightbulb, ShieldCheck, Sparkles, TrendingUp, MessageSquareQuote, Compass } from "lucide-react";
+import { ArrowRight, CalendarRange, ChevronDown, Info, Lightbulb, ShieldCheck, Sparkles, TrendingUp, MessageSquareQuote, Compass, FileText } from "lucide-react";
 import { Collapsible } from "radix-ui";
 import type { ReportContent, ReportDomain, ReportSkill } from "@/lib/hire/report-types";
 import { DOMAINS, WORK_STYLES } from "@/lib/framework/data";
@@ -19,6 +19,7 @@ import { useLocaleSettings, useNumbers } from "@/components/providers";
 import { SENIORITY_LEVEL } from "@/lib/engine/config";
 import { levelBand } from "@/lib/levels";
 import { RangeScale } from "./range-scale";
+import { CvClaimsSection } from "./cv-claims";
 
 export type ReportAudience = "team" | "candidate" | "print";
 
@@ -200,6 +201,7 @@ export function HireReport({ content, audience, actions, review, firstDays = fal
     ["development", t("toc.development")],
     ["style", t("toc.style")],
     ["decisions", t("toc.decisions")],
+    ...(content.claims?.length ? [["cv", forCandidate ? t("toc.cvPerson") : t("toc.cv")]] : []),
     ...(forCandidate ? [] : [["interview", t("toc.interview")], ...(plan ? [["first-days", t("toc.firstDays")]] : []), ["integrity", t("toc.integrity")]]),
     ["method", t("toc.method")],
   ];
@@ -313,6 +315,12 @@ export function HireReport({ content, audience, actions, review, firstDays = fal
             {content.narrative.decisionPattern.evidenceIds.length ? <EvidenceList ids={content.narrative.decisionPattern.evidenceIds} content={content} skillNames={skillNames} max={2} /> : null}
           </div>
         </Section>
+
+        {content.claims?.length ? (
+          <Section id="cv" icon={FileText} title={forCandidate ? t("toc.cvPerson") : t("toc.cv")}>
+            <CvClaimsSection claims={content.claims} audience={audience} />
+          </Section>
+        ) : null}
 
         {!forCandidate ? (
           <Section id="interview" title={t("toc.interview")} note={t("interviewNote")}>

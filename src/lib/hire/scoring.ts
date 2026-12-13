@@ -10,6 +10,7 @@ import { offlineScore } from "@/lib/ai/offline/scorer";
 import { anchorsFor } from "@/lib/ai/prompts/shared";
 import { rubricKeysForStage, type ItemMeta } from "./items";
 import { loadRoleProfileForSession, latestModel, saveModel, syncHypotheses } from "./model-store";
+import { checkClaimAnswer } from "./claims";
 
 export const SCORER_OFFLINE_VERSION = "scorer-offline.v2";
 
@@ -63,9 +64,11 @@ export async function scoreResponse(responseId: string): Promise<void> {
   if (response.stage === "ROLE_PLAY_TURN") return; // turns are scored as one transcript at the end
 
   const item = response.item;
+  const meta = item.meta as unknown as ItemMeta;
+  // "Your work in your words": evidence about a CV claim, never a skill score (D-084).
+  if (meta.purpose === "claim") return checkClaimAnswer(item.id);
   const content = itemContentSchema.parse(item.content);
   const hidden = itemHiddenSchema.parse(item.rubric);
-  const meta = item.meta as unknown as ItemMeta;
   const parsed = responseContentSchema.parse(response.content);
   const stage = response.stage as "MAIN" | "PROBE" | "TWIST";
   const { role, catalog, session } = await loadRoleProfileForSession(response.sessionId);

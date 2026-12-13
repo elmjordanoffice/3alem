@@ -1,4 +1,5 @@
 import type { ReportNarrative } from "@/lib/ai/prompts/report-writer";
+import type { ReportClaim } from "@/lib/claims/types";
 
 export interface ReportEvidence {
   id: string;
@@ -54,4 +55,6 @@ export interface ReportContent {
     notes: string[];
   };
   method: { scoring: "anthropic" | "offline"; scorerVersions: string[]; writer: string; engineVersion: string; doubleScoredItems: number };
+  /** What the CV says and what the session showed about each claim. Present only when the candidate added a CV (D-084). */
+  claims?: ReportClaim[];
 }

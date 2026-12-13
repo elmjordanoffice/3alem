@@ -5,6 +5,7 @@ import { tenantOf, type Viewer } from "@/lib/auth/session";
 import { DOMAINS } from "@/lib/framework/data";
 import { guideFor } from "@/lib/framework/interview-guide";
 import type { Level } from "@/lib/framework/types";
+import type { ReportClaim } from "@/lib/claims/types";
 import type { ReportContent, ReportSkill } from "./report-types";
 
 /**
@@ -62,7 +63,11 @@ export interface InterviewKit {
   scorecards: Scorecard[];
   scorecardCount: number;
   mine: Scorecard | null;
+  /** CV lines worth a question in the interview: they differ from the answer, had little detail, or were not shown (D-084). */
+  cvChecks: ReportClaim[];
 }
+
+const CV_CHECK_ORDER = ["WORTH_CLARIFYING", "ACCOUNT_LITTLE_DETAIL", "NOT_SHOWN"] as const;
 
 const SUB_SKILLS = new Map(DOMAINS.flatMap((d) => d.subSkills.map((s) => [s.key, s] as const)));
 const DOMAIN_NAMES = new Map(DOMAINS.map((d) => [d.key, d.name] as const));
@@ -167,5 +172,9 @@ export async function interviewKit(viewer: Viewer, sessionId: string, content: R
     scorecards: mine ? cards : [],
     scorecardCount: cards.length,
     mine,
+    cvChecks: (content.claims ?? [])
+      .filter((c) => (CV_CHECK_ORDER as readonly string[]).includes(c.status))
+      .sort((a, b) => CV_CHECK_ORDER.indexOf(a.status as (typeof CV_CHECK_ORDER)[number]) - CV_CHECK_ORDER.indexOf(b.status as (typeof CV_CHECK_ORDER)[number]) || a.position - b.position)
+      .slice(0, 4),
   };
 }

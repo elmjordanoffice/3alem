@@ -180,6 +180,8 @@ function ItemStage({ v, token, submit, sendTurn }: ItemScreenProps) {
         <p className="eyebrow -mb-3 text-tertiary">
           {v.world.chapters[v.chapterIndex]?.title} · <StoryClockLabel clock={v.story.clock} long />
         </p>
+      ) : v.item.aboutYou ? (
+        <p className="eyebrow -mb-3 text-accent-text">{t("aboutYou")}</p>
       ) : null}
       <h1 id="scenario-title" tabIndex={-1} className="text-[1.75rem] font-semibold leading-tight text-text outline-none" dir="auto">
         {content.title}

@@ -9,7 +9,9 @@ export type AgentName =
   | "roleplay-actor"
   | "report-writer"
   | "practice-feedback"
-  | "coach";
+  | "coach"
+  | "cv-reader"
+  | "claim-checker";
 
 export type Effort = "low" | "medium" | "high";
 

@@ -13,7 +13,7 @@ import { StoryLoading } from "./story";
 
 /** Server actions the app drives, already bound to a candidate token or a Grow session. */
 export interface CandidateApi {
-  start?: (o: { locale: "en" | "ar"; extraTime: 1 | 1.25 | 1.5; untimed: boolean; largerText: boolean; consent: true; humanReview: boolean }) => Promise<CandidateView>;
+  start?: (o: { locale: "en" | "ar"; extraTime: 1 | 1.25 | 1.5; untimed: boolean; largerText: boolean; consent: true; humanReview: boolean; cvText?: string }) => Promise<CandidateView>;
   begin: () => Promise<CandidateView>;
   submit: (p: SubmitPayload) => Promise<{ ok: boolean; error?: string; view: CandidateView }>;
   roleplay: (input: { itemId: string; clientId: string; text: string }) => Promise<{ ok: boolean; reply?: string; ended?: boolean }>;
@@ -73,6 +73,7 @@ export function CandidateApp({ token, initial, api, completeSlot }: { token: str
         return (
           <Landing
             v={view}
+            token={token}
             onStart={async (o) => {
               if (api.start) setView(await api.start({ ...o, consent: true }));
               router.refresh();

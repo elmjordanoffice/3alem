@@ -12,7 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 import { RangeScale } from "@/components/report/range-scale";
 import { LevelLabel } from "@/components/report/level";
-import { useNumbers } from "@/components/providers";
+import { useLocaleSettings, useNumbers } from "@/components/providers";
+import { STATUS_TEXT, bare } from "@/lib/claims/vocabulary";
+import type { ReportClaim } from "@/lib/claims/types";
 import { cn } from "@/lib/utils";
 
 const RECS: Recommendation[] = ["STRONG_YES", "YES", "NO", "STRONG_NO"];
@@ -69,6 +71,8 @@ export function InterviewKitView({ kit }: { kit: InterviewKit }) {
           </li>
         ))}
       </ol>
+
+      {kit.cvChecks.length ? <CvChecks checks={kit.cvChecks} /> : null}
 
       <section aria-labelledby="overall" className="rounded-[16px] bg-surface p-5 shadow-card sm:p-6 print:shadow-none">
         <h2 id="overall" className="font-display text-lg font-semibold">{t("overallTitle")}</h2>
@@ -329,6 +333,33 @@ function Debrief({ kit, disagreements, others }: { kit: InterviewKit; disagreeme
           ))}
         </ul>
       ) : null}
+    </section>
+  );
+}
+
+/** CV lines worth a question: the line, what the assessment saw, and a question to open with (D-084). */
+function CvChecks({ checks }: { checks: ReportClaim[] }) {
+  const t = useTranslations("interview");
+  const tc = useTranslations("report.cv");
+  const { locale } = useLocaleSettings();
+  return (
+    <section aria-labelledby="cv-checks" className="rounded-[16px] bg-surface p-5 shadow-card sm:p-6 print:shadow-none">
+      <h2 id="cv-checks" className="font-display text-lg font-semibold">{t("cvTitle")}</h2>
+      <p className="mt-1 text-sm text-secondary">{t("cvBody")}</p>
+      <ol className="mt-4 flex flex-col gap-4">
+        {checks.map((c) => (
+          <li key={c.position} className="flex flex-col gap-1.5 border-t border-border pt-4 first:border-t-0 first:pt-0">
+            <blockquote className="border-s-2 border-accent ps-3 text-[15px] font-medium text-text" dir="auto">
+              {c.quote}
+            </blockquote>
+            <p className="text-sm text-secondary">{STATUS_TEXT[c.status].employer[locale]}</p>
+            <p className="text-sm text-text" dir="auto">
+              <span className="font-medium">{tc("askLabel")} </span>
+              {c.band === "CAPABILITY" ? tc("askCapability", { topic: bare(c.topic) }) : tc("askAccount", { topic: bare(c.topic) })}
+            </p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
