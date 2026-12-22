@@ -46,7 +46,7 @@ export function InviteDialog({ templateId, allowance }: { templateId: string; al
     if (mode === "cvs" && cvs.some((r) => rowProblem(r, cvs))) return setTried(true);
     setPending(true);
     const res = await inviteCandidates(
-      mode === "cvs" ? { templateId, people: cvs.map((r) => ({ name: r.name.trim() || null, email: r.email.trim(), cvText: r.text })), send: !links } : { templateId, list, send: !links },
+      mode === "cvs" ? { templateId, people: cvs.map((r) => ({ name: r.name.trim() || null, email: r.email.trim(), cvText: r.text, cvScanned: r.scanned ?? false })), send: !links } : { templateId, list, send: !links },
     ).catch(() => ({ ok: false as const, error: "invalid" }));
     setPending(false);
     if (!res.ok) return res.error === "billing" ? setBlocked(res as BillingBlock) : setError(t(`errors.${res.error}`));

@@ -5,7 +5,7 @@ import { WORLDS } from "@/lib/itembank";
 import { cvFileToText, MAX_CV_TEXT } from "@/lib/cv-file";
 
 /**
- * Turn an uploaded CV (PDF, Word, text or Markdown, up to 5 MB) into plain
+ * Turn an uploaded CV (PDF, Word, text, Markdown or a photo) into plain
  * text for the Grow onboarding form. Nothing is stored here: the person
  * reviews the text and saves it with their profile. Also returns what the
  * reader found, so the form can show it before saving. A JSON body with
@@ -25,5 +25,5 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) return NextResponse.json({ ok: false, error: "missing" }, { status: 400 });
   const r = await cvFileToText(file);
   if (!r.ok) return NextResponse.json({ ok: false, error: r.error }, { status: r.status });
-  return NextResponse.json({ ok: true, text: r.text, career: readCv(r.text, WORLDS) });
+  return NextResponse.json({ ok: true, text: r.text, scanned: r.scanned, career: readCv(r.text, WORLDS) });
 }

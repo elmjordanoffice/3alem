@@ -48,8 +48,8 @@ export function CandidatesTable({ templateId, rows, canInvite }: { templateId: s
     const id = toast.loading(t("cvReading"));
     const read = await readCvFile(file);
     if (!read.ok) return void toast.error(te(read.error), { id });
-    const res = await setInvitationCv({ invitationId: row.invitationId, cvText: read.text }).catch(() => ({ ok: false as const, error: "invalid" }));
-    if (res.ok) toast.success(t("cvAddedFor", { name: row.name }), { id });
+    const res = await setInvitationCv({ invitationId: row.invitationId, cvText: read.text, cvScanned: read.scanned }).catch(() => ({ ok: false as const, error: "invalid" }));
+    if (res.ok) toast.success(t("cvAddedFor", { name: row.name }), { id, description: read.scanned ? t("cvScanned") : undefined });
     else toast.error(res.error === "started" ? t("cvStarted", { name: row.name }) : res.error === "empty" ? te("empty") : t("cvFailed"), { id });
   };
 

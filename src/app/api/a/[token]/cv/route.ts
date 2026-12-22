@@ -28,5 +28,5 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!(file instanceof File)) return candidateJson({ ok: false, error: "missing" }, 400);
   const r = await cvFileToText(file);
   if (!r.ok) return candidateJson({ ok: false, error: r.error }, r.status);
-  return candidateJson({ ok: true, text: r.text });
+  return candidateJson({ ok: true, text: r.text, scanned: r.scanned });
 }

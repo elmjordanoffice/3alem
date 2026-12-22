@@ -46,7 +46,7 @@ Steps:
 
 Good to know:
 
-- **Free plans.** The web service sleeps after 15 minutes without visits, and the next visit takes about a minute. The free database is deleted 30 days after it's created, has 1 GB and no backups, and you can have only one. For real use, change `plan:` in `render.yaml` to `0.5c-512mb` (web, $7 a month) and `0.1c-256mb` (database, $6 a month), or upgrade each one on its page in Render.
+- **Free plans.** The web service sleeps after 15 minutes without visits, and the next visit takes about a minute. Reading a scanned CV can take about a minute a page, against a few seconds on a full processor. The free database is deleted 30 days after it's created, has 1 GB and no backups, and you can have only one. For real use, change `plan:` in `render.yaml` to `0.5c-512mb` (web, $7 a month) and `0.1c-256mb` (database, $6 a month), or upgrade each one on its page in Render.
 - **The runtime role.** If the start-up log says the database user may not create roles, the app connects as the owner: everything works, but row-level security isn't the second line of defence. Create `aalim_app` yourself (step A2) and set `DATABASE_APP_URL` to turn it on.
 - **Your own domain.** Add it under the service's **Settings > Custom Domains**, then set `BETTER_AUTH_URL` and `APP_URL` to `https://` plus the domain.
 - **The two scheduled jobs** (step A8) aren't in the Blueprint: Render's cron jobs cost at least $1 a month each. A free scheduler such as cron-job.org can call them with the service's `CRON_SECRET` (on its **Environment** page).
@@ -99,7 +99,7 @@ Recommended: `ANTHROPIC_API_KEY`, `SENTRY_DSN` (or `ERROR_WEBHOOK_URL`), and you
 | Port | `3000` |
 | Health check path | `/api/health` |
 
-The image includes headless Chromium, so **Export PDF** works. If you build without the Dockerfile (Nixpacks, Heroku-style buildpacks), use build `npm ci && npm run db:generate && npm run build && npx playwright-core install --with-deps --only-shell chromium` and start `npm run start -- -p $PORT`; without Chromium, Export PDF falls back to the browser's own print-to-PDF.
+The image includes headless Chromium, so **Export PDF** works. If you build without the Dockerfile (Nixpacks, Heroku-style buildpacks), use build `npm ci && npm run db:generate && npm run build && npx playwright-core install --with-deps --only-shell chromium` and start `npm run start -- -p $PORT`; without Chromium, Export PDF falls back to the browser's own print-to-PDF. The image also includes Tesseract and Poppler, which read scanned CVs; without the Dockerfile, install the system packages `tesseract-ocr` and `poppler-utils`, or scanned CVs are turned away while every other file still works.
 
 ### A5. Seed the framework, once
 

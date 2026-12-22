@@ -95,6 +95,38 @@ const BARE_PERSONAL = [
   /عمري\s*\d{2}/g,
 ];
 
+/**
+ * For text read from a scan (D-094), where a colon, a dot or a letter may be
+ * lost: the same details, recognised more loosely. Not used on typed text,
+ * where it could take out something about the work.
+ */
+const SCAN_EMAIL = /\S*@\S*(?:\s?\.\s?(?:com|net|org|edu|co|jo|sa|ae)\b)?|\S*(?:gmail|hotmail|yahoo|outlook|icloud)\S*/giu;
+const SCAN_LINK = /\S*linked\s?in(?:\s?\.?\s?com(?!\p{L})\S*|\S*[./]\S+)/giu;
+/** A plus sign, then digits, some of them read as letters. */
+const SCAN_PHONE = /\+\s?\d[\dOoIlSBZ\s().-]{6,}[\dOoIlSBZ]/g;
+/** Labels that are only ever about the person, so they count without a colon. "Gender" or "passport" can start a line about work. */
+const SCAN_LABELS = ["date of birth", "birth date", "place of birth", "nationality", "marital status", "passport no", "national id", "id number", "تاريخ الميلاد", "مكان الميلاد", "الجنسية", "الحالة الاجتماعية", "الديانة", "رقم الهوية", "رقم الإقامة", "رقم الجواز"];
+const SCAN_LABEL = new RegExp(`((?:^|[|•])[^\\p{L}\\n]*(?:${SCAN_LABELS.map(escape).join("|")})(?!\\p{L})[ \\t]*[:：;.,\\-–—]*[ \\t]*)([^|•\\n]{0,60})`, "gimu");
+/** A date of birth or a nationality that lost its label, alone on its line. */
+const SCAN_ALONE = [
+  /^[^\p{L}\n]*\d{1,2}\s?[/.-]\s?\d{1,2}\s?[/.-]\s?(?:19[4-9]\d|200\d)[^\p{L}\d\n]*$/gmu,
+  /^[^\p{L}\n]*(?:jordanian|saudi|egyptian|syrian|lebanese|palestinian|iraqi|emirati|kuwaiti|qatari|bahraini|omani|yemeni|sudanese|moroccan|tunisian|algerian|libyan|indian|pakistani|filipino|أردني|سعودي|مصري|سوري|لبناني|فلسطيني|عراقي|إماراتي|كويتي|قطري|بحريني|عماني|يمني|سوداني|مغربي|تونسي|جزائري|ليبي)ة?[^\p{L}\n]*$/gimu,
+];
+
+/** How many letters differ between two words, stopping once it is more than `max`. */
+function differ(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length]!;
+}
+/** The same name, allowing for a misread letter (two in a long one). */
+const nearly = (a: string, b: string) => a.length >= 4 && b.length >= 4 && differ(a, b, 2) <= (Math.min(a.length, b.length) >= 8 ? 2 : 1);
+
 /** Letters only, lower case, without Arabic marks: for comparing names. */
 const nameKey = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064B-\u0652\u0640]/g, "").replace(/[^\p{L}\s]/gu, "").replace(/\s+/g, " ").trim();
 
@@ -124,12 +156,15 @@ function looksLikeName(line: string): boolean {
 }
 
 /** The line that is the person's name: a known name anywhere, else a name-like line among the first three. */
-function nameLine(lines: string[], known: { words: Set<string>; joined: Set<string> }): number {
+function nameLine(lines: string[], known: { words: Set<string>; joined: Set<string> }, scanned = false): number {
+  const has = (set: Set<string>, w: string) => set.has(w) || (scanned && [...set].some((k) => nearly(k, w)));
   const isKnown = (line: string) => {
     const key = nameKey(line);
     const words = key.split(" ");
-    return words.filter((w) => known.words.has(w)).length >= Math.min(2, words.length) || known.joined.has(key.replace(/ /g, ""));
+    return words.filter((w) => has(known.words, w)).length >= Math.min(2, words.length) || has(known.joined, key.replace(/ /g, ""));
   };
+  // Dust and rules beside the name.
+  if (scanned) lines = lines.map((l) => l.replace(/^[^\p{L}[]+|[^\p{L}\].]+$/gu, ""));
   const anywhere = lines.findIndex((l) => looksLikeName(l) && isKnown(l));
   if (anywhere >= 0) return anywhere;
   let seen = 0;
@@ -144,17 +179,20 @@ function nameLine(lines: string[], known: { words: Set<string>; joined: Set<stri
 }
 
 /** The name and address at the top of a CV, to fill in an invitation. Read before anything is removed. */
-export function contactOf(cv: string): { name: string | null; email: string | null } {
+export function contactOf(cv: string, opts: { scanned?: boolean } = {}): { name: string | null; email: string | null } {
   const lines = cv.split("\n");
-  const i = nameLine(lines, knownNames(cv, null));
+  const i = nameLine(lines, knownNames(cv, null), opts.scanned);
   const labelled = cv.match(/^\s*(?:full name|name|الاسم الكامل|الاسم)\s*[:：\-–—]\s*(.{3,60})$/imu)?.[1]?.trim();
-  const raw = i >= 0 ? lines[i]!.trim() : (labelled ?? null);
+  const raw = i >= 0 ? lines[i]!.replace(/^[^\p{L}]+|[^\p{L}.]+$/gu, "") : (labelled ?? null);
   const name = raw && raw === raw.toUpperCase() && /[A-Z]/.test(raw) ? raw.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()) : raw;
   return { name: name ? name.replace(/\s+/g, " ") : null, email: cv.match(EMAIL)?.[0]?.toLowerCase() ?? null };
 }
 
-/** `name`: the person's name when it is known (from their invitation), so it is found wherever it stands. */
-export function redactIdentity(cv: string, opts: { name?: string | null } = {}): Redaction {
+/**
+ * `name`: the person's name when it is known (from their invitation), so it is found wherever it stands.
+ * `scanned`: the text was read from a picture, so letters and signs may be wrong.
+ */
+export function redactIdentity(cv: string, opts: { name?: string | null; scanned?: boolean } = {}): Redaction {
   const removed = new Set<string>();
   let text = cv;
   const known = knownNames(cv, opts.name);
@@ -168,6 +206,12 @@ export function redactIdentity(cv: string, opts: { name?: string | null } = {}):
     removed.add("personal_field");
     return `${label}[removed]`;
   });
+  if (opts.scanned)
+    text = text.replace(SCAN_LABEL, (m, label: string, value: string) => {
+      if (!/[\p{L}\p{N}]/u.test(value) || value.trim() === "[removed]") return m;
+      removed.add("personal_field");
+      return `${label.trimEnd()} [removed]`;
+    });
   swap(EMAIL, "[email]", "email");
   swap(URL, "[link]", "link");
   text = text.replace(PHONE, (m) => {
@@ -176,10 +220,20 @@ export function redactIdentity(cv: string, opts: { name?: string | null } = {}):
     return "[phone]";
   });
   for (const re of BARE_PERSONAL) swap(re, "[removed]", "personal_field");
+  if (opts.scanned) {
+    swap(SCAN_LINK, "[link]", "link");
+    swap(SCAN_EMAIL, "[email]", "email");
+    text = text.replace(SCAN_PHONE, (m) => {
+      if ((m.match(/\d/g) ?? []).length < 7) return m;
+      removed.add("phone");
+      return "[phone]";
+    });
+    for (const re of SCAN_ALONE) swap(re, "[removed]", "personal_field");
+  }
 
   // The name usually sits alone near the top; in a two-column CV it can be further down.
   const lines = text.split("\n");
-  const at = nameLine(lines, known);
+  const at = nameLine(lines, known, opts.scanned);
   const names = [opts.name?.trim(), at >= 0 ? lines[at]!.trim() : null].filter((n): n is string => Boolean(n && /\s/.test(n)));
   if (at >= 0) {
     lines[at] = "[name]";
@@ -192,6 +246,20 @@ export function redactIdentity(cv: string, opts: { name?: string | null } = {}):
       removed.add("name");
       return "[name]";
     });
+  }
+  // A scan can show pieces of the name a second time, on a line of their own.
+  if (opts.scanned) {
+    const parts = new Set([...known.words, ...names.flatMap((n) => nameKey(n).split(" "))]);
+    const isPiece = (w: string) => [...parts].some((p) => p === w || nearly(p, w) || (w.length >= 2 && p.length > w.length && p.includes(w)));
+    text = text
+      .split("\n")
+      .map((l) => {
+        const words = nameKey(l).split(" ").filter(Boolean);
+        if (!words.length || words.length > 4 || /[\d[]/.test(l) || !words.some((w) => w.length >= 4) || !words.every(isPiece)) return l;
+        removed.add("name");
+        return "[name]";
+      })
+      .join("\n");
   }
   return { text, removed: [...removed].sort() };
 }

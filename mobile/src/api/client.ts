@@ -59,10 +59,10 @@ export interface Api {
   feedback(f: { rating: number; comment: string }): Promise<void>;
   fairness(a: FairnessAnswers): Promise<void>;
   /** A CV file → its text (/api/a/:token/cv). Nothing is stored; the text goes with `start`. */
-  readCv(file: PickedCv): Promise<{ ok: true; text: string } | { ok: false; error: CvError }>;
+  readCv(file: PickedCv): Promise<{ ok: true; text: string; scanned: boolean } | { ok: false; error: CvError }>;
 }
 
-const CV_ERRORS: readonly string[] = ["too_large", "unsupported", "empty"];
+const CV_ERRORS: readonly string[] = ["too_large", "unsupported", "empty", "unclear"];
 
 export function createApi(baseUrl: string, token: string): Api {
   const url = `${baseUrl.replace(/\/+$/, "")}/api/m/${encodeURIComponent(token)}`;
@@ -88,11 +88,12 @@ export function createApi(baseUrl: string, token: string): Api {
     readCv: async (file) => {
       if ((file.size ?? 0) > MAX_CV_BYTES) return { ok: false, error: "too_large" };
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 60_000);
+      // A scan is read page by page, and other people's may be ahead of it.
+      const timer = setTimeout(() => ctrl.abort(), 240_000);
       try {
         const { body } = await uploadCv(`${baseUrl.replace(/\/+$/, "")}/api/a/${encodeURIComponent(token)}/cv`, file, ctrl.signal);
-        const r = JSON.parse(body) as { ok?: boolean; text?: string; error?: string };
-        if (r.ok && r.text) return { ok: true, text: r.text };
+        const r = JSON.parse(body) as { ok?: boolean; text?: string; scanned?: boolean; error?: string };
+        if (r.ok && r.text) return { ok: true, text: r.text, scanned: Boolean(r.scanned) };
         return { ok: false, error: CV_ERRORS.includes(r.error ?? "") ? (r.error as CvError) : "unreadable" };
       } catch {
         return { ok: false, error: "unreadable" };

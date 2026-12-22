@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1.7
 #
 # Aalim production image: the web app, and with another command the worker,
-# migrations or the seed. Includes headless Chromium for PDF export.
+# migrations or the seed. Includes headless Chromium for PDF export, and Tesseract
+# and Poppler to read scanned CVs.
 #
 #   docker build -t aalim .
 #   docker run --env-file .env.production -p 3000:3000 aalim               # web
@@ -49,6 +50,8 @@ COPY --from=build /app/node_modules ./node_modules
 # Headless Chromium (the version this playwright-core expects) and its system libraries, for PDF export.
 RUN npx playwright-core install --with-deps --only-shell chromium \
  && rm -rf /var/lib/apt/lists/* /root/.npm
+# Reads scanned CVs and photos of CVs on this server (src/lib/scan). The language models come with npm.
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr poppler-utils && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/messages ./messages

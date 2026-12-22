@@ -1,6 +1,6 @@
-/** What the reader takes: PDF, Word (.docx) and plain text, up to 5 MB (src/lib/cv-file.ts on the server). */
-export const CV_TYPES = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain"];
-export const MAX_CV_BYTES = 5 * 1024 * 1024;
+/** What the reader takes: PDF, Word (.docx), plain text and photos, up to 10 MB (src/lib/cv-file.ts on the server). */
+export const CV_TYPES = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain", "image/jpeg", "image/png"];
+export const MAX_CV_BYTES = 10 * 1024 * 1024;
 
 export interface PickedCv {
   name: string;
@@ -18,4 +18,4 @@ export interface RawReply {
 }
 
 /** The start screen has wording for these (candidate.landing.cv.errors). */
-export type CvError = "too_large" | "unsupported" | "empty" | "unreadable";
+export type CvError = "too_large" | "unsupported" | "empty" | "unclear" | "unreadable";

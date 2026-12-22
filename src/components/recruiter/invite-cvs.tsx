@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { useNumbers } from "@/components/providers";
 import { MAX_CVS } from "@/lib/hire/cv-limits";
 import { CV_ACCEPT, countWords, readCvFile, type CvReadError } from "@/lib/hire/cv-upload";
+import { useSlow } from "@/lib/use-slow";
 import { cn } from "@/lib/utils";
 
 export interface CvRow {
@@ -16,6 +17,8 @@ export interface CvRow {
   name: string;
   email: string;
   text: string | null;
+  /** Read from a scan or a photo (D-094). */
+  scanned?: boolean;
 }
 
 export const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
@@ -35,6 +38,7 @@ export function InviteCvs({ rows, setRows, showProblems }: { rows: CvRow[]; setR
   const n = useNumbers();
   const [over, setOver] = React.useState(false);
   const [cut, setCut] = React.useState(false);
+  const slow = useSlow(rows.some((r) => r.state === "reading"), 6000);
   const patch = (id: string, p: Partial<CvRow>) => setRows((all) => all.map((r) => (r.id === id ? { ...r, ...p } : r)));
 
   const add = async (files: File[]) => {
@@ -47,7 +51,7 @@ export function InviteCvs({ rows, setRows, showProblems }: { rows: CvRow[]; setR
     const work = async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const r = await readCvFile(next.file);
-        patch(next.id, r.ok ? { state: "ready", name: r.name ?? "", email: r.email ?? "", text: r.text } : { state: "error", error: r.error });
+        patch(next.id, r.ok ? { state: "ready", name: r.name ?? "", email: r.email ?? "", text: r.text, scanned: r.scanned } : { state: "error", error: r.error });
       }
     };
     await Promise.all([work(), work(), work()]);
@@ -105,6 +109,7 @@ export function InviteCvs({ rows, setRows, showProblems }: { rows: CvRow[]; setR
                     <X className="size-4" aria-hidden />
                   </button>
                 </div>
+                {r.scanned ? <p className="text-xs text-secondary">{t("fromScan")}</p> : null}
                 {r.state === "error" ? <p className="text-xs text-critical">{t(`errors.${r.error ?? "unreadable"}`)} {t("stillInvite")}</p> : null}
                 {r.state === "reading" ? null : (
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -120,6 +125,7 @@ export function InviteCvs({ rows, setRows, showProblems }: { rows: CvRow[]; setR
           })}
         </ul>
       ) : null}
+      {slow ? <p className="text-xs text-secondary" role="status">{t("slow")}</p> : null}
       <p className="text-xs leading-relaxed text-secondary">{t("note")}</p>
     </div>
   );

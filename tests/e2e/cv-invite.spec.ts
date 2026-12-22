@@ -6,8 +6,8 @@ import { setPrefs, signIn, trackErrors } from "./helpers";
 test.describe.configure({ timeout: 120_000 });
 
 const cvs = (...names: string[]) => names.map((n) => path.join(__dirname, "../fixtures/cvs", n));
-const invitation = (email: string) => withDb(async (c) => (await c.query(`SELECT id, name, "cvText", "cvAddedAt" FROM invitation WHERE email = $1 ORDER BY "createdAt" DESC LIMIT 1`, [email])).rows[0]);
-const sessionFor = (email: string) => withDb(async (c) => (await c.query(`SELECT s.id, s."cvText", s."cvSource" FROM assessment_session s JOIN invitation i ON i.id = s."invitationId" WHERE i.email = $1`, [email])).rows[0]);
+const invitation = (email: string) => withDb(async (c) => (await c.query(`SELECT id, name, "cvText", "cvAddedAt", "cvScanned" FROM invitation WHERE email = $1 ORDER BY "createdAt" DESC LIMIT 1`, [email])).rows[0]);
+const sessionFor = (email: string) => withDb(async (c) => (await c.query(`SELECT s.id, s."cvText", s."cvSource", s."cvScanned" FROM assessment_session s JOIN invitation i ON i.id = s."invitationId" WHERE i.email = $1`, [email])).rows[0]);
 
 async function openRole(page: Page) {
   const id = await withDb(async (c) => (await c.query(`SELECT id FROM assessment_template WHERE title = 'Operations Team Lead' LIMIT 1`)).rows[0].id);
@@ -128,6 +128,77 @@ test("a CV can be added to an earlier invitation, and the candidate can start wi
   expect(own.cvSource).toBe("candidate");
   expect(own.cvText).toContain("Reduced order fulfilment time by 30%");
   expect(own.cvText).not.toContain("month-end close");
+});
+
+test("a scanned CV is read, and the candidate can fix what was misread", async ({ page, browser, context, baseURL }) => {
+  await setPrefs(context, baseURL!, { locale: "en" });
+  const errors = trackErrors(page);
+  const email = `cv-scan-${Date.now()}@test.aalim`;
+  await signIn(page, "orgadmin@aalim.dev");
+  await openRole(page);
+  await page.getByRole("button", { name: "Invite candidates" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator('input[type="file"]').setInputFiles(cvs("maha-sideways-photo.jpg", "blurry-photo.jpg"));
+  await expect(dialog.getByLabel("Name for maha-sideways-photo.jpg")).toHaveValue("Maha Saleh", { timeout: 60_000 });
+  await expect(dialog.getByText("Read from a scan. Check the name and email address.")).toBeVisible();
+  // One that can't be read says so and doesn't block the rest.
+  await expect(dialog.getByText(/That scan isn't clear enough to read/)).toBeVisible({ timeout: 60_000 });
+  await dialog.getByRole("button", { name: "Remove blurry-photo.jpg" }).click();
+  await dialog.getByLabel("Email address for maha-sideways-photo.jpg").fill(email);
+  await dialog.getByRole("button", { name: "Create links" }).click();
+  await expect(dialog.getByText(/Links created/)).toBeVisible();
+  const link = await dialog.locator("li, div").filter({ hasText: email }).locator("code, .font-mono").filter({ hasText: "/a/" }).first().textContent();
+  const stored = await invitation(email);
+  expect(stored.cvScanned).toBe(true);
+  expect(stored.cvText).toContain("Cut average delays by 35% in 18 months.");
+  expect(stored.cvText).not.toMatch(/Maha|Saleh|example\.com|444 8210|Jordanian|Married/);
+
+  const cand = await browser.newContext();
+  await setPrefs(cand, baseURL!, { locale: "en" });
+  const cp = await cand.newPage();
+  const candErrors = trackErrors(cp);
+  await cp.goto(link!.replace(/^https?:\/\/[^/]+/, baseURL!), { waitUntil: "networkidle" });
+  const cv = cp.getByRole("region", { name: "Your CV" });
+  await expect(cv.getByText(/This CV was a scan/)).toBeVisible();
+  await cv.getByRole("button", { name: "Check the text" }).click();
+  const box = cv.getByRole("textbox", { name: "The text read from the scan" });
+  const read = await box.inputValue();
+  await box.fill(read.replace("35%", "25%"));
+  await expect(cv.getByText(/with your corrections/)).toBeVisible();
+  await cv.getByRole("button", { name: "Undo my corrections" }).click();
+  await expect(box).toHaveValue(read);
+  await box.fill(read.replace("35%", "25%"));
+  await cp.getByLabel(/I have read how my data is used/).click();
+  await cp.getByRole("button", { name: "Continue" }).click();
+  await expect(cp.getByText(/^First, (one question|\d questions) about your own work$/)).toBeVisible();
+  const s = await sessionFor(email);
+  expect(s).toMatchObject({ cvSource: "corrected", cvScanned: true });
+  expect(s.cvText).toContain("Cut average delays by 25% in 18 months.");
+  await cand.close();
+  // The browser notes the refused blurry photo itself.
+  expect([...errors, ...candErrors].filter((e) => !/status of 422/.test(e))).toEqual([]);
+});
+
+test("a candidate can add a photo of their CV and correct the text", async ({ browser, baseURL }) => {
+  const email = `cv-photo-${Date.now()}@test.aalim`;
+  const token = await freshInvitation(email, "Sami Khatib");
+  const ctx = await browser.newContext();
+  await setPrefs(ctx, baseURL!, { locale: "ar" });
+  const p = await ctx.newPage();
+  await p.goto(`/a/${token}`, { waitUntil: "networkidle" });
+  const cv = p.getByRole("region", { name: "سيرتك الذاتية (اختياري)" });
+  await cv.locator('input[type="file"]').setInputFiles(cvs("sami-indic-scan.jpg"));
+  const box = cv.getByRole("textbox", { name: "النص المقروء من الصورة" });
+  await expect(box).toBeVisible({ timeout: 60_000 });
+  await expect(cv.getByText(/تشير العلامة \[\?\] إلى رقم تعذّرت قراءته/)).toBeVisible();
+  // They fill in the figure the scan couldn't show.
+  await box.fill((await box.inputValue()).replace(/بنسبة \[\?\] خلال/, "بنسبة 18% خلال"));
+  await p.locator("#consent").click();
+  await p.getByRole("button", { name: "متابعة" }).click();
+  await expect.poll(async () => (await sessionFor(email))?.cvText ?? "", { timeout: 30_000 }).toContain("18%");
+  expect(await sessionFor(email)).toMatchObject({ cvSource: "candidate", cvScanned: true });
+  expect((await sessionFor(email)).cvText).not.toMatch(/khatib|الخطيب|الجنسية: أردني$/m);
+  await ctx.close();
 });
 
 test("only people who may invite can read CV files, and the phone app can send one", async ({ request, baseURL }) => {

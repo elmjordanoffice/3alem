@@ -45,7 +45,7 @@ export function CvAnswer({ content, audience }: { content: ReportContent; audien
     if (person || content.kind !== "HIRE") return null;
     return <Answer id="cv" title={t("title")}><p className="reading text-[15px] text-secondary">{t(cv?.source ? "noneRead" : cv?.offered ? "noneOffered" : "none")}</p></Answer>;
   }
-  const source = person || !cv?.source ? null : cv.source === "employer" ? "sourceEmployer" : cv.offered ? "sourceReplaced" : "sourceOwn";
+  const source = person || !cv?.source ? null : cv.source === "employer" ? "sourceEmployer" : cv.source === "corrected" ? "sourceCorrected" : cv.offered ? "sourceReplaced" : "sourceOwn";
 
   const stats = [
     { key: "borneOut", n: count(content, "SHOWN", "ACCOUNT_CONSISTENT", "CONFIRMED_WITH_ISSUER") },
@@ -67,6 +67,7 @@ export function CvAnswer({ content, audience }: { content: ReportContent; audien
             </li>
           ))}
         </ul>
+        {cv?.scanned ? <p className="reading text-sm text-secondary">{t(person ? "scannedPerson" : "scanned")}</p> : null}
         {worth.length ? (
           <ul className="flex flex-col gap-4">
             {worth.map((c) => (

@@ -146,7 +146,7 @@ These are the measures implemented in Aalim at the date of this DPA.
 
 **Data minimisation and lifecycle**
 - The AI scorer receives only the scenario, its rubric and the answer: no names or other answers.
-- A CV is stored and sent to the AI provider only after the name, contact details and personal details are removed; the uploaded file is not kept.
+- A CV is stored and sent to the AI provider only after the name, contact details and personal details are removed; the uploaded file is not kept. A scanned CV or a photo of one is turned into text on the service's own server; the picture is never sent to the AI provider.
 - Configurable retention with a nightly deletion sweep; per-candidate deletion by organisation admins; account export and deletion for individuals.
 
 **Organisational measures**

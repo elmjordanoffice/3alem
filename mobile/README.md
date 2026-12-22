@@ -57,6 +57,8 @@ file into text (D-093). The invitation token is the only credential.
 The CV step (`screens/cv-card.tsx`) picks files with expo-document-picker and
 sends them with expo-file-system (`lib/cv-file.ts`; `lib/cv-file.web.ts` in a
 browser). Both are native modules: an app built before D-093 needs a new build.
+It also takes a photo or a scanned PDF (D-094). The server reads the picture, and
+the text opens in an editable box so the candidate can correct it.
 
 ## Run it
 

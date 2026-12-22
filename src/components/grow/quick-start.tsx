@@ -3,6 +3,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, Check, FileText, Upload } from "lucide-react";
+import { CV_ACCEPT } from "@/lib/hire/cv-upload";
+import { useSlow } from "@/lib/use-slow";
 import { saveStartAction } from "@/app/actions/grow";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
@@ -38,8 +40,10 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
   const [v, setV] = React.useState<QuickStartValues>(initial ?? { work: null, title: "", years: null, goal: null, strengths: [], focus: [] });
   const [fromCv, setFromCv] = React.useState<string[]>([]);
   const [cvText, setCvText] = React.useState("");
+  const [scanned, setScanned] = React.useState(false);
   const [cvOpen, setCvOpen] = React.useState(false);
   const [cvState, setCvState] = React.useState<"idle" | "reading" | "error" | "read">("idle");
+  const slow = useSlow(cvState === "reading");
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState(false);
   const fileRef = React.useRef<HTMLInputElement>(null);
@@ -85,6 +89,7 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
     const r = await fetch("/api/grow/cv", { method: "POST", body }).then((x) => x.json()).catch(() => null);
     if (!r?.ok) return setCvState("error");
     setCvText(r.text ?? "");
+    setScanned(Boolean(r.scanned));
     applyCv(r.career);
   };
 
@@ -242,13 +247,15 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm font-semibold text-text">{t("cv.title")}</p>
-                  <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} aria-label={t("cv.upload")} />
+                  <input ref={fileRef} type="file" accept={CV_ACCEPT} className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} aria-label={t("cv.upload")} />
                   <Button type="button" variant="secondary" size="sm" loading={cvState === "reading"} onClick={() => fileRef.current?.click()}>
                     <Upload aria-hidden />
                     {t("cv.upload")}
                   </Button>
                 </div>
                 <Textarea value={cvText} onChange={(e) => setCvText(e.target.value)} onBlur={(e) => readText(e.target.value)} placeholder={t("cv.placeholder")} className="min-h-28 text-sm" aria-label={t("cv.title")} dir="auto" />
+                {scanned && cvText ? <p className="text-sm text-secondary">{t("cv.scanNote")}</p> : null}
+                {slow ? <p className="text-sm text-secondary" role="status">{t("cv.slow")}</p> : null}
                 {cvState === "error" ? <p className="text-sm text-critical">{t("cv.error")}</p> : null}
                 {cvState === "read" ? <p className="text-sm text-secondary">{fromCv.length ? t("cv.found", { n: fromCv.length }) : t("cv.none")}</p> : null}
                 <p className="text-xs text-tertiary">{t("cv.private")}</p>

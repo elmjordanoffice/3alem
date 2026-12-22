@@ -189,7 +189,7 @@ export async function buildReport(sessionId: string): Promise<void> {
       doubleScoredItems: doubleScored,
     },
     ...(claims.length ? { claims } : {}),
-    ...(kind === "HIRE" ? { cv: { source: (session.cvSource ?? null) as "candidate" | "employer" | null, offered: Boolean(invitedCv?.cvAddedAt) } } : {}),
+    ...(kind === "HIRE" ? { cv: { source: (session.cvSource ?? null) as "candidate" | "employer" | "corrected" | null, offered: Boolean(invitedCv?.cvAddedAt), ...(session.cvScanned ? { scanned: true } : {}) } } : {}),
   };
 
   await systemDb.report.upsert({

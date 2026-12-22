@@ -37,9 +37,9 @@ export async function invitationForToken(token: string) {
  * A CV as it is kept with an invitation: name, contact and personal details
  * taken out before it is stored (D-093). Null when there is nothing to read.
  */
-export function cvForInvitation(cv: string | null | undefined, name?: string | null): string | null {
+export function cvForInvitation(cv: string | null | undefined, { name, scanned }: { name?: string | null; scanned?: boolean } = {}): string | null {
   const text = tidyCvText((cv ?? "").slice(0, MAX_CV_TEXT));
-  return text.length < 40 ? null : redactIdentity(text, { name }).text;
+  return text.length < 40 ? null : redactIdentity(text, { name, scanned }).text;
 }
 
 /** Create one invitation; optionally email it. Returns the raw token once. */
@@ -58,9 +58,11 @@ export async function createInvitation(opts: {
   language?: "en" | "ar";
   /** The candidate's CV, if the organisation has it. */
   cvText?: string | null;
+  /** It was read from a scan or a photo (D-094). */
+  cvScanned?: boolean;
 }) {
   const token = generateToken();
-  const cvText = cvForInvitation(opts.cvText, opts.name);
+  const cvText = cvForInvitation(opts.cvText, { name: opts.name, scanned: opts.cvScanned });
   const inv = await systemDb.invitation.create({
     data: {
       organizationId: opts.organizationId,
@@ -71,7 +73,7 @@ export async function createInvitation(opts: {
       tokenHash: hashToken(token),
       accommodations: (opts.accommodations ?? {}) as object,
       expiresAt: new Date(Date.now() + INVITATION_DAYS * 86400_000),
-      ...(cvText ? { cvText, cvAddedAt: new Date() } : {}),
+      ...(cvText ? { cvText, cvAddedAt: new Date(), cvScanned: opts.cvScanned ?? false } : {}),
     },
   });
   if (opts.send) {

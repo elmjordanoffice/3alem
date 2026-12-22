@@ -59,7 +59,7 @@ describe("CV files", () => {
     expect(await as("x".repeat(100), "cv.pages")).toMatchObject({ ok: false, error: "unsupported" });
     expect(await as("too short", "cv.txt")).toMatchObject({ ok: false, error: "empty" });
     expect(await as("not really a pdf at all, just text in a file with that name", "cv.pdf")).toMatchObject({ ok: false, error: "unreadable" });
-    expect(await as(new Uint8Array(5 * 1024 * 1024 + 1), "cv.pdf")).toMatchObject({ ok: false, error: "too_large" });
+    expect(await as(new Uint8Array(10 * 1024 * 1024 + 1), "cv.pdf")).toMatchObject({ ok: false, error: "too_large" });
   });
 });
 

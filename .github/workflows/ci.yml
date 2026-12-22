@@ -36,6 +36,8 @@ jobs:
             -c "CREATE DATABASE aalim OWNER aalim" \
             -c "CREATE DATABASE aalim_test OWNER aalim"
       - run: npm ci
+      # Scanned CVs are read with these; the tests that use them fail in CI if they are missing.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr poppler-utils
       - run: npx prisma migrate deploy && npx prisma generate
       - run: npm run db:seed
       - run: npm run db:seed:demo
@@ -54,3 +56,5 @@ jobs:
       - run: docker build -t aalim:ci .
       - name: Chromium for PDF export launches in the image
         run: docker run --rm --entrypoint node aalim:ci -e "require('playwright-core').chromium.launch().then(b => b.close())"
+      - name: Scanned CVs can be read in the image
+        run: docker run --rm --entrypoint sh aalim:ci -c "tesseract --version && pdftoppm -v && ls node_modules/@tesseract.js-data/ara/4.0.0_best_int node_modules/@tesseract.js-data/eng/4.0.0_best_int"

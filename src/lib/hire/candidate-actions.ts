@@ -30,6 +30,10 @@ export const startSchema = z.object({
   cvText: z.string().max(60_000).optional(),
   /** Keep the CV that came with the invitation. Sent only by a start screen that showed it (D-093). */
   useInvitedCv: z.boolean().default(false),
+  /** `cvText` was read from a scan or a photo (D-094). */
+  cvScanned: z.boolean().default(false),
+  /** `cvText` is the invitation's scanned CV with reading mistakes fixed, not another CV (D-094). */
+  cvFixesInvited: z.boolean().default(false),
 });
 
 export const submitSchema = z.object({
@@ -55,7 +59,7 @@ export const candidate = {
 
   async start(token: string, input: unknown): Promise<CandidateView> {
     const p = startSchema.parse(input);
-    await startSession(token, { locale: p.locale, accommodations: { extraTime: p.extraTime, untimed: p.untimed, largerText: p.largerText }, consent: p.consent, humanReview: p.humanReview, cvText: p.cvText, useInvitedCv: p.useInvitedCv });
+    await startSession(token, { locale: p.locale, accommodations: { extraTime: p.extraTime, untimed: p.untimed, largerText: p.largerText }, consent: p.consent, humanReview: p.humanReview, cvText: p.cvText, useInvitedCv: p.useInvitedCv, cvScanned: p.cvScanned, cvFixesInvited: p.cvFixesInvited });
     return candidateView(token);
   },
 

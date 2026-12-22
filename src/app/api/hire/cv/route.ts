@@ -21,6 +21,7 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) return NextResponse.json({ ok: false, error: "missing" }, { status: 400 });
   const r = await cvFileToText(file);
   if (!r.ok) return NextResponse.json({ ok: false, error: r.error }, { status: r.status });
-  const { name, email } = contactOf(r.text);
-  return NextResponse.json({ ok: true, name, email, text: redactIdentity(r.text, { name }).text }, { headers: { "Cache-Control": "no-store" } });
+  const { scanned } = r;
+  const { name, email } = contactOf(r.text, { scanned });
+  return NextResponse.json({ ok: true, name, email, text: redactIdentity(r.text, { name, scanned }).text, scanned }, { headers: { "Cache-Control": "no-store" } });
 }

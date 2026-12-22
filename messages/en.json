@@ -581,7 +581,7 @@
               "list": [
                 "Your name and email from the invitation, and the role you were invited for.",
                 "Your choices on the start screen: language, accommodations (extra time, untimed mode, larger text), your consent, and whether you asked for a person to review every score.",
-                "Your CV, if you add one or the organisation adds one to your invitation. Your name, contact details and personal details such as age are taken out first; we keep only the remaining text, never the file. You see the organisation's copy before you start, and can use your own or start without one. A CV on an invitation that is never used is deleted 30 days after the link expires.",
+                "Your CV, if you add one or the organisation adds one to your invitation. Your name, contact details and personal details such as age are taken out first; we keep only the remaining text, never the file. If your CV is a scan or a photo, software on our own server turns it into text; the picture is never sent to an AI provider. You see the organisation's copy before you start, and can use your own or start without one. A CV on an invitation that is never used is deleted 30 days after the link expires.",
                 "Your answers: written replies, choices, rankings, conversation turns, and how long each answer took.",
                 "Integrity context: when text is pasted (and how much), when you switch away from the page, and sudden changes in writing style. Reviewers see these as context; they never lower a score.",
                 "Results: scores with quotes from your own answers as evidence, your report, and what the organisation records afterwards, such as interview scorecards and its decision.",
@@ -1061,7 +1061,7 @@
             {
               "h": "2. Reading a CV, if there is one"
             },
-            "If you or the organisation add a CV, your name, contact details and personal details are taken out first. AI then lists what the CV says, always in its own words, and our code picks a few lines to ask you about. When you describe that work, AI lists the details in your answer without seeing the CV, and our code compares the two. The result never judges honesty, and it neither adds to nor lowers your score.",
+            "If you or the organisation add a CV, your name, contact details and personal details are taken out first. A scan or a photo is turned into text by ordinary software on our own server, so AI never sees the picture, and you can fix what was misread before you start. AI then lists what the CV says, always in its own words, and our code picks a few lines to ask you about. When you describe that work, AI lists the details in your answer without seeing the CV, and our code compares the two. The result never judges honesty, and it neither adds to nor lowers your score.",
             {
               "h": "3. Building the week"
             },
@@ -2167,10 +2167,11 @@
         "remove": "Remove",
         "privacy": "Your name, contact details and personal details such as age or marital status are removed before anything reads it. It is not used to score you.",
         "errors": {
-          "too_large": "That file is over 5 MB. Try a smaller file or paste the text.",
-          "unsupported": "That file type can't be read. Use PDF, Word (.docx) or plain text, or paste the text.",
-          "empty": "We couldn't find text in that file. If it is a scanned image, paste the text instead.",
-          "unreadable": "We couldn't read that file. Try again or paste the text."
+          "too_large": "That file is over 10 MB. Try a smaller file or paste the text.",
+          "unsupported": "That file type can't be read. Use PDF, Word (.docx), plain text or a JPG or PNG photo, or paste the text.",
+          "empty": "We couldn't find text in that file. Try another file or paste the text.",
+          "unreadable": "We couldn't read that file. Try again or paste the text.",
+          "unclear": "That scan or photo isn't clear enough to read. Try a sharper one, taken straight on in good light, or paste the text."
         },
         "titleInvited": "Your CV",
         "bodyInvited": "{org} added your CV to this invitation. If you use it, the first few questions will be about your own work. Your score for the role is the same with or without it.",
@@ -2182,7 +2183,15 @@
         "without": "Start without it",
         "withoutOn": "You'll start without a CV.",
         "useIt": "Use it after all",
-        "seen": "The report tells {org} whether you used this CV, your own, or none."
+        "seen": "The report tells {org} whether you used this CV, your own, or none.",
+        "types": "PDF, Word, plain text or a photo, up to 10 MB.",
+        "slow": "Reading a scan can take a minute or two.",
+        "scanNote": "This CV was a scan, so some words or numbers may have been misread. Please check the text and fix anything that's wrong.",
+        "gapNote": "[?] marks a number we couldn't read.",
+        "checkText": "Check the text",
+        "scanLabel": "The text read from the scan",
+        "invitedFixed": "CV from {org}, with your corrections · {words} words",
+        "undoFixes": "Undo my corrections"
       }
     },
     "briefing": {
@@ -2755,7 +2764,8 @@
     "cvAddedFor": "CV added for {name}. They'll see it before they start.",
     "cvRemoved": "CV removed.",
     "cvStarted": "{name} has already started, so a CV can't be added now.",
-    "cvFailed": "The CV wasn't saved. Refresh the page and try again."
+    "cvFailed": "The CV wasn't saved. Refresh the page and try again.",
+    "cvScanned": "It was a scan, so they can fix reading mistakes before starting."
   },
   "invite": {
     "button": "Invite candidates",
@@ -2791,7 +2801,7 @@
     "cvs": {
       "choose": "Drop CVs here or choose files",
       "more": "Add more CVs",
-      "types": "PDF, Word (.docx) or plain text, up to {max} at a time.",
+      "types": "PDF, Word (.docx), plain text or a scan or photo, up to {max} at a time.",
       "tooMany": "Up to {max} CVs at a time. The rest were left out.",
       "reading": "Reading…",
       "read": "{words} words read",
@@ -2808,11 +2818,14 @@
         "sameEmail": "This email address is already in the list."
       },
       "errors": {
-        "too_large": "That file is over 5 MB.",
-        "unsupported": "That file type can't be read. Use PDF, Word (.docx) or plain text.",
-        "empty": "No text was found. It may be a scanned image.",
-        "unreadable": "That file couldn't be read."
-      }
+        "too_large": "That file is over 10 MB.",
+        "unsupported": "That file type can't be read. Use PDF, Word (.docx), plain text or a JPG or PNG photo.",
+        "empty": "No text was found in that file.",
+        "unreadable": "That file couldn't be read.",
+        "unclear": "That scan isn't clear enough to read."
+      },
+      "slow": "Reading a scan can take a minute or two.",
+      "fromScan": "Read from a scan. Check the name and email address."
     },
     "cvAdded": "{count, plural, one {CV added to # earlier invitation} other {CVs added to # earlier invitations}}"
   },
@@ -3104,7 +3117,10 @@
         "noneRead": "The CV had no lines this assessment could check. That says nothing about the candidate; use the interview to talk through their experience.",
         "sourceEmployer": "Compared with the CV your team added. The candidate saw it before starting.",
         "sourceReplaced": "Compared with a CV the candidate added in place of the one your team had.",
-        "sourceOwn": "Compared with the CV the candidate added."
+        "sourceOwn": "Compared with the CV the candidate added.",
+        "sourceCorrected": "Compared with the CV your team added. It was a scan, and the candidate corrected the text before starting.",
+        "scanned": "The CV was read from a scan, so a number may have been misread. Check the original before you ask about a difference.",
+        "scannedPerson": "Your CV was read from a scan, so a word or number may have been misread."
       },
       "points": {
         "title": "Strengths and weaknesses",
@@ -3634,7 +3650,9 @@
         "error": "We couldn't read that file. Try pasting the text instead.",
         "found": "{n, plural, one {Your CV points to # strength. It's selected above.} other {Your CV points to # strengths. They're selected above.}}",
         "none": "We read it, but it doesn't clearly show any of these yet. Pick what feels right.",
-        "private": "Only you can see your CV. You can delete it any time in Settings."
+        "private": "Only you can see your CV. You can delete it any time in Settings.",
+        "slow": "Reading a scan can take a minute or two.",
+        "scanNote": "This CV was a scan, so some words or numbers may have been misread. Please check the text."
       },
       "back": "Back",
       "next": "Next",

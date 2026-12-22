@@ -133,7 +133,7 @@ const inviteSchema = z.object({
   list: z.string().max(200_000).default(""),
   /** People invited from their CVs (D-093). The server takes personal details out again before storing. */
   people: z
-    .array(z.object({ name: z.string().trim().max(120).nullable(), email: z.email().max(254), cvText: z.string().max(MAX_CV_TEXT).nullable() }))
+    .array(z.object({ name: z.string().trim().max(120).nullable(), email: z.email().max(254), cvText: z.string().max(MAX_CV_TEXT).nullable(), cvScanned: z.boolean().default(false) }))
     .max(MAX_CVS)
     .default([]),
   send: z.boolean(),
@@ -150,8 +150,8 @@ export async function inviteCandidates(input: z.input<typeof inviteSchema>): Pro
   const p = inviteSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "invalid" };
   const seen = new Set<string>();
-  const people: { name: string | null; email: string; cvText?: string | null }[] = [
-    ...p.data.people.map((x) => ({ name: x.name || null, email: x.email.toLowerCase(), cvText: x.cvText })),
+  const people: { name: string | null; email: string; cvText?: string | null; cvScanned?: boolean }[] = [
+    ...p.data.people.map((x) => ({ name: x.name || null, email: x.email.toLowerCase(), cvText: x.cvText, cvScanned: x.cvScanned })),
     ...parseCandidateList(p.data.list),
   ].filter((x) => !seen.has(x.email) && seen.add(x.email));
   if (people.length === 0) return { ok: false, error: "noEmails" };
@@ -171,9 +171,9 @@ export async function inviteCandidates(input: z.input<typeof inviteSchema>): Pro
   for (const person of people) {
     const before = existing.get(person.email);
     if (before) {
-      const cvText = before.session ? null : cvForInvitation(person.cvText, person.name ?? before.name);
+      const cvText = before.session ? null : cvForInvitation(person.cvText, { name: person.name ?? before.name, scanned: person.cvScanned });
       if (cvText) {
-        await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: before.id }, data: { cvText, cvAddedAt: new Date() } }));
+        await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: before.id }, data: { cvText, cvAddedAt: new Date(), cvScanned: person.cvScanned ?? false } }));
         cvAdded++;
       } else skipped++;
       continue;
@@ -190,6 +190,7 @@ export async function inviteCandidates(input: z.input<typeof inviteSchema>): Pro
       minutes: template.durationMinutes,
       language: template.language === "ar" ? "ar" : "en",
       cvText: person.cvText,
+      cvScanned: person.cvScanned,
     });
     created.push({ email: person.email, link: r.link });
   }
@@ -198,7 +199,7 @@ export async function inviteCandidates(input: z.input<typeof inviteSchema>): Pro
   return { ok: true, created, skipped, cvAdded };
 }
 
-const attachSchema = z.object({ invitationId: z.string(), cvText: z.string().max(MAX_CV_TEXT).nullable() });
+const attachSchema = z.object({ invitationId: z.string(), cvText: z.string().max(MAX_CV_TEXT).nullable(), cvScanned: z.boolean().default(false) });
 
 /** Add, replace or (with null) take back the CV on an invitation whose candidate hasn't started (D-093). */
 export async function setInvitationCv(input: z.input<typeof attachSchema>): Promise<Result> {
@@ -208,9 +209,9 @@ export async function setInvitationCv(input: z.input<typeof attachSchema>): Prom
   const inv = await withTenant(tenantOf(viewer), (tx) => tx.invitation.findUnique({ where: { id: p.data.invitationId }, select: { id: true, name: true, status: true, templateId: true, organizationId: true, session: { select: { id: true } } } }));
   if (!inv || inv.status === "REVOKED") return { ok: false, error: "notFound" };
   if (inv.session) return { ok: false, error: "started" };
-  const cvText = cvForInvitation(p.data.cvText, inv.name);
+  const cvText = cvForInvitation(p.data.cvText, { name: inv.name, scanned: p.data.cvScanned });
   if (p.data.cvText !== null && !cvText) return { ok: false, error: "empty" };
-  await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: inv.id }, data: { cvText, cvAddedAt: cvText ? new Date() : null } }));
+  await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: inv.id }, data: { cvText, cvAddedAt: cvText ? new Date() : null, cvScanned: Boolean(cvText) && p.data.cvScanned } }));
   await audit({ organizationId: inv.organizationId, actorUserId: viewer.user.id, action: cvText ? "invitation.cv_added" : "invitation.cv_removed", targetType: "invitation", targetId: inv.id });
   revalidatePath(`/app/assessments/${inv.templateId}`);
   return { ok: true };
@@ -218,7 +219,7 @@ export async function setInvitationCv(input: z.input<typeof attachSchema>): Prom
 
 export async function revokeInvitation(invitationId: string): Promise<Result> {
   const viewer = await requirePermission("candidate.invite");
-  const inv = await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: invitationId }, data: { status: "REVOKED", cvText: null, cvAddedAt: null } }));
+  const inv = await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: invitationId }, data: { status: "REVOKED", cvText: null, cvAddedAt: null, cvScanned: false } }));
   await audit({ organizationId: inv.organizationId, actorUserId: viewer.user.id, action: "invitation.revoked", targetType: "invitation", targetId: invitationId });
   revalidatePath(`/app/assessments/${inv.templateId}`);
   return { ok: true };

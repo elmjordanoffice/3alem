@@ -11,7 +11,7 @@ import { Card, CheckRow, hairline, HeroCard, Notice, Segmented } from "../ui/pri
 import { Press } from "../ui/press";
 import { T } from "../ui/text";
 import { AiSheet } from "./ai-sheet";
-import { CvCard, type CvChoice } from "./cv-card";
+import { CvCard, NO_CV, type CvChoice } from "./cv-card";
 import { OrgHeader, Screen } from "./scaffold";
 
 type Extra = "1" | "1.25" | "1.5";
@@ -25,7 +25,7 @@ export function Landing({ v, readCv, onStart }: { v: V<"landing">; readCv: Api["
   const [untimed, setUntimed] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
   const [humanReview, setHumanReview] = React.useState(false);
-  const [cv, setCv] = React.useState<CvChoice>({ text: "", keepInvited: Boolean(v.invitedCv) });
+  const [cv, setCv] = React.useState<CvChoice>({ ...NO_CV, keepInvited: Boolean(v.invitedCv) });
   const [aiOpen, setAiOpen] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -43,7 +43,7 @@ export function Landing({ v, readCv, onStart }: { v: V<"landing">; readCv: Api["
     setPending(true);
     setError(null);
     try {
-      await onStart({ locale, extraTime: Number(extraTime) as 1 | 1.25 | 1.5, untimed, largerText, consent: true, humanReview, cvText: cv.text.trim() ? cv.text : undefined, useInvitedCv: Boolean(v.invitedCv) && cv.keepInvited });
+      await onStart({ locale, extraTime: Number(extraTime) as 1 | 1.25 | 1.5, untimed, largerText, consent: true, humanReview, cvText: cv.text.trim() ? cv.text : undefined, useInvitedCv: Boolean(v.invitedCv) && cv.keepInvited, cvScanned: cv.scanned, cvFixesInvited: cv.fixes });
     } catch {
       setError(t("startError"));
       haptic.error();

@@ -28,7 +28,7 @@ export async function retentionSweep(organizationId?: string): Promise<{ deleted
   // A CV on an invitation nobody used: gone 30 days after the link stopped working (D-093).
   await systemDb.invitation.updateMany({
     where: { ...(organizationId ? { organizationId } : {}), cvText: { not: null }, expiresAt: { lt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
-    data: { cvText: null, cvAddedAt: null },
+    data: { cvText: null, cvAddedAt: null, cvScanned: false },
   });
   if (!organizationId) await trimAiLogs();
   return { deleted };

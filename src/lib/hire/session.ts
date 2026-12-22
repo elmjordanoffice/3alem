@@ -56,7 +56,7 @@ export async function candidateContext(token: string) {
 /** Consent given: create the session, the candidate's identity and the world. */
 export async function startSession(
   token: string,
-  opts: { locale: "en" | "ar"; accommodations: CandidateAccommodations; consent: boolean; humanReview?: boolean; cvText?: string; /** Use the CV that came with the invitation; the candidate has seen it (D-093). */ useInvitedCv?: boolean },
+  opts: { locale: "en" | "ar"; accommodations: CandidateAccommodations; consent: boolean; humanReview?: boolean; cvText?: string; /** Use the CV that came with the invitation; the candidate has seen it (D-093). */ useInvitedCv?: boolean; /** Their own copy was read from a scan (D-094). */ cvScanned?: boolean; /** Their copy is the invitation's scan with mistakes fixed (D-094). */ cvFixesInvited?: boolean },
 ) {
   const ctx = await candidateContext(token);
   if (ctx.state !== "valid") throw new Error(`Invitation ${ctx.state}`);
@@ -79,6 +79,9 @@ export async function startSession(
   // Their own copy first. The one added with the invitation is used only when the start screen showed it and they kept it.
   const own = opts.cvText?.trim() || null;
   const cv = own ?? (opts.useInvitedCv ? inv.cvText?.trim() || null : null);
+  const corrected = Boolean(own && opts.cvFixesInvited && inv.cvText && inv.cvScanned);
+  const cvSource = !cv ? null : corrected ? "corrected" : own ? "candidate" : "employer";
+  const cvScanned = Boolean(cv) && (own && !corrected ? Boolean(opts.cvScanned) : inv.cvScanned);
 
   const session = await systemDb.$transaction(async (tx) => {
     const s = await tx.assessmentSession.create({
@@ -96,7 +99,8 @@ export async function startSession(
         accommodations: opts.accommodations as unknown as Prisma.InputJsonValue,
         engineVersion: ENGINE_VERSION,
         humanReviewRequested: opts.humanReview ?? false,
-        cvSource: cv ? (own ? "candidate" : "employer") : null,
+        cvSource,
+        cvScanned,
         startedAt: new Date(),
       },
     });
@@ -123,7 +127,7 @@ export async function startSession(
       ctx: { organizationId: inv.organizationId, sessionId: session.id },
     }),
     cv
-      ? prepareClaims(session.id, cv, inv.name).catch((e) => {
+      ? prepareClaims(session.id, cv, { name: inv.name, scanned: cvScanned }).catch((e) => {
           console.error("[claims] could not read the CV", e);
           return 0;
         })

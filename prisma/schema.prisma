@@ -283,6 +283,8 @@ model Invitation {
   cvText          String?
   /// When the organisation added a CV. Kept after the text is cleared, so the report can say whose CV was used.
   cvAddedAt       DateTime?
+  /// That CV was read from a scan or a photo, so a word or number may be wrong (D-094).
+  cvScanned       Boolean            @default(false)
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
   organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -344,8 +346,11 @@ model AssessmentSession {
   humanReviewNote      String?
   /// The CV used, as text. Seen by the organisation and the person; deleted with the session (D-084).
   cvText               String?
-  /// Who the CV came from: "candidate" or "employer" (added with the invitation, D-093).
+  /// Who the CV came from: "candidate", "employer" (added with the invitation, D-093), or "corrected" (the
+  /// organisation's scan, with reading mistakes fixed by the candidate, D-094).
   cvSource             String?
+  /// The CV was read from a scan or a photo (D-094).
+  cvScanned            Boolean                  @default(false)
   /// Skills the engine makes sure to cover because the CV claims them. Changes what is asked, never role fit (D-084).
   claimFocus           String[]                 @default([])
   /// Minutes kept at the end for the stretch ladder; 0 when the session has none (D-088).

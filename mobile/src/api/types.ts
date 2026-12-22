@@ -57,7 +57,7 @@ export type CandidateView =
       allowed: { extraTime: boolean; untimed: boolean; largerText: boolean };
       defaultLocale: "en" | "ar";
       /** The CV the company added, as it will be read. Optional: older servers don't send it. */
-      invitedCv?: { text: string };
+      invitedCv?: { text: string; /** Read from a scan or a photo: the person can fix what was misread (D-094). */ scanned?: boolean };
     }
   | {
       view: "briefing";
@@ -158,6 +158,10 @@ export interface StartInput {
   humanReview: boolean;
   cvText?: string;
   useInvitedCv?: boolean;
+  /** `cvText` was read from a scan or a photo (D-094). */
+  cvScanned?: boolean;
+  /** `cvText` is the company's scan with reading mistakes fixed. */
+  cvFixesInvited?: boolean;
 }
 
 export interface IntegrityEvent {

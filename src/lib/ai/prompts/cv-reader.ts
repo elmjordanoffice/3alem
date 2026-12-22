@@ -42,7 +42,7 @@ export interface CvReaderInput {
 
 export const cvReader: AgentDefinition<CvReaderInput, CvReaderOutput> = {
   agent: "cv-reader",
-  version: "cv-reader.v1",
+  version: "cv-reader.v2",
   schema: cvReaderOutputSchema,
   effort: "medium",
   maxTokens: 12000,
@@ -66,6 +66,8 @@ For each statement a hiring team would rely on, return one claim:
 - evidenceStrength: 0 a skills-list entry; 1 a duty; 2 scope or ownership; 3 a quantified achievement.
 - claimedLevel: the level the claim implies on this scale, or null for FACT claims: 1 emerging (needs guidance), 2 developing, 3 solid professional (does it well alone), 4 strong (leads it, handles hard cases), 5 expert (shapes how others do it). "Led", "owned" and senior titles usually imply 4; "supported" implies 2; a plain duty implies 3.
 - recency: current (the present job) | recent (ended within three years of today) | older | unknown.
+
+"[?]" in the CV is a number a scan could not show. Keep it in the quote, never guess it, and return no metric for it.
 
 Never return as a claim, and never repeat in any field: names, gender, age, birth date, nationality, religion, marital or family status, photos, addresses, contact details, health, salary or financial position. Skip evaluative self-descriptions with nothing to test ("results-driven", "excellent communicator"). Return claims in the order they appear. Return at most 40; if there are more, keep the most recent and most specific.`,
   messages: (i) => [
