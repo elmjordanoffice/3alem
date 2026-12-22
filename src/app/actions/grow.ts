@@ -1,5 +1,10 @@
 "use server";
+import { actOwn } from "@/lib/stretch/grow";
+import type { StretchInput } from "@/lib/stretch/server";
+import type { StretchView } from "@/lib/stretch/view";
+import { LADDERS, type LadderKey } from "@/lib/stretch/types";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireViewer } from "@/lib/auth/session";
@@ -158,4 +163,11 @@ export async function setReminderAction(hourUtc: number | null) {
   await withTenant({ userId: viewer.user.id }, (tx) => tx.growProfile.update({ where: { userId: viewer.user.id }, data: { reminderHour: hourUtc } }));
   revalidatePath("/app/grow");
   return { ok: true as const };
+}
+
+/** One move on the person's own ladder in My growth (D-088). */
+export async function growStretchAction(ladder: LadderKey, input: StretchInput): Promise<{ ok: boolean; error?: string; view?: StretchView }> {
+  const viewer = await requireViewer();
+  if (!LADDERS.includes(ladder)) return { ok: false, error: "invalid" };
+  return actOwn(viewer.user.id, ladder, input, (await getLocale()) === "ar" ? "ar" : "en");
 }

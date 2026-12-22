@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/menu";
 import { useNumbers } from "@/components/providers";
 import { cn } from "@/lib/utils";
+import { STRETCH_FROM_MINUTES } from "@/lib/stretch/types";
 
 type Importance = "MUST_HAVE" | "NICE_TO_HAVE" | "BASELINE";
 const IMPORTANCE: Importance[] = ["MUST_HAVE", "NICE_TO_HAVE", "BASELINE"];
@@ -259,13 +260,13 @@ export function SetupForm({ id, status, locked, initial, library = [] }: { id: s
               <Label htmlFor="duration">{t("duration")}</Label>
               <span className="text-sm font-medium text-text tabular">{t("minutes", { n: n.number(s.durationMinutes) })}</span>
             </div>
-            <Slider.Root id="duration" className="relative flex h-5 touch-none select-none items-center" min={25} max={90} step={5} value={[s.durationMinutes]} onValueChange={([v]) => setS({ ...s, durationMinutes: v ?? 50 })} disabled={locked}>
+            <Slider.Root id="duration" className="relative flex h-5 touch-none select-none items-center" min={25} max={90} step={5} value={[s.durationMinutes]} onValueChange={([v]) => setS({ ...s, durationMinutes: v ?? 60 })} disabled={locked}>
               <Slider.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-surface-sunken">
                 <Slider.Range className="absolute h-full bg-accent" />
               </Slider.Track>
               <Slider.Thumb aria-label={t("duration")} className="block size-4 rounded-full border-2 border-accent bg-surface shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" />
             </Slider.Root>
-            <p className="text-xs text-secondary">{t("durationHint")}</p>
+            <p className="text-sm text-secondary">{t(s.durationMinutes >= STRETCH_FROM_MINUTES ? "durationLong" : "durationShort")}</p>
           </div>
           <Field label={t("language")}>
             {({ id: fid }) => (

@@ -1,5 +1,7 @@
 import type { ReportNarrative } from "@/lib/ai/prompts/report-writer";
 import type { ReportClaim } from "@/lib/claims/types";
+import type { StretchResult } from "@/lib/stretch/types";
+import type { ReportProfile } from "./report-profile";
 
 export interface ReportEvidence {
   id: string;
@@ -57,4 +59,8 @@ export interface ReportContent {
   method: { scoring: "anthropic" | "offline"; scorerVersions: string[]; writer: string; engineVersion: string; doubleScoredItems: number };
   /** What the CV says and what the session showed about each claim. Present only when the candidate added a CV (D-084). */
   claims?: ReportClaim[];
+  /** Strengths, needs and overuse against the role's level (D-089). Older reports have only the narrative. */
+  profile?: ReportProfile;
+  /** How far they got when it was made harder on purpose (D-088). Never part of the role fit. */
+  stretch?: { result: StretchResult; quote: { title: string; text: string } | null };
 }

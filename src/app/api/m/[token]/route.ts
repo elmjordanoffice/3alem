@@ -51,6 +51,8 @@ const ACTIONS = {
   start: async (t: string, b: unknown) => ({ view: await candidate.start(t, b) }),
   begin: async (t: string) => ({ view: await candidate.begin(t) }),
   submit: async (t: string, b: unknown) => candidate.submit(t, b),
+  /** `move` is the ladder step; `action` already names the request. */
+  stretch: async (t: string, b: { move?: unknown; ms?: unknown }) => candidate.stretch(t, { action: b.move, ms: b.ms }),
   roleplay: async (t: string, b: unknown) => candidate.roleplay(t, b),
   continue: async (t: string) => ({ view: await candidate.continueChapter(t) }),
   pause: async (t: string) => ({ view: await candidate.pause(t) }),

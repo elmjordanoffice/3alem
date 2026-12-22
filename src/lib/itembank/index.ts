@@ -9,6 +9,7 @@ import { ITEMS as roleplay } from "./items/roleplay";
 import { ITEMS as written } from "./items/written";
 import { ITEMS as design } from "./items/design";
 import { ITEMS as technical } from "./items/technical";
+import { ITEMS as technicalMore } from "./items/technical-more";
 import { ITEMS as workstyle } from "./items/workstyle";
 
 /**
@@ -26,6 +27,7 @@ export const BANK: BankItem[] = [
   ...written,
   ...design,
   ...technical,
+  ...technicalMore,
   ...workstyle,
 ];
 

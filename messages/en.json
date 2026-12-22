@@ -2270,6 +2270,19 @@
       },
       "forced": {
         "pair": "Which is more like you? ({n} of {total})"
+      },
+      "howMuch": {
+        "label": "How far would you go?",
+        "all": "All the way: {side}",
+        "mostly": "Mostly: {side}",
+        "both": "Somewhere in between",
+        "at": {
+          "1": "All the way to this side",
+          "2": "Mostly this side",
+          "3": "In between",
+          "4": "Mostly this side",
+          "5": "All the way to this side"
+        }
       }
     },
     "transition": {
@@ -2603,7 +2616,8 @@
     "settings": "Settings",
     "duration": "Length",
     "minutes": "{n} minutes",
-    "durationHint": "Between 25 and 90 minutes. The assessment never runs over; with less time, confidence is lower.",
+    "durationLong": "The last 13 minutes or so get harder step by step, to show how far this person can go today and what a little help changes. An hour covers a role well.",
+    "durationShort": "Under 45 minutes there is only time for the role's skills. The part that gets harder is left out, and confidence is lower.",
     "language": "Language",
     "accommodations": "Accommodations candidates can choose",
     "acc": {
@@ -2712,7 +2726,7 @@
         "strongOn": "Strongest on {skills}.",
         "gapOn": "Below the role on {skill}: test it in the interview.",
         "thin": "Evidence is thin: confirm in the interview.",
-        "potential": "Hidden strength: {text}",
+        "potential": "Above the role's level on {text}",
         "fitsRole": "Fits {role} better."
       },
       "footer": "Suggestions order your reading; they never reject anyone. Open a report to see the evidence."
@@ -2777,22 +2791,17 @@
     "yourReport": "Your report",
     "candidateReport": "Candidate report",
     "generated": "Generated {date}",
-    "earlyTitle": "Early version: use alongside interviews",
-    "earlyBody": "Aalim's scores are not yet calibrated against on-the-job performance. Treat them as structured evidence for your conversation, not as a verdict.",
+    "earlyBody": "Aalim's scores aren't calibrated against on-the-job performance yet. Use them alongside interviews, as evidence for your conversation, not as a verdict.",
     "toc": {
       "summary": "Summary",
       "profile": "Skill profile",
       "strengths": "Strengths",
-      "potential": "Hidden potential",
-      "development": "Development areas",
-      "style": "Work style",
       "decisions": "How they decide",
       "interview": "Interview questions",
       "integrity": "Confidence and integrity",
       "method": "How these scores were produced",
       "firstDays": "First 90 days",
-      "cv": "What the CV says",
-      "cvPerson": "Your CV"
+      "decisionsPerson": "How you decide"
     },
     "roleFit": "Role fit",
     "fit": {
@@ -2806,7 +2815,6 @@
       "moderate": "Moderate confidence",
       "low": "Low confidence"
     },
-    "gaps": "Below the expected level on:",
     "fitNote": "A consideration for your decision, never a decision.",
     "profileNote": "Levels with ranges. Wider ranges mean less evidence. Open a domain to see sub-skills and the quotes behind each score.",
     "chartView": "Chart view",
@@ -2824,10 +2832,6 @@
       "TWIST": "after a change",
       "ROLE_PLAY_TURN": "conversation"
     },
-    "potentialNote": "Strengths beyond what this role asks for.",
-    "potentialNoteTeam": "Strengths beyond the team's focus areas.",
-    "developmentNote": "Phrased as what to build next, each with evidence.",
-    "conditional": "Some patterns appeared only under certain conditions, such as time pressure. They may not show in calmer settings.",
     "styleNote": "Tendencies, not scores. Neither end is better.",
     "followUp": "Follow-up:",
     "interviewNote": "Questions that probe where the assessment is least certain.",
@@ -2842,19 +2846,15 @@
       "consistency": "Consistency",
       "consistent": "Consistent across scenes"
     },
-    "none": {
-      "strengths": "No clear strengths stood out with enough evidence.",
-      "potential": "Nothing beyond the role stood out.",
-      "development": "No clear development areas with enough evidence.",
-      "style": "Work style wasn't measured in this session."
-    },
     "method": {
-      "p1": "The candidate worked through one continuous story at a fictional company. The assessment adapted as they answered: it formed hypotheses about their strengths and gaps, tested each in different-looking situations, and raised the difficulty to find their ceiling.",
+      "p1": "The candidate worked through one continuous story at a fictional company. The assessment adapted as they answered: it formed hypotheses about their strengths and gaps, then tested each in different-looking situations. In longer assessments, a last part made scenes harder on purpose, and is reported separately.",
       "p2": "Each answer was scored against written descriptions of five levels for each sub-skill. Every score quotes the candidate's own words. Length, grammar, accent and fluency are not scored.",
       "ai": "Scenarios and scoring used Claude. Important answers were scored twice independently; where the passes disagreed by more than a level, a third pass decided ({n} answers were double-scored).",
       "offline": "This session used Aalim's curated, human-reviewed scenarios and its built-in scorer. Confidence is deliberately conservative.",
       "p3": "Levels are estimates with ranges. They become more certain as the same skill shows up consistently across different situations.",
-      "versions": "Versions: {versions}"
+      "versions": "Versions: {versions}",
+      "p1Person": "You worked through one continuous story at a fictional company. The assessment adapted as you answered: it formed ideas about your strengths and gaps, then tested each in a different kind of situation. In longer assessments, a last part made scenes harder on purpose, and is reported separately.",
+      "p2Person": "Each answer was scored against written descriptions of five levels for each skill. Every score quotes your own words. Length, grammar, accent and fluency are not scored."
     },
     "domainShort": {
       "technical": "Tech",
@@ -2906,7 +2906,6 @@
     "mustHaves": "Must-have skills",
     "bestEvidenced": "Best-evidenced areas",
     "expectedLevel": "Role expects {level}",
-    "gapsInterview": "Explore in the interview",
     "rangeSr": "Likely between {low} and {high}; the role expects {expected}.",
     "radarCaption": "The overall shape across the nine areas. Each point is the estimate; the list shows the ranges.",
     "review": {
@@ -2983,8 +2982,7 @@
       "useEarly": "Work that leans on {skills}. The evidence is strongest there, and early wins build trust both ways.",
       "supportTitle": "Support from day one",
       "d30": "Days 1–30: pair them with someone strong in {skill}, and agree what good looks like in this team.",
-      "d60Track": "Days 31–60: start the “{track}” track in Aalim Grow, one 25-minute practice a week.",
-      "d60": "Days 31–60: one 25-minute practice a week on {skill} in Aalim Grow.",
+      "d60": "Days 31–60: two short cases a week on {skill} in Aalim's My growth.",
       "d90": "Days 61–90: check in on {skill}. Look for whether {look}.",
       "none": "No clear gaps against this role: agree stretch goals together instead.",
       "look": {
@@ -3030,7 +3028,88 @@
       "askCapability": "Tell me about a recent time you used “{topic}”. What did you do, and how did it turn out?",
       "notCoveredTitle": "{count, plural, one {# CV line} other {# CV lines}} this assessment did not cover",
       "implied": "That is a change of about {n}%."
-    }
+    },
+    "answers": {
+      "cv": {
+        "title": "Does the CV hold up?",
+        "titlePerson": "Your CV",
+        "lead": "Each line of the CV, next to what this assessment saw.",
+        "leadPerson": "Each line of your CV, next to what this assessment saw.",
+        "none": "No CV was added, so there was nothing to compare. Candidates can add one on the start screen.",
+        "stat": {
+          "borneOut": "shown, or described consistently",
+          "partly": "partly shown, or thin on detail",
+          "ask": "worth asking about",
+          "document": "to confirm with a document",
+          "notCovered": "not covered this time"
+        },
+        "differs": "The CV says {cv}; the answer says {said}.",
+        "ask": "Ask:",
+        "noConflict": "Nothing in the answers conflicted with the CV.",
+        "all": "{count, plural, one {See the CV line in full} other {See all {n} CV lines}}"
+      },
+      "points": {
+        "title": "Strengths and weaknesses",
+        "titlePerson": "Your strengths, and what to build",
+        "lead": "Measured against the level this role needs, and named only when the evidence is strong enough.",
+        "leadPeers": "Measured against the level usually expected in a role like this, and named only when the evidence is strong enough.",
+        "strengths": "Strengths",
+        "needs": "Weaker areas",
+        "band": {
+          "strengths": {
+            "clear": "Clear strength",
+            "likely": "Likely strength"
+          },
+          "needs": {
+            "clear": "Clear development need",
+            "likely": "Likely development need"
+          }
+        },
+        "against": {
+          "strengths": {
+            "role": "above the level this role needs",
+            "peers": "above the level usually expected"
+          },
+          "needs": {
+            "role": "below the level this role needs",
+            "peers": "below the level usually expected"
+          }
+        },
+        "underTime": "This showed mainly under time pressure in this assessment.",
+        "quoteThey": "Their answer in “{title}”",
+        "quoteYou": "Your answer in “{title}”",
+        "oneUp": "One level up:",
+        "nextStep": "Next step:",
+        "ask": "Ask in the interview:",
+        "attempt": "Try this:",
+        "none": {
+          "strengths": "No single strength stood out with enough evidence.",
+          "needs": "No weaker area stood out with enough evidence."
+        },
+        "overused": "A strength that may be used more than the situation needs",
+        "example": "For example:",
+        "meets": "At the level this role needs, not a standout:",
+        "meetsPeers": "At the usual level, not a standout:",
+        "unsure": "Not enough evidence yet, so no conclusion:",
+        "cannot": "These are answers to work scenes on one day. They can't tell you about motivation, values, or what it is like to work with this person.",
+        "cannotPerson": "These are answers to work scenes on one day. They say nothing about your motivation, your values, or what you are like to work with.",
+        "looksLike": "Level today:"
+      },
+      "stretch": {
+        "title": "How far can you push them?",
+        "titlePerson": "How far you got when it got harder",
+        "lead": "At the end, scenes were made harder on purpose until a decision got difficult. Not part of the role fit.",
+        "leadPerson": "At the end, scenes were made harder on purpose until a decision got difficult. It didn't count towards the role.",
+        "none": "This part wasn't reached. Assessments of 45 minutes or more end with it when there is time left."
+      }
+    },
+    "details": {
+      "title": "Everything behind this",
+      "titlePerson": "More detail",
+      "note": "Open what you need. Nothing here changes the answers above."
+    },
+    "profileNotePrint": "The full set of quotes behind every skill is in the online report.",
+    "earlyBodyPerson": "Our scores haven't been checked against how people do at work yet. Read them as feedback to try out, not as a verdict on you."
   },
   "grow": {
     "title": "My growth",
@@ -3647,6 +3726,10 @@
         "ideas": {
           "title": "Your ideas",
           "body": "Every idea you've met, with what happened when you tried it."
+        },
+        "stretch": {
+          "title": "Find where it gets hard",
+          "body": "Decisions that get harder step by step, then hints and a fresh try. About 15 minutes."
         }
       },
       "experiment": {
@@ -3694,6 +3777,27 @@
       "emptyTitle": "No ideas yet",
       "emptyBody": "Each case you do leaves one idea here, with where it comes from and how to use it.",
       "emptyCta": "Open today's case"
+    },
+    "stretch": {
+      "title": "Find where it gets hard",
+      "description": "Work scenes that get harder step by step until a decision stops being easy. Then a few hints, and a fresh scene to see what carried over. About 15 minutes each.",
+      "about": {
+        "decisions": "Too little information, demands that clash, and a choice you have to stand behind.",
+        "people": "Someone on your team, a hard conversation, and a decision they will live with. For people who lead others.",
+        "partners": "Colleagues, clients and suppliers who don't report to you and want something else."
+      },
+      "status": {
+        "new": "Not taken yet",
+        "open": "Started: carry on where you stopped",
+        "done": "Last time: step {step} of 4 without help",
+        "doneNone": "Last time: no full scene without help"
+      },
+      "private": "Only you see this. If you later take a hiring assessment, it uses scenes you haven't seen.",
+      "taken": "Taken on {date}",
+      "try": "One thing to try this week",
+      "practise": "Go to today's case",
+      "again": "You can take this one again from {date}, once the scenes have faded.",
+      "others": "See the other two"
     }
   },
   "team": {
@@ -5018,6 +5122,126 @@
       "showAnswers": "Show the answers",
       "best": "Best answer",
       "notBest": "Not the best"
+    }
+  },
+  "stretch": {
+    "intro": {
+      "eyebrow": "Last part",
+      "title": "Now it gets harder, on purpose",
+      "body": "You have finished the scenes for the role. This part finds the point where a decision gets hard for you, then sees what a little help does.",
+      "how": {
+        "ask": "Read a short work scene. You can ask two questions before you decide.",
+        "decide": "Decide what you'll do. More than one answer will look reasonable, and it stays decided once you choose.",
+        "plan": "Pick three steps for your plan, and say why in a sentence or two.",
+        "help": "When it gets hard, you get hints and a second try. Then one fresh scene."
+      },
+      "honest": "Finding it difficult is expected; that is how this part works. We record how far you get and how you use the hints. It does not count towards your score for the role.",
+      "cta": "Start",
+      "skip": "Skip this part",
+      "ownTitle": "This gets harder, on purpose",
+      "ownBody": "It looks for the point where a decision gets hard for you, then sees what a little help does. You can leave at any time and carry on later.",
+      "ownHonest": "Finding it difficult is the point: an easy run would tell you nothing. Only you see the result."
+    },
+    "steps": {
+      "label": "This part",
+      "climb": "Harder and harder",
+      "help": "Hints",
+      "fresh": "Fresh scene",
+      "title": "Pick {n} steps for your plan",
+      "count": "{n} of {max}"
+    },
+    "sceneOf": "Scene {n} of up to {max}",
+    "fresh": {
+      "eyebrow": "Fresh scene",
+      "title": "One more, somewhere new.",
+      "body": "The people and the problem are different; the thinking is similar. No hints this time."
+    },
+    "asks": {
+      "title": "Before you decide, you can ask",
+      "left": "{count, plural, =0 {No questions left} one {{n} question left} other {{n} questions left}}",
+      "closed": "Closed: you've decided"
+    },
+    "course": {
+      "title": "What do you do?",
+      "first": "What would you do first?",
+      "now": "Knowing this, what do you do?",
+      "lock": "This is my decision",
+      "lockNote": "Next comes the plan. You can't change the decision after this.",
+      "firstNote": "You'll choose the steps in a moment.",
+      "decided": "Your decision"
+    },
+    "why": {
+      "label": "Why this?",
+      "hint": "One or two sentences. What would change your mind?"
+    },
+    "turn": "Something has changed",
+    "notReady": "Choose {n} steps and say why.",
+    "next": "Continue",
+    "send": "Send answer",
+    "tryAgain": "Try again",
+    "hints": {
+      "eyebrow": "With hints",
+      "title": "This is where it got hard",
+      "body": "That is what this part was looking for. Now see what help does: read a hint, then change your answer to this scene.",
+      "again": "Not there yet. One more hint",
+      "reading": "Your hints",
+      "first": "Show me the first hint",
+      "next": "Show hint {n}",
+      "model": "Show a strong answer",
+      "on": "Go to the fresh scene",
+      "kind": {
+        "1": "A question to think about",
+        "2": "What is missing",
+        "3": "A short lesson",
+        "4": "A strong answer"
+      },
+      "modelNote": "Not the only good answer, but one that holds up against the facts."
+    },
+    "stop": "Stop this part",
+    "stopSure": "Finish the assessment here?",
+    "stopYes": "Yes, finish",
+    "stopNo": "No, go on",
+    "error": "That didn't go through. Check your connection and try again.",
+    "outcome": {
+      "ladder": "{name}: four steps, each adding something that makes the decision harder",
+      "step": "Step {n}",
+      "state": {
+        "own": "Without help",
+        "help": "With hints",
+        "hard": "Got hard here",
+        "none": "Not reached"
+      },
+      "limits": "The hardest level seen today, in {n} simulated scenes. Not a limit, and not a forecast of performance or promotion.",
+      "limitsOne": "The hardest level seen today, in one simulated scene. Not a limit, and not a forecast of performance or promotion.",
+      "employer": {
+        "handled": "Handled step {step} of 4 without help ({n, plural, one {{passed} of {seen} scene passed} other {{passed} of {seen} scenes passed}}).",
+        "handledNone": "Did not pass a full scene without help in this part.",
+        "hard": "It got hard at step {step}, when {levers}.",
+        "noBreak": "Nothing got too hard before the scenes ran out, so the hardest step for this person was not found.",
+        "missing": "What was missing: {moves}.",
+        "gain": {
+          "clear": "{hints, plural, one {One hint was enough} other {{n} hints were enough}} to solve it, and the next scene, somewhere new and without hints, went well too. The help carried over.",
+          "partial": "Hints helped with one of the two: the scene they were given for, or the new scene that followed.",
+          "not_yet": "Hints did not change the result today, and neither did the new scene that followed."
+        },
+        "quoteFrom": "Why they chose this, in “{title}”",
+        "onboardingTitle": "For the first 90 days:",
+        "onboarding": "on their first few decisions like the one that got hard, pair them with someone experienced, and practise {move}.",
+        "onboardingOpen": "give them a hard decision early, with someone to talk it through."
+      },
+      "person": {
+        "handled": "You handled step {step} of 4 without help ({n, plural, one {{passed} of {seen} scene passed} other {{passed} of {seen} scenes passed}}).",
+        "handledNone": "You didn't pass a full scene without help in this part. The first step is already demanding.",
+        "hard": "It got hard at step {step}, when {levers}.",
+        "noBreak": "Nothing got too hard before the scenes ran out, so your hardest step wasn't found.",
+        "missing": "What was missing: {moves}.",
+        "gain": {
+          "clear": "{hints, plural, one {One hint was enough} other {{n} hints were enough}} to solve it, and the next scene, somewhere new and without hints, went well too. The help carried over.",
+          "partial": "Hints helped with one of the two: the scene they were given for, or the new scene that followed.",
+          "not_yet": "Hints didn't change the result today. That tells you where to practise, not what you can't do."
+        },
+        "quoteFrom": "Why you chose this, in “{title}”"
+      }
     }
   }
 }

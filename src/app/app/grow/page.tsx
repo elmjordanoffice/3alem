@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, BookOpenText, Check, ClipboardList, Lightbulb, LineChart, Lock, MessagesSquare, Moon, Pencil, RotateCcw } from "lucide-react";
+import { ArrowRight, BookOpenText, Check, ClipboardList, Lightbulb, LineChart, Lock, MessagesSquare, Moon, Pencil, RotateCcw, TrendingUp } from "lucide-react";
 import { requireViewer } from "@/lib/auth/session";
 import { growSessions } from "@/lib/grow/profile";
 import { experiments, growState } from "@/lib/grow/quick";
@@ -212,6 +212,7 @@ export default async function GrowHome() {
         <h2 id="deeper-h" className="text-xl text-text">{t("deeper.title")}</h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           <DeeperLink href="/app/grow/ideas" icon={Lightbulb} tile="tile-blue" title={t("deeper.ideas.title")} body={t("deeper.ideas.body")} />
+          <DeeperLink href="/app/grow/stretch" icon={TrendingUp} tile="tile-coral" title={t("deeper.stretch.title")} body={t("deeper.stretch.body")} />
           <DeeperLink href="/app/grow/coach" icon={MessagesSquare} tile="tile-violet" title={t("deeper.coach.title")} body={t("deeper.coach.body")} />
           <DeeperLink href="/app/grow/practice" icon={BookOpenText} tile="tile-teal" title={t("deeper.case.title")} body={t("deeper.case.body")} />
           {inProgress ? (

@@ -47,13 +47,13 @@ export default async function GrowProfilePage() {
     <PageContainer className="max-w-6xl">
       <HireReport content={{ ...content, candidate: { name: viewer.user.name } }} audience="candidate" actions={<ShareProfile />} />
       {content.narrative.plan?.length ? (
-        <div className="mt-12 lg:ps-[13.5rem]">
+        <div className="mt-12 lg:ps-[17.5rem]">
           <GrowPlan plan={content.narrative.plan} />
         </div>
       ) : null}
       {/* Personal results only: the phone app teaches the skills they point to (never shown for Hire). */}
       {content.kind !== "HIRE" ? (
-        <div className="mt-12 lg:ps-[13.5rem]">
+        <div className="mt-12 lg:ps-[17.5rem]">
           <PhonePlan skills={planFromReport(content)} />
         </div>
       ) : null}

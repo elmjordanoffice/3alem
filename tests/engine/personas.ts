@@ -6,7 +6,7 @@ import {
   estimateDomain,
   estimateSkill,
   recordItem,
-  recordWorkStyle,
+  recordBalance,
   reviewHypotheses,
   selectNextTarget,
   shouldStop,
@@ -44,8 +44,6 @@ export interface Persona {
   overrides?: Record<string, number>;
   /** Sub-skills that drop under time pressure. */
   weakUnderPressure?: string[];
-  /** Work-style leaning per style: probability of choosing pole b. */
-  styles?: Record<string, number>;
 }
 
 const D = (base: number, over: Partial<Record<string, number>> = {}) =>
@@ -164,10 +162,11 @@ export function simulate(p: Persona, roleInput: RoleProfileInput = DEFAULT_ROLE,
     const item = { itemId, type: target.itemType, difficulty: target.difficulty, timed: target.timed };
 
     if (target.itemType === "FORCED_CHOICE_WORK_STYLE") {
-      const picks = ["workstyle.risk", "workstyle.pace", "workstyle.focus", "workstyle.mode"].flatMap((style) =>
-        [0, 1].map(() => ({ style, pole: (r() < (p.styles?.[style] ?? 0.5) ? "b" : "a") as "a" | "b" })),
+      const pairs = target.balanceSet === "people" ? (["control", "candour"] as const) : (["decide", "detail"] as const);
+      model = recordBalance(
+        model,
+        pairs.flatMap((pair) => [1, 2, 4, 5].map((right) => ({ id: `${pair}${right}`, pair, right, chosen: 1 + Math.floor(r() * 5) }))),
       );
-      model = recordWorkStyle(model, picks);
     } else {
       const score = (key: string) => {
         const t = truth[key] ?? 3;

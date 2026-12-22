@@ -7,9 +7,9 @@ import type { AccountAnalysis, ClaimRole, DetailKind, Metric, MetricUnit } from 
  */
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-/** Arabic-Indic digits to Latin, one character for one, so offsets still line up. */
+/** Arabic-Indic digits and their separators to Latin, one character for one, so offsets still line up. */
 export function latinDigits(s: string): string {
-  return s.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+  return s.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d))).replace(/٬/g, ",").replace(/٫/g, ".").replace(/٪/g, "%");
 }
 
 const CURRENCY_WORDS: [RegExp, string][] = [

@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { candidateContext, startSession, beginAssessment, submitResponse, roleplayTurn, acknowledgeChapter, pauseSession, resumeSession, recordFeedback, completeSession } from "./session";
+import { candidateContext, startSession, beginAssessment, submitResponse, roleplayTurn, acknowledgeChapter, pauseSession, resumeSession, recordFeedback, completeSession, stretchStep } from "./session";
 import { candidateView, type CandidateView } from "./candidate-state";
 import { saveFairnessResponse } from "@/lib/fairness";
 
@@ -65,6 +65,12 @@ export const candidate = {
   async submit(token: string, input: unknown): Promise<{ ok: boolean; error?: string; view: CandidateView }> {
     const p = submitSchema.parse(input);
     const res = await submitResponse(await sessionIdFor(token), p);
+    return { ok: res.ok, error: res.ok ? undefined : res.error, view: await candidateView(token) };
+  },
+
+  /** One step on the stretch ladder: ask, choose, answer, open a hint (D-088). */
+  async stretch(token: string, input: unknown): Promise<{ ok: boolean; error?: string; view: CandidateView }> {
+    const res = await stretchStep(await sessionIdFor(token), input);
     return { ok: res.ok, error: res.ok ? undefined : res.error, view: await candidateView(token) };
   },
 

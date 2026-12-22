@@ -84,6 +84,7 @@ export async function answerContext(viewer: Viewer, sessionId: string, scoreId: 
         });
         break;
       case "forced_choice":
+      case "how_much":
         parts = [];
         break;
     }

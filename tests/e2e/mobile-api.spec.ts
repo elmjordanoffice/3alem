@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
+import type { StretchView } from "@/lib/stretch/view";
 import { freshInvitation } from "./db";
 
 /**
@@ -36,6 +37,8 @@ function answerFor(v: View) {
       return { kind: "chain", choices: t.chain.rounds.map((r: { id: string; options: { id: string }[] }) => ({ roundId: r.id, optionId: r.options[0]!.id, reason: TEXT })) };
     case "forced_choice":
       return { kind: "forced_choice", picks: Object.fromEntries(t.forcedChoice.pairs.map((p: { id: string }) => [p.id, "a"])) };
+    case "how_much":
+      return { kind: "how_much", picks: Object.fromEntries(t.howMuch.situations.map((s: { id: string }) => [s.id, 2])) };
     case "roleplay":
       return { kind: "roleplay", transcript: [{ from: "stakeholder", text: t.roleplay.openingLine }, { from: "candidate", text: TEXT }] };
     default:
@@ -76,7 +79,8 @@ test("the mobile API runs a full assessment from invitation to completion", asyn
   view = (await post(request, token, { action: "begin" })).view;
 
   const seen = new Set<string>();
-  for (let step = 0; step < 120 && view.view !== "complete"; step++) {
+  const ladder = new Set<string>();
+  for (let step = 0; step < 160 && view.view !== "complete"; step++) {
     if (view.view === "transition") {
       view = (await post(request, token, { action: "continue" })).view;
       continue;
@@ -84,6 +88,25 @@ test("the mobile API runs a full assessment from invitation to completion", asyn
     if (view.view === "preparing") {
       await new Promise((r) => setTimeout(r, 800));
       view = (await post(request, token, { action: "refresh" })).view;
+      continue;
+    }
+    // The last part: scenes that get harder, then hints. Always the first options, so it breaks sooner or later.
+    if (view.view === "stretch") {
+      const s = (view as unknown as { stretch: StretchView }).stretch;
+      ladder.add(s.step);
+      const act = async (action: Record<string, unknown>) => {
+        const res = await post(request, token, { action: "stretch", move: action, ms: 20_000 });
+        expect(res.ok, `${action.do}: ${res.error}`).toBe(true);
+        return res.view as View;
+      };
+      if (!("scene" in s)) view = await act({ do: "begin" });
+      else if (s.step === "hints" && !s.canTry) view = await act(s.hints.length < 4 ? { do: "hint", caseId: s.scene.caseId, n: s.hints.length + 1 } : { do: "on", caseId: s.scene.caseId });
+      else if (s.scene.course) view = await act({ do: "answer", caseId: s.scene.caseId, at: s.at, steps: s.scene.steps.slice(0, 3).map((x) => x.id), why: TEXT });
+      else {
+        // The steps would give the decision away, so they aren't sent yet.
+        expect(s.scene.steps).toEqual([]);
+        view = await act({ do: "course", caseId: s.scene.caseId, id: s.scene.courses[0]!.id });
+      }
       continue;
     }
     expect(view.view).toBe("item");

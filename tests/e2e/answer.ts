@@ -70,6 +70,37 @@ export async function answerCurrent(page: Page) {
   }
 }
 
+/**
+ * The last part, where the scenes get harder: ask, decide, plan, and read hints
+ * when it breaks. Always takes the first options, so it breaks sooner or later.
+ */
+export async function climbLadder(page: Page) {
+  const main = page.locator("main");
+  const press = (name: string | RegExp) => main.getByRole("button", { name });
+  for (let step = 0; step < 80; step++) {
+    // One move at a time: wait for the last one to land.
+    await expect(main.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
+    await page.waitForLoadState("networkidle");
+    if (await press("Start").isVisible()) await press("Start").click();
+    else if (await press(/^(Show me the first hint|Show hint \d|Show a strong answer|Go to the fresh scene)$/).isVisible()) await press(/^(Show me the first hint|Show hint \d|Show a strong answer|Go to the fresh scene)$/).click();
+    else if (await main.locator('input[name^="steps-"]').count()) {
+      const boxes = main.locator('label:has(input[name^="steps-"])');
+      for (let i = 0; i < 7 && (await main.locator('input[name^="steps-"]:checked').count()) < 3; i++) if (!(await boxes.nth(i).locator("input").isChecked())) await boxes.nth(i).click();
+      await main.locator("textarea").fill(ANSWER);
+      await press(/^(Send answer|Try again)$/).click();
+    } else if (await main.locator('input[name^="course-"]').count()) {
+      const ask = main.locator('section[aria-labelledby="asks-h"] li button:enabled').first();
+      if (await ask.count()) {
+        await ask.click();
+        await page.waitForTimeout(150);
+        continue;
+      }
+      await main.locator('label:has(input[name^="course-"])').first().click();
+      await press(/^(This is my decision|Continue)$/).click();
+    } else return;
+    await page.waitForTimeout(250);
+  }
+}
 
 /** Answer every scene until the completion heading appears. */
 /** Runs a session to the end; returns how long each answer took to move to the next screen (ms). */
@@ -83,6 +114,10 @@ export async function runSession(page: Page, doneHeading: RegExp): Promise<numbe
     if ((await startChapter.isVisible()) && (await startChapter.isEnabled())) {
       await startChapter.click();
       await expect(startChapter).toBeHidden({ timeout: 20_000 });
+      continue;
+    }
+    if (await page.locator("#stretch-title").or(page.getByRole("heading", { name: "Now it gets harder, on purpose" })).first().isVisible()) {
+      await climbLadder(page);
       continue;
     }
     const label = await page.locator("#task-label").textContent({ timeout: 15_000 });
@@ -99,6 +134,7 @@ export async function runSession(page: Page, doneHeading: RegExp): Promise<numbe
         async () => {
           if (await page.getByRole("heading", { name: doneHeading }).isVisible()) return "done";
           if (await page.getByRole("button", { name: /^Start chapter \d/ }).isVisible()) return "transition";
+          if (await page.getByRole("heading", { name: "Now it gets harder, on purpose" }).isVisible()) return "ladder";
           const h = await page.locator("h1").first().textContent().catch(() => "");
           const l = await page.locator("#task-label").textContent({ timeout: 500 }).catch(() => "");
           return `${h}|${l}`;

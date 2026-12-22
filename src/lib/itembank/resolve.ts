@@ -13,7 +13,7 @@ import { SETTINGS, fitsWorld, jobFit } from "./settings";
  * forbidden, so a skill never goes unmeasured because of the story.
  */
 export function resolveBankItem(
-  target: Pick<Target, "skills" | "itemType" | "difficulty" | "timed">,
+  target: Pick<Target, "skills" | "itemType" | "difficulty" | "timed" | "balanceSet">,
   opts: { usedIds: Set<string>; roleFamily?: string | null; worldId?: string | null; bank?: BankItem[] },
 ): BankItem | null {
   const bank = opts.bank ?? BANK;
@@ -23,6 +23,7 @@ export function resolveBankItem(
     if (opts.usedIds.has(item.id)) continue;
     if (item.type === "FORCED_CHOICE_WORK_STYLE" && target.itemType !== "FORCED_CHOICE_WORK_STYLE") continue;
     if (target.itemType === "FORCED_CHOICE_WORK_STYLE" && item.type !== "FORCED_CHOICE_WORK_STYLE") continue;
+    if (target.balanceSet && !item.id.endsWith(target.balanceSet)) continue;
     if (item.type === "TECHNICAL_TASK" && opts.roleFamily && item.roleFamilies.length && !item.roleFamilies.includes(opts.roleFamily)) {
       // A technical task from another profession is never a fair work sample.
       continue;

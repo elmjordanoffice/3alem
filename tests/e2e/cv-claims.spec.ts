@@ -97,10 +97,17 @@ test("a candidate who adds a CV is first asked about their own work, and the rep
   await context.clearCookies();
   await signIn(page, "orgadmin@aalim.dev");
   await page.goto(`/app/reports/${session.id}`);
-  const section = page.getByRole("region", { name: "What the CV says" });
+  const section = page.getByRole("region", { name: "Does the CV hold up?" });
   await expect(section).toBeVisible();
+  await section.getByRole("button", { name: /^(Show|See) / }).click();
   await expect(section).toContainText(/They never judge honesty/);
   await expect(section).toContainText("Reduced order fulfilment time by 30%");
   await expect(section).toContainText(/Can be confirmed with a document/);
   await expect(section).not.toContainText(/\b(lied|false|dishonest|fabricat)/i);
+
+  // The last part of the session, the ladder, answers how far they can be pushed. Never as a limit or a promise.
+  const ladder = page.getByRole("region", { name: "How far can you push them?" });
+  await expect(ladder).toContainText("Step 4");
+  await expect(ladder).toContainText(/Not a limit, and not a forecast/);
+  await expect(ladder).not.toContainText(/\b(ceiling|high potential|low potential|aptitude|fast learner|slow learner)\b/i);
 });

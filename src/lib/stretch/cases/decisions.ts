@@ -1,0 +1,553 @@
+import type { StretchCase } from "../types";
+
+/**
+ * Ladder 1: hard decisions. In every scene all four courses are what a good
+ * manager would do if one hidden fact were true. The scene leans towards a
+ * wrong one, and only the answers to the questions say which fact is real.
+ */
+export const CASES: StretchCase[] = [
+  {
+    id: "d2a",
+    ladder: "decisions",
+    rung: 2,
+    form: "a",
+    title: { en: "Four hours without water", ar: "أربع ساعات بلا ماء" },
+    place: { en: "A beach hotel", ar: "فندق على البحر" },
+    scene: [
+      {
+        en: "You manage a hotel with 110 rooms, all taken this week. The main water valve is leaking. Issa, the plumber, can change it at any hour from tonight, at the same price. It takes him four hours, and until he has finished there is no water anywhere in the hotel.",
+        ar: "تدير فندقًا فيه 110 غرف، كلها مشغولة هذا الأسبوع. صمام المياه الرئيسي يسرّب، ويستطيع السبّاك عيسى أن يغيّره في أي ساعة ابتداءً من الليلة بالسعر نفسه. يحتاج إلى أربع ساعات، ولن يكون في الفندق كله ماء حتى ينتهي.",
+      },
+      {
+        en: "“Not at midday, please,” says Dana at reception. “That's when people come in from the beach and want a shower, and when the rooms are cleaned.” A dinner for eighty guests is booked for tonight. On Sunday half of the rooms become free.",
+        ar: "تقول دانة من الاستقبال: «أرجوك، ليس عند الظهر. في هذا الوقت يعود الناس من الشاطئ ويريدون الاستحمام، وتُنظَّف الغرف». وهناك عشاء محجوز الليلة لثمانين ضيفًا. ويوم الأحد تفرغ نصف الغرف.",
+      },
+      {
+        en: "It is Monday. Issa needs your answer by 6 pm.",
+        ar: "اليوم هو الاثنين، ويحتاج عيسى إلى جوابك قبل السادسة مساءً.",
+      },
+    ],
+    asks: [
+      { id: "dinner", q: { en: "When does tonight's dinner end?", ar: "متى ينتهي عشاء الليلة؟" }, a: { en: "At eleven. By midnight the kitchen is clean and closed.", ar: "في الحادية عشرة، ويُنظَّف المطبخ ويُغلق قبل منتصف الليل." } },
+      { id: "rooms", q: { en: "Could the rooms be cleaned at another time?", ar: "هل يمكن تنظيف الغرف في وقت آخر؟" }, a: { en: "Yes, if housekeeping knows the evening before.", ar: "نعم، إن عرف فريق التنظيف بذلك في الليلة السابقة." } },
+      { id: "hold", q: { en: "How long will the old valve hold?", ar: "كم سيصمد الصمام القديم؟" }, a: { en: "Until morning, Issa thinks, but not much longer. If it breaks, the hotel is dry for a whole day.", ar: "حتى الصباح في تقدير عيسى، لا أكثر من ذلك بكثير. وإن انكسر بقي الفندق بلا ماء يومًا كاملًا." }, decisive: true },
+      { id: "who", q: { en: "Who is staying with us this week?", ar: "من يقيم لدينا هذا الأسبوع؟" }, a: { en: "Families, mostly. Nobody is up before six.", ar: "عائلات في معظمهم، ولا يستيقظ أحد قبل السادسة." } },
+      { id: "longer", q: { en: "Could the repair take longer than four hours?", ar: "هل يمكن أن يستغرق الإصلاح أكثر من أربع ساعات؟" }, a: { en: "Not much. Issa changed the same valve next door in three and a half.", ar: "ليس كثيرًا. غيّر عيسى الصمام نفسه في المبنى المجاور في ثلاث ساعات ونصف." } },
+    ],
+    courses: [
+      { id: "tonight", text: { en: "Tonight, from 1 to 5 am, while everyone is asleep.", ar: "الليلة من الواحدة إلى الخامسة فجرًا، والجميع نائمون." }, right: true, why: { en: "The valve may only last until morning. This is the one plan that comes before it breaks.", ar: "قد لا يصمد الصمام إلا حتى الصباح، وهذه الخطة وحدها تسبق انكساره." } },
+      { id: "notice", text: { en: "Tomorrow night, from 1 to 5 am, with a full day's notice to the guests.", ar: "ليلة الغد من الواحدة إلى الخامسة فجرًا، بعد إبلاغ النزلاء بيوم كامل." }, why: { en: "The hour is good and the notice is fair. But the valve would have to last a full day longer than Issa expects.", ar: "الساعة مناسبة والإبلاغ المسبق منصف، لكن على الصمام أن يصمد يومًا كاملًا أكثر مما يتوقع عيسى." } },
+      { id: "midday", text: { en: "Tomorrow, from 11 am to 3 pm, with the rooms cleaned at another time.", ar: "غدًا من الحادية عشرة إلى الثالثة عصرًا، مع تنظيف الغرف في وقت آخر." }, why: { en: "The rooms could be cleaned at another time. But the valve may break in the morning, and then the hotel is dry all day.", ar: "يمكن تنظيف الغرف في وقت آخر، لكن الصمام قد ينكسر في الصباح فيبقى الفندق بلا ماء طوال اليوم." } },
+      { id: "sunday", text: { en: "Sunday, from 1 to 5 am, when half of the rooms are free.", ar: "الأحد من الواحدة إلى الخامسة فجرًا، ونصف الغرف فارغة." }, why: { en: "Half of the guests would notice nothing. But Sunday is six days away, and the valve may not last two.", ar: "لن يلاحظ نصف النزلاء شيئًا، لكن الأحد بعد ستة أيام، والصمام قد لا يصمد يومين." } },
+    ],
+    steps: [
+      { id: "order", text: { en: "Give housekeeping new hours for tomorrow.", ar: "حدد لفريق التنظيف ساعات عمل جديدة ليوم غد." }, why: { en: "At five the water is back. The rooms can be cleaned at the usual time.", ar: "يعود الماء في الخامسة، ويمكن تنظيف الغرف في الوقت المعتاد." } },
+      { id: "kitchen", text: { en: "Agree with the kitchen when its washing-up must be done.", ar: "اتفق مع المطبخ على موعد الانتهاء من غسل الصحون." }, move: "knock", why: { en: "Eighty guests leave a lot of dishes, and at one o'clock the taps stop.", ar: "يترك ثمانون ضيفًا صحونًا كثيرة، وفي الواحدة ينقطع الماء." } },
+      { id: "dana", text: { en: "Make Dana the one person who answers guests' questions tomorrow.", ar: "اجعل دانة وحدها مسؤولة عن أسئلة النزلاء غدًا." }, why: { en: "The questions come tonight, between one and five. Tomorrow there is water again.", ar: "ستأتي الأسئلة الليلة بين الواحدة والخامسة. أما غدًا فالماء موجود." } },
+      { id: "door", text: { en: "Put a notice under every door this evening.", ar: "ضع إشعارًا تحت كل باب هذا المساء." }, move: "voice", why: { en: "Anyone who gets up at three and finds no water should know why, and when it comes back.", ar: "من يستيقظ في الثالثة ولا يجد ماء ينبغي أن يعرف السبب وموعد عودته." } },
+      { id: "early", text: { en: "Agree with Issa who shuts off the water if the valve goes early.", ar: "اتفق مع عيسى على من يغلق الماء إن انكسر الصمام قبل الموعد." }, move: "fallback", why: { en: "“Until morning” is his guess, not a promise. Someone must know what to do at midnight.", ar: "«حتى الصباح» تقدير منه لا وعد، ولا بد من شخص يعرف ما يفعله عند منتصف الليل." } },
+      { id: "prices", text: { en: "Get prices from two other plumbers before you say yes.", ar: "اطلب عروض أسعار من سبّاكَين آخرَين قبل أن توافق." }, why: { en: "Usually wise. But offers take days, and this valve may only last until morning.", ar: "خطوة حكيمة عادةً، لكن العروض تحتاج إلى أيام، والصمام قد لا يصمد إلا حتى الصباح." } },
+      { id: "pool", text: { en: "Put up signs that lead guests to the showers by the pool.", ar: "ضع لافتات ترشد النزلاء إلى الدشّات بجوار المسبح." }, why: { en: "There is no water anywhere in the hotel, so the pool showers are dry too.", ar: "لا ماء في الفندق كله، فدشّات المسبح جافة أيضًا." } },
+    ],
+  },
+  {
+    id: "d2b",
+    ladder: "decisions",
+    rung: 2,
+    form: "b",
+    title: { en: "Open until midnight?", ar: "هل نفتح حتى منتصف الليل؟" },
+    place: { en: "A university library", ar: "مكتبة جامعية" },
+    scene: [
+      {
+        en: "You run a university library, open from 8 am to 9 pm, Sunday to Thursday. Exams start in three weeks. You have money for 45 extra hours before then, and the dean has left the choice to you.",
+        ar: "تدير مكتبة جامعية تفتح من الثامنة صباحًا إلى التاسعة مساءً، من الأحد إلى الخميس. تبدأ الامتحانات بعد ثلاثة أسابيع، ولديك ميزانية لـ45 ساعة إضافية قبلها، وقد ترك العميد القرار لك.",
+      },
+      {
+        en: "Four hundred students have signed a request for longer hours, and most of them wrote “until midnight” next to their names. Farid, your deputy, would open at six in the morning. Rania at the desk would open at the weekend, as you did on one Friday last year.",
+        ar: "وقّع أربعمئة طالب وطالبة طلبًا لتمديد ساعات العمل، وكتب معظمهم بجوار أسمائهم «حتى منتصف الليل». أما نائبك فريد فيفضّل الفتح في السادسة صباحًا، وتقترح رانيا من مكتب الاستقبال الفتح في نهاية الأسبوع، كما فعلتم في يوم جمعة واحد العام الماضي.",
+      },
+      {
+        en: "It is Wednesday. The staff rota for the three weeks goes out at 4 pm today.",
+        ar: "اليوم هو الأربعاء، ويصدر جدول عمل الموظفين للأسابيع الثلاثة اليوم في الرابعة عصرًا.",
+      },
+    ],
+    asks: [
+      { id: "week", q: { en: "In which of the three weeks is the library fullest?", ar: "في أي من الأسابيع الثلاثة تمتلئ المكتبة أكثر؟" }, a: { en: "They are all the same. It is busy from the day the exam timetable comes out.", ar: "لا فرق بينها. يبدأ الازدحام من يوم صدور جدول الامتحانات." } },
+      { id: "live", q: { en: "Where do the students who signed live?", ar: "أين يسكن الطلاب الذين وقّعوا؟" }, a: { en: "About thirty in the dormitory. The rest live in town and come by campus bus. It runs from 7:30 am to 9:15 pm, seven days a week.", ar: "نحو ثلاثين في السكن الجامعي، والباقون في المدينة ويأتون بحافلة الجامعة. تعمل الحافلة من 7:30 صباحًا إلى 9:15 مساءً، طوال أيام الأسبوع." }, decisive: true },
+      { id: "friday", q: { en: "How did the open Friday go last year?", ar: "كيف كان يوم الجمعة الذي فتحتم فيه العام الماضي؟" }, a: { en: "Quiet. It was in the middle of the holidays.", ar: "هادئًا، فقد كان في منتصف الإجازة." } },
+      { id: "door", q: { en: "Who is at the door when you open at 8?", ar: "من يقف عند الباب حين تفتحون في الثامنة؟" }, a: { en: "Four or five people. The hall fills up at about ten.", ar: "أربعة أو خمسة، وتمتلئ القاعة نحو العاشرة." } },
+      { id: "staff", q: { en: "Which extra hours would the staff accept?", ar: "أي ساعات إضافية يقبلها الموظفون؟" }, a: { en: "Any of them, as long as they know today.", ar: "أي ساعات، ما داموا يعرفونها اليوم." } },
+    ],
+    courses: [
+      { id: "midnight", text: { en: "Until midnight from Sunday to Thursday, for all three weeks.", ar: "حتى منتصف الليل من الأحد إلى الخميس، طوال الأسابيع الثلاثة." }, why: { en: "Nearly everyone who signed leaves with the last bus at 9:15. You would stay open for the thirty from the dormitory.", ar: "يغادر معظم من وقّعوا مع آخر حافلة في 9:15، فتبقى المكتبة مفتوحة لثلاثين من سكان السكن." } },
+      { id: "weekend", text: { en: "Friday from 2 to 8 pm and Saturday from 9 am to 6 pm.", ar: "الجمعة من 2 إلى 8 مساءً، والسبت من 9 صباحًا إلى 6 مساءً." }, right: true, why: { en: "The bus runs on those days too, so all 400 can come and get home. The other plans add hours before or after the bus.", ar: "تعمل الحافلة في هذين اليومين أيضًا، فيستطيع الـ400 الحضور والعودة. أما الخطط الأخرى فتضيف ساعات قبل الحافلة أو بعدها." } },
+      { id: "six", text: { en: "From 6 am to 10 pm instead of 8 am to 9 pm, Sunday to Thursday.", ar: "من 6 صباحًا إلى 10 مساءً بدلًا من 8 إلى 9، من الأحد إلى الخميس." }, why: { en: "The first bus comes at 7:30 am and the last one leaves at 9:15 pm. Most of the new hours fall outside that.", ar: "تصل أول حافلة في 7:30 صباحًا وتغادر الأخيرة في 9:15 مساءً، ومعظم الساعات الجديدة خارج ذلك." } },
+      { id: "last", text: { en: "Two normal weeks, then until midnight every day, with Friday and Saturday from 9 am.", ar: "أسبوعان معتادان، ثم حتى منتصف الليل كل يوم، مع فتح الجمعة والسبت من 9 صباحًا." }, why: { en: "Friday and Saturday are a good idea. But nearly half of the 45 hours come after the last bus at 9:15 pm, when most of the 400 have gone home.", ar: "فتح الجمعة والسبت فكرة جيدة، لكن نحو نصف الساعات الـ45 يقع بعد آخر حافلة في 9:15 مساءً، حين يكون معظم الـ400 قد عادوا إلى بيوتهم." } },
+    ],
+    steps: [
+      { id: "dean", text: { en: "Get the dean's approval before the rota goes out.", ar: "احصل على موافقة العميد قبل صدور الجدول." }, why: { en: "The dean has left this to you, and the rota goes out at 4 pm.", ar: "ترك العميد القرار لك، والجدول يصدر في الرابعة عصرًا." } },
+      { id: "send", text: { en: "Send the new hours to everyone who signed.", ar: "أرسل الساعات الجديدة إلى كل من وقّع." }, move: "voice", why: { en: "They asked for something else. They should hear from you what they get, and why.", ar: "طلبوا شيئًا آخر، والأولى أن يعرفوا منك ما الذي تقرر ولماذا." } },
+      { id: "dorm", text: { en: "Put the new hours up in the dormitory tonight.", ar: "علّق الساعات الجديدة في السكن الجامعي الليلة." }, why: { en: "Only thirty of the 400 live there. The others would not see it.", ar: "لا يسكن هناك سوى ثلاثين من الـ400، ولن يراها الآخرون." } },
+      { id: "report", text: { en: "Collect the numbers and look at them together after the exams.", ar: "اجمع الأرقام وراجعوها معًا بعد الامتحانات." }, why: { en: "By then the 45 hours are gone, and nothing can be changed.", ar: "عندها تكون الساعات الـ45 قد انتهت، ولا يمكن تغيير شيء." } },
+      { id: "keys", text: { en: "Write next to every extra shift who opens and who locks up.", ar: "اكتب بجانب كل وردية إضافية من يفتح ومن يغلق." }, move: "owner", why: { en: "These are hours when nobody else is in the building. Without a name, the door stays closed.", ar: "في هذه الساعات لا يوجد أحد غيرهم في المبنى. ودون اسم مكتوب يبقى الباب مغلقًا." } },
+      { id: "guard", text: { en: "Book a guard for the readers who leave late at night.", ar: "احجز حارسًا لمن يغادرون المكتبة في وقت متأخر من الليل." }, why: { en: "Kind if you closed at midnight. With these hours nobody leaves later than today.", ar: "لفتة طيبة لو أغلقتم عند منتصف الليل، لكن لن يغادر أحد متأخرًا عن المعتاد." } },
+      { id: "count", text: { en: "Count the readers on the first extra days.", ar: "احصِ الحاضرين في أول الأيام الإضافية." }, move: "fallback", why: { en: "If few people come, you still have more than half of the hours to use differently.", ar: "إن حضر القليل فما زال لديك أكثر من نصف الساعات لتستخدمه بطريقة أخرى." } },
+    ],
+  },
+  {
+    id: "d2t",
+    ladder: "decisions",
+    rung: 2,
+    form: "t",
+    title: { en: "Flour for twelve weeks", ar: "دقيق يكفي 12 أسبوعًا" },
+    place: { en: "A bakery chain", ar: "سلسلة مخابز" },
+    scene: [
+      {
+        en: "You buy flour for a chain of nine bakeries in Jeddah, and you sign the orders yourself. It is Monday, 15 June. The flour you have lasts until Thursday.",
+        ar: "تشتري الدقيق لسلسلة من تسعة مخابز في جدة، وتوقّع الطلبيات بنفسك. اليوم هو الاثنين 15 يونيو، والدقيق الموجود يكفي حتى الخميس.",
+      },
+      {
+        en: "Walid, who sells you flour, has a summer offer: twelve weeks' flour at 15% off in one delivery, or at 10% off in three. Small orders stay at the normal price, which goes up by 5% next week. “Nobody will give you this again,” he says. His offer ends at 5 pm today.",
+        ar: "لدى وليد، الذي يبيعك الدقيق، عرض صيفي: ما يكفي 12 أسبوعًا بخصم 15% في دفعة واحدة، أو بخصم 10% على ثلاث دفعات. أما الطلبيات الصغيرة فبالسعر المعتاد، وسيرتفع 5% الأسبوع القادم. يقول: «لن يعطيك أحد هذا مرة أخرى». ينتهي عرضه اليوم في الخامسة مساءً.",
+      },
+      {
+        en: "Your storeroom still holds boxes from an old shop. A new mill has opened near Riyadh. The nine managers are busy with the new central kitchen and say: “Take it.”",
+        ar: "ما زالت في مستودعك صناديق من متجر قديم. وقد افتُتحت مطحنة جديدة قرب الرياض. أما مديرو المخابز التسعة فمشغولون بالمطبخ المركزي الجديد، ويقولون: «خذ العرض».",
+      },
+    ],
+    asks: [
+      { id: "room", q: { en: "How much flour fits into the storeroom?", ar: "كم يتسع المستودع من الدقيق؟" }, a: { en: "Enough for five weeks. That is with the old boxes already gone.", ar: "ما يكفي خمسة أسابيع، وذلك بعد إخراج الصناديق القديمة." }, decisive: true },
+      { id: "keep", q: { en: "How long does flour keep there?", ar: "كم يبقى الدقيق صالحًا فيه؟" }, a: { en: "Eight months at least. The room is dry and cooled.", ar: "ثمانية أشهر على الأقل، فالمستودع جاف ومبرّد." } },
+      { id: "mill", q: { en: "What does the new mill charge?", ar: "كم تطلب المطحنة الجديدة؟" }, a: { en: "About 3% more than Walid's normal price.", ar: "أكثر من سعر وليد المعتاد بنحو 3%." } },
+      { id: "summer", q: { en: "What are the bakeries planning for the summer?", ar: "ما خطط المخابز لهذا الصيف؟" }, a: { en: "The cakes move to the central kitchen in October. The bread stays, and bread takes nearly all the flour.", ar: "تنتقل الحلويات إلى المطبخ المركزي في أكتوبر. أما الخبز فيبقى، وهو يستهلك معظم الدقيق." } },
+      { id: "pay", q: { en: "Can we pay for twelve weeks at once?", ar: "هل يمكننا دفع ثمن 12 أسبوعًا مرة واحدة؟" }, a: { en: "Yes, from the account, without borrowing.", ar: "نعم، من الحساب ودون اقتراض." } },
+    ],
+    courses: [
+      { id: "one", text: { en: "Twelve weeks' flour in one delivery, at 15% off.", ar: "ما يكفي 12 أسبوعًا دفعة واحدة بخصم 15%." }, why: { en: "It is the best price, but the storeroom takes five weeks' flour. The other seven would stand outside in June.", ar: "هذا أفضل سعر، لكن المستودع لا يتسع إلا لدقيق خمسة أسابيع. وسيبقى الباقي في الخارج في حر يونيو." } },
+      { id: "six", text: { en: "Six weeks' flour in one delivery, at the normal price.", ar: "ما يكفي ستة أسابيع دفعة واحدة بالسعر المعتاد." }, why: { en: "It feels careful, but even six weeks don't fit into a room for five. And you would pay the full price for them.", ar: "يبدو خيارًا حذرًا، لكن دقيق ستة أسابيع لا يتسع له مستودع يكفي لخمسة، وستدفع ثمنه كاملًا." } },
+      { id: "three", text: { en: "Twelve weeks' flour in three deliveries, at 10% off.", ar: "ما يكفي 12 أسبوعًا على ثلاث دفعات بخصم 10%." }, right: true, why: { en: "Four weeks' flour fits each time, and the price stays 10% down while the normal one goes up.", ar: "يتسع المستودع لدقيق أربعة أسابيع في كل مرة، ويبقى الخصم 10% بينما يرتفع السعر المعتاد." } },
+      { id: "new", text: { en: "One week's flour from Walid, and the rest from the new mill.", ar: "ما يكفي أسبوعًا من وليد، والباقي من المطحنة الجديدة." }, why: { en: "The mill costs 3% more than Walid's normal price. His offer is 10% below it.", ar: "سعر المطحنة أعلى من سعر وليد المعتاد بنسبة 3%، أما عرضه فأقل منه بنسبة 10%." } },
+    ],
+    steps: [
+      { id: "busy", text: { en: "Ask the managers which summer weeks need the most flour.", ar: "اسأل المديرين أي أسابيع الصيف تحتاج إلى أكبر كمية من الدقيق." }, move: "knock", why: { en: "Each delivery has to last four weeks, and there is room for only one more. A busy week empties it early.", ar: "يجب أن تكفي كل دفعة أربعة أسابيع، والمستودع لا يتسع إلا لأسبوع إضافي. والأسبوع المزدحم يُفرغه مبكرًا." } },
+      { id: "boxes", text: { en: "Have the old boxes cleared out, so that a bigger delivery fits.", ar: "أخرِج الصناديق القديمة ليتسع المستودع لدفعة أكبر." }, why: { en: "The five weeks are already counted without the boxes. No bigger delivery will fit.", ar: "الأسابيع الخمسة محسوبة أصلًا من دون الصناديق، فلن يتسع المستودع لدفعة أكبر." } },
+      { id: "finance", text: { en: "Get the finance director to sign the order first.", ar: "احصل أولًا على توقيع المدير المالي على الطلبية." }, why: { en: "You sign the orders yourself, and the offer ends at 5 pm today.", ar: "أنت من يوقّع الطلبيات، والعرض ينتهي اليوم في الخامسة مساءً." } },
+      { id: "late", text: { en: "Agree with Walid on what he does if a delivery comes late.", ar: "اتفق مع وليد على ما يفعله إن تأخرت إحدى الدفعات." }, move: "fallback", why: { en: "With room for five weeks you never have much left when the next delivery is due.", ar: "بمستودع يكفي لخمسة أسابيع لن يبقى لديك الكثير حين يحين موعد الدفعة التالية." } },
+      { id: "samples", text: { en: "Bake with a sample from the new mill before you answer Walid.", ar: "جرّب عينة من دقيق المطحنة الجديدة قبل أن تجيب وليدًا." }, why: { en: "His offer ends at 5 pm today, and your own flour ends on Thursday.", ar: "ينتهي عرضه اليوم في الخامسة مساءً، وينفد دقيقك يوم الخميس." } },
+      { id: "july", text: { en: "Set a date in July to compare prices again.", ar: "حدد موعدًا في يوليو لمقارنة الأسعار من جديد." }, why: { en: "The flour is bought until September. In July there would be nothing to decide.", ar: "الدقيق مشترى حتى سبتمبر، ولن يكون في يوليو ما تقرره." } },
+      { id: "caller", text: { en: "Make one person in the storeroom responsible for calling each delivery.", ar: "اجعل شخصًا واحدًا في المستودع مسؤولًا عن طلب كل دفعة." }, move: "owner", why: { en: "Too early, and it doesn't fit. Too late, and the bread stops. Someone has to watch the sacks.", ar: "إن جاءت مبكرًا لم يتسع لها المكان، وإن تأخرت توقف الخبز. لا بد من شخص يراقب الأكياس." } },
+    ],
+  },
+  {
+    id: "d3a",
+    ladder: "decisions",
+    rung: 3,
+    form: "a",
+    title: { en: "One truck on Tuesday", ar: "شاحنة واحدة يوم الثلاثاء" },
+    place: { en: "A food supplier", ar: "شركة توريد أغذية" },
+    scene: [
+      {
+        en: "You plan deliveries. It is Monday, 9 am. One refrigerated truck is free tomorrow, from early morning until evening, and two people want it. Each run takes about half a day.",
+        ar: "تتولى تخطيط التوصيل. اليوم هو الاثنين والساعة 9 صباحًا. هناك شاحنة مبرّدة واحدة متاحة غدًا من الصباح الباكر حتى المساء، ويريدها شخصان. تستغرق كل جولة نحو نصف يوم.",
+      },
+      {
+        en: "Faris in Sales has the first order from a new hotel, which opens its restaurant on Wednesday. “I'd like the truck for this one,” he says.",
+        ar: "لدى فارس من المبيعات أول طلب من فندق جديد يفتتح مطعمه يوم الأربعاء. يقول: «أودّ الحصول على الشاحنة لهذا الطلب».",
+      },
+      {
+        en: "Huda in Operations has the weekly run to the schools, which is always on a Tuesday. Their own truck is in the garage until Wednesday at 6 am. “I'd need yours for that,” she says.",
+        ar: "ولدى هدى من العمليات الجولة الأسبوعية إلى المدارس، وموعدها الثلاثاء دائمًا. شاحنة المدارس في الورشة حتى السادسة من صباح الأربعاء. تقول: «سأحتاج إلى شاحنتك لهذه الجولة».",
+      },
+      {
+        en: "The driver needs your answer by noon.",
+        ar: "يحتاج السائق إلى جوابك قبل الظهر.",
+      },
+    ],
+    asks: [
+      { id: "garage", q: { en: "How sure is the garage about Wednesday?", ar: "ما مدى ثقة الورشة بموعد الأربعاء؟" }, a: { en: "Quite sure. The truck is repaired and only waits for its papers.", ar: "واثقة إلى حد كبير. أُصلحت الشاحنة ولا ينقصها سوى أوراقها." } },
+      { id: "far", q: { en: "How far apart are the hotel and the schools?", ar: "كم يبعد الفندق عن المدارس؟" }, a: { en: "An hour by road. The hotel is on the coast.", ar: "ساعة بالسيارة، فالفندق على الساحل." } },
+      { id: "hire", q: { en: "What would a hired truck cost?", ar: "كم يكلّف استئجار شاحنة؟" }, a: { en: "More than the hotel order earns. And there is none before Thursday.", ar: "أكثر مما نربحه من طلب الفندق، ولا توجد شاحنة متاحة قبل الخميس." } },
+      { id: "guests", q: { en: "How many guests does the hotel expect on Wednesday?", ar: "كم ضيفًا يتوقع الفندق يوم الأربعاء؟" }, a: { en: "Two hundred, for lunch at 1 pm.", ar: "مئتي ضيف على الغداء في الواحدة ظهرًا." } },
+      { id: "said", q: { en: "What did the hotel and the schools say about Tuesday?", ar: "ماذا قال الفندق والمدارس عن يوم الثلاثاء؟" }, a: { en: "Both take deliveries only until 11 am. After that the school kitchens are closed and the hotel's yard is full. The schools have food until Wednesday noon. The hotel starts cooking tomorrow and has nothing yet.", ar: "كلاهما يستلم حتى الحادية عشرة صباحًا فقط. بعدها تُغلق مطابخ المدارس وتمتلئ ساحة الفندق. لدى المدارس طعام حتى ظهر الأربعاء، أما الفندق فيبدأ الطبخ غدًا وليس لديه شيء بعد." }, decisive: true },
+    ],
+    courses: [
+      { id: "both", text: { en: "The schools on Tuesday morning, and the hotel on Tuesday afternoon.", ar: "المدارس صباح الثلاثاء، والفندق بعد ظهر الثلاثاء." }, why: { en: "It looks like room for everyone. But the hotel takes nothing after 11 am.", ar: "يبدو أن الوقت يتسع للجميع، لكن الفندق لا يستلم شيئًا بعد الحادية عشرة صباحًا." } },
+      { id: "dawn", text: { en: "The schools on Tuesday, and the hotel at dawn on Wednesday.", ar: "المدارس يوم الثلاثاء، والفندق فجر الأربعاء." }, why: { en: "The schools can wait a day. The hotel can't, because its kitchen starts cooking on Tuesday.", ar: "تستطيع المدارس أن تنتظر يومًا، أما الفندق فلا، لأن مطبخه يبدأ العمل يوم الثلاثاء." } },
+      { id: "hire", text: { en: "The schools on Tuesday, and a hired truck for the hotel.", ar: "المدارس يوم الثلاثاء، وشاحنة مستأجرة للفندق." }, why: { en: "You would pay for a second truck on a day when the schools have enough food. And none is free before Thursday.", ar: "ستدفع ثمن شاحنة ثانية في يوم لدى المدارس فيه ما يكفيها، ولا توجد شاحنة متاحة قبل الخميس." } },
+      { id: "hotel", text: { en: "The hotel on Tuesday, and the schools on Wednesday morning.", ar: "الفندق يوم الثلاثاء، والمدارس صباح الأربعاء." }, right: true, why: { en: "Only one run can arrive before 11. The schools have food until Wednesday noon, and the hotel has none.", ar: "جولة واحدة فقط يمكن أن تصل قبل الحادية عشرة. لدى المدارس طعام حتى ظهر الأربعاء، أما الفندق فليس لديه شيء." } },
+    ],
+    steps: [
+      { id: "wide", text: { en: "Tell the hotel to expect the truck between 8 am and 2 pm.", ar: "أخبر الفندق بأن الشاحنة ستصل بين 8 صباحًا و2 ظهرًا." }, why: { en: "It gives the driver room, but the hotel's yard is full after 11.", ar: "يريح السائق، لكن ساحة الفندق تمتلئ بعد الحادية عشرة." } },
+      { id: "kitchens", text: { en: "Call the school kitchens now, before you do anything else.", ar: "اتصل بمطابخ المدارس الآن، قبل أي شيء آخر." }, move: "voice", why: { en: "They carry the change, and after 11 they are closed.", ar: "هي التي تتحمل التغيير، وبعد الحادية عشرة تكون مغلقة." } },
+      { id: "jobs", text: { en: "Check what else the garage truck was meant to carry on Wednesday.", ar: "تحقق مما كان على شاحنة الورشة أن تنقله أيضًا يوم الأربعاء." }, move: "knock", why: { en: "Wednesday has a plan already. A morning run to the schools pushes something else back.", ar: "ليوم الأربعاء جدوله أصلًا، والجولة الصباحية إلى المدارس ستؤخر شيئًا آخر." } },
+      { id: "spare", text: { en: "Look for a second truck for Tuesday, in case this one breaks down.", ar: "ابحث عن شاحنة ثانية ليوم الثلاثاء تحسبًا لتعطل هذه." }, why: { en: "A second truck could not make it before 11. The doubtful truck is the one in the garage, and that is Wednesday.", ar: "لن تصل شاحنة ثانية قبل الحادية عشرة. أما الشاحنة التي قد تتأخر فهي التي في الورشة، وموعدها الأربعاء." } },
+      { id: "lunch", text: { en: "Order cold lunches for the schools for Tuesday.", ar: "اطلب وجبات باردة للمدارس ليوم الثلاثاء." }, why: { en: "The schools have food until Wednesday noon. Nobody goes without lunch on Tuesday.", ar: "لدى المدارس طعام حتى ظهر الأربعاء، ولن يبقى أحد دون غداء يوم الثلاثاء." } },
+      { id: "later", text: { en: "Call the school kitchens this afternoon, once the plan is final.", ar: "اتصل بمطابخ المدارس بعد الظهر، حين تكتمل الخطة." }, why: { en: "They close at 11. They would find out tomorrow, when no truck comes.", ar: "تُغلق في الحادية عشرة، وسيعرف من فيها غدًا حين لا تصل الشاحنة." } },
+      { id: "friday", text: { en: "Agree with Huda what you do if the garage is late on Wednesday.", ar: "اتفق مع هدى على ما تفعلانه إن تأخرت الورشة يوم الأربعاء." }, move: "fallback", why: { en: "The schools run out at noon on Wednesday, and that truck is their only one.", ar: "ينفد طعام المدارس ظهر الأربعاء، وليس لها غير تلك الشاحنة." } },
+    ],
+  },
+  {
+    id: "d3b",
+    ladder: "decisions",
+    rung: 3,
+    form: "b",
+    title: { en: "The empty room", ar: "الغرفة الفارغة" },
+    place: { en: "A public service centre", ar: "مركز خدمات حكومي" },
+    scene: [
+      {
+        en: "You run a public service centre in Irbid. About 600 people a day come for licences and papers. The old archive room by the entrance is empty, and you can move two clerks. Head office wants to hear your plan for the room today.",
+        ar: "تدير مركز خدمات حكوميًا في إربد، يراجعه نحو 600 شخص يوميًا للحصول على رخص ووثائق. غرفة الأرشيف القديمة عند المدخل فارغة، ويمكنك نقل موظفَين إليها. وتريد الإدارة العامة أن تعرف خطتك للغرفة اليوم.",
+      },
+      {
+        en: "Bassam, who runs the counters, wants two more. “People wait fifty minutes,” he says. “And half of them only want to pick up a card.”",
+        ar: "يريد باسم، المسؤول عن الشبابيك، شباكين إضافيين. يقول: «ينتظر الناس خمسين دقيقة، ونصفهم لا يريد سوى استلام بطاقة».",
+      },
+      {
+        en: "Lina looks after the entrance with five student helpers, and wants seats. Older visitors and parents with small children stand in the corridor every day. “By ten there is no wall left to lean on,” she says.",
+        ar: "وتريد لينا مقاعد، وهي المسؤولة عن المدخل ومعها خمسة طلاب مساعدين. ففي كل يوم يقف في الممر كبار سن وأهالٍ مع أطفالهم الصغار. تقول: «بحلول العاشرة لا يبقى جدار يستند إليه أحد».",
+      },
+    ],
+    asks: [
+      { id: "end", q: { en: "What do the counters report at the end of a day?", ar: "بماذا تفيد الشبابيك في نهاية اليوم؟" }, a: { en: "That nearly everyone gets what they came for. About forty a day have a paper missing.", ar: "بأن الجميع تقريبًا ينجزون معاملاتهم. نحو أربعين في اليوم تنقصهم ورقة." } },
+      { id: "stand", q: { en: "What happens to visitors who can't stand for long?", ar: "ماذا يحدث لمن لا يستطيعون الوقوف طويلًا؟" }, a: { en: "The helpers take them to the front. They wait ten minutes at most.", ar: "يأخذهم المساعدون إلى مقدمة الطابور، ولا ينتظرون أكثر من عشر دقائق." } },
+      { id: "faster", q: { en: "How much would two more counters help?", ar: "كم سيفيد شباكان إضافيان؟" }, a: { en: "Fifty minutes would become about forty.", ar: "ستصبح الخمسون دقيقة نحو أربعين." } },
+      { id: "collect", q: { en: "How many visitors only pick something up?", ar: "كم مراجعًا يأتي للاستلام فقط؟" }, a: { en: "Almost 300 a day. It takes two minutes each, after fifty in the queue behind people with long files.", ar: "نحو 300 يوميًا. يحتاج كل منهم إلى دقيقتين، بعد خمسين دقيقة في الطابور خلف أصحاب الملفات الطويلة." }, decisive: true },
+      { id: "fit", q: { en: "What does the room have already?", ar: "ما الذي يتوفر في الغرفة أصلًا؟" }, a: { en: "Power, light and the network. It could be anything.", ar: "الكهرباء والإضاءة والشبكة. تصلح لأي استخدام." } },
+    ],
+    courses: [
+      { id: "counters", text: { en: "Two more counters, so that everyone waits less.", ar: "شباكان إضافيان، ليقلّ انتظار الجميع." }, why: { en: "It saves everyone ten minutes. The 300 who only collect would still stand behind the long files.", ar: "يوفّر على الجميع عشر دقائق، لكن الـ300 الذين يأتون للاستلام سيبقون خلف أصحاب الملفات الطويلة." } },
+      { id: "papers", text: { en: "A desk that looks at people's papers before they queue.", ar: "مكتب يراجع أوراق الناس قبل وقوفهم في الطابور." }, why: { en: "It would help the forty with a paper missing. The 300 who only collect would still wait fifty minutes.", ar: "يفيد الأربعين الذين تنقصهم ورقة، لكن الـ300 الذين يأتون للاستلام سينتظرون خمسين دقيقة." } },
+      { id: "fast", text: { en: "A fast counter for visitors who only pick up a card.", ar: "شباك سريع لمن يستلمون بطاقة فقط." }, right: true, why: { en: "It takes almost 300 of the 600 out of the queue, and everybody behind them moves up.", ar: "يُخرج من الطابور نحو 300 من أصل 600، فيتقدم كل من خلفهم." } },
+      { id: "seats", text: { en: "A waiting room with seats for those who can't stand long.", ar: "غرفة انتظار بمقاعد لمن لا يستطيعون الوقوف طويلًا." }, why: { en: "Those who can't stand long are taken to the front already. The queue would stay as long as it is.", ar: "من لا يستطيعون الوقوف طويلًا يُنقلون إلى المقدمة أصلًا، وسيبقى الطابور على طوله." } },
+    ],
+    steps: [
+      { id: "sign", text: { en: "Put a sign at the entrance for those who only come to collect.", ar: "ضع لافتة عند المدخل لمن يأتون للاستلام فقط." }, move: "voice", why: { en: "Almost 300 people a day are used to joining the long queue. They must see that they needn't.", ar: "اعتاد نحو 300 شخص يوميًا الوقوف في الطابور الطويل، ويجب أن يروا أنهم لا يحتاجون إلى ذلك." } },
+      { id: "tickets", text: { en: "Give everyone a number at the entrance, in the order they arrive.", ar: "أعطِ كل مراجع رقمًا عند المدخل بحسب وقت وصوله." }, why: { en: "One order for all puts a visit of two minutes behind the long files again.", ar: "الدور الواحد للجميع يعيد معاملة الدقيقتين إلى ما خلف الملفات الطويلة." } },
+      { id: "forget", text: { en: "Ask the counters what visitors most often forget.", ar: "اسأل الشبابيك عمّا ينساه المراجعون أكثر." }, why: { en: "That helps people with a file. Half of the queue only comes for something that is ready.", ar: "يفيد أصحاب الملفات، أما نصف الطابور فيأتي لاستلام شيء جاهز." } },
+      { id: "morning", text: { en: "Agree with the counters on when finished cards go to the room.", ar: "اتفق مع الشبابيك على موعد نقل البطاقات الجاهزة إلى الغرفة." }, move: "knock", why: { en: "A card that still lies at the old counter sends its owner back into the queue.", ar: "البطاقة التي تبقى عند الشباك القديم تعيد صاحبها إلى الطابور." } },
+      { id: "thursday", text: { en: "Open the room on Thursdays only for the first two months.", ar: "افتح الغرفة أيام الخميس فقط في أول شهرين." }, why: { en: "Almost 300 people come to collect every day. On the other days nothing would change for them.", ar: "يأتي نحو 300 شخص للاستلام كل يوم، ولن يتغير شيء لهم في بقية الأيام." } },
+      { id: "week", text: { en: "Count after one week how many people the room serves.", ar: "احصِ بعد أسبوع عدد من تخدمهم الغرفة." }, move: "fallback", why: { en: "It should be close to 300 a day. If it isn't, they are still standing in the long queue.", ar: "ينبغي أن يقترب العدد من 300 يوميًا، وإلا فما زالوا يقفون في الطابور الطويل." } },
+      { id: "board", text: { en: "Hang up a board that shows how long people will wait.", ar: "علّق لوحة تبيّن مدة الانتظار المتوقعة." }, why: { en: "It tells 300 people that they will wait fifty minutes for something that takes two.", ar: "تخبر 300 شخص بأنهم سينتظرون خمسين دقيقة من أجل دقيقتين." } },
+    ],
+  },
+  {
+    id: "d3t",
+    ladder: "decisions",
+    rung: 3,
+    form: "t",
+    title: { en: "One visit in five", ar: "زيارة من كل خمس" },
+    place: { en: "A telecom company", ar: "شركة اتصالات" },
+    scene: [
+      {
+        en: "You run home internet installations for a telecom company in Dammam. Twenty technicians work from 7 am to 3 pm. One visit in five ends without an installation, and somebody has to go back.",
+        ar: "تدير تركيب الإنترنت المنزلي في شركة اتصالات بالدمام. يعمل لديك عشرون فنيًا من السابعة صباحًا إلى الثالثة عصرًا. تنتهي زيارة من كل خمس دون تركيب، فيضطر أحدهم إلى العودة مرة أخرى.",
+      },
+      {
+        en: "Dina in customer care says people hear too little from us and aren't ready. Saleh, who leads the technicians, says his team loses time over parts since the stores moved. “And please, no phone calls for them,” he adds. “That costs each of them a visit a day.”",
+        ar: "ترى دينا من خدمة العملاء أن الناس لا يسمعون منا ما يكفي فلا يكونون مستعدين. أما صالح، مشرف الفنيين، فيقول إن فريقه يضيّع الوقت بسبب القطع منذ انتقال المستودع. ويضيف: «ورجاءً، لا تكلّفهم باتصالات هاتفية، فهي تكلّف كل فني زيارة في اليوم».",
+      },
+      {
+        en: "Most new customers have jobs in town and live in the big blocks in the west. You can change one thing. The new schedule goes out at 2 pm today and starts on Sunday.",
+        ar: "معظم العملاء الجدد يعملون في وسط المدينة ويسكنون في المباني الكبيرة غربها. يمكنك تغيير أمر واحد. يُرسل الجدول الجديد اليوم في الثانية ظهرًا، ويبدأ العمل به يوم الأحد.",
+      },
+    ],
+    asks: [
+      { id: "customer", q: { en: "What does an installation need from the customer?", ar: "ماذا يحتاج التركيب من العميل؟" }, a: { en: "An hour at home. Nearly all of them are there; they take the morning off.", ar: "ساعة في البيت. يكون جميعهم تقريبًا هناك، فهم يأخذون إجازة في الصباح." } },
+      { id: "stores", q: { en: "What does an installation need from our stores?", ar: "ماذا يحتاج التركيب من مستودعنا؟" }, a: { en: "The right router. The booking says which of the three kinds it is. In eight failed visits out of ten, the van had a different one.", ar: "جهاز التوجيه المناسب. يحدد الحجز أي الأنواع الثلاثة مطلوب، وفي ثماني زيارات فاشلة من كل عشر كان في السيارة نوع آخر." }, decisive: true },
+      { id: "building", q: { en: "What does an installation need from the building?", ar: "ماذا يحتاج التركيب من المبنى؟" }, a: { en: "The wiring cupboard in the basement. It is open during the day.", ar: "خزانة التمديدات في القبو، وهي مفتوحة خلال النهار." } },
+      { id: "hear", q: { en: "What does a customer hear from us before the visit?", ar: "ماذا يصل إلى العميل منا قبل الزيارة؟" }, a: { en: "A message the evening before, and one an hour before.", ar: "رسالة في مساء اليوم السابق، وأخرى قبل الزيارة بساعة." } },
+      { id: "evenings", q: { en: "How did the evening visits in spring go?", ar: "كيف سارت الزيارات المسائية في الربيع؟" }, a: { en: "We made forty. Nine of them failed.", ar: "أجرينا أربعين زيارة، فشلت منها تسع." } },
+    ],
+    courses: [
+      { id: "manager", text: { en: "A call to the building's manager two days before each visit.", ar: "اتصال بمدير المبنى قبل كل زيارة بيومين." }, why: { en: "The buildings are open. In eight failed visits out of ten, the technician got in and had the wrong router with him.", ar: "المباني مفتوحة. في ثماني زيارات فاشلة من كل عشر دخل الفني ومعه جهاز غير مناسب." } },
+      { id: "message", text: { en: "A clear message to each customer the evening before and an hour before the visit.", ar: "رسالة واضحة إلى كل عميل في الليلة السابقة وقبل الزيارة بساعة." }, why: { en: "The customers get both messages already, and they were at home. The right router wasn't.", ar: "تصل الرسالتان إلى العملاء أصلًا، وكانوا في بيوتهم. ما غاب هو الجهاز المناسب." } },
+      { id: "shift", text: { en: "A later shift for half of the technicians, from 1 to 9 pm.", ar: "وردية متأخرة لنصف الفنيين، من 1 ظهرًا إلى 9 مساءً." }, why: { en: "Nine of forty evening visits failed as well. The wrong router is just as wrong in the evening.", ar: "فشلت تسع من أربعين زيارة مسائية أيضًا. والجهاز غير المناسب لا ينفع مساءً كذلك." } },
+      { id: "vans", text: { en: "A check of every van the evening before, against the next day's jobs.", ar: "فحص كل سيارة في الليلة السابقة وفق مهام اليوم التالي." }, right: true, why: { en: "Eight failed visits in ten come from a router that doesn't match the booking. This finds it while it can still be changed.", ar: "تعود ثماني زيارات فاشلة من كل عشر إلى جهاز لا يطابق الحجز، وهذا الفحص يكشفه ما دام تغييره ممكنًا." } },
+    ],
+    steps: [
+      { id: "signs", text: { en: "Have the stores sign for every van they load.", ar: "اطلب من المستودع أن يوقّع عن كل سيارة يحمّلها." }, move: "owner", why: { en: "The wrong router gets in there, not on the road. A name makes it somebody's job.", ar: "هناك يدخل الجهاز الخطأ، لا في الطريق. والتوقيع يجعل الأمر مسؤولية شخص بعينه." } },
+      { id: "hours", text: { en: "Add the customer's working hours to every booking.", ar: "أضف ساعات عمل العميل إلى كل حجز." }, why: { en: "It would help if nobody were at home. Eight failed visits in ten end with the wrong router.", ar: "يفيد لو لم يكن أحد في البيت، لكن ثماني زيارات فاشلة من كل عشر سببها جهاز غير مناسب." } },
+      { id: "own", text: { en: "Let each technician check his own van at seven.", ar: "دع كل فني يفحص سيارته بنفسه في السابعة." }, why: { en: "At seven the first customer is waiting. A wrong router found then still costs a visit.", ar: "في السابعة يكون أول عميل في الانتظار، والجهاز الخطأ الذي يُكتشف حينها يكلّف زيارة." } },
+      { id: "late", text: { en: "Ask customer care until what hour bookings can still change.", ar: "اسأل خدمة العملاء حتى أي ساعة يمكن أن تتغير الحجوزات." }, move: "knock", why: { en: "The vans are loaded by the booking. One that changes at night sends out the wrong router again.", ar: "تُحمَّل السيارات وفق الحجوزات. وأي حجز يتغير ليلًا يُخرج جهازًا غير مناسب من جديد." } },
+      { id: "form", text: { en: "Add the building and its manager to every booking.", ar: "أضف المبنى واسم مديره إلى كل حجز." }, why: { en: "The technicians get into the buildings. What is missing in the van is the right router.", ar: "يدخل الفنيون المباني دون مشكلة، وما ينقص في السيارة هو الجهاز المناسب." } },
+      { id: "warn", text: { en: "Warn next week's customers that their time may change.", ar: "نبّه عملاء الأسبوع القادم إلى أن موعدهم قد يتغير." }, why: { en: "Their time stays the same. Only what is in the van changes.", ar: "يبقى موعدهم كما هو، وما يتغير هو محتوى السيارة فقط." } },
+      { id: "reasons", text: { en: "Count the failed visits by reason again after two weeks.", ar: "احصِ الزيارات الفاشلة بحسب السبب مرة أخرى بعد أسبوعين." }, move: "fallback", why: { en: "If the wrong router still leads the list, the mistake is in the bookings, not in the vans.", ar: "إن ظل الجهاز غير المناسب في أول القائمة فالخطأ في الحجوزات لا في السيارات." } },
+    ],
+  },
+  {
+    id: "d4a",
+    ladder: "decisions",
+    rung: 4,
+    form: "a",
+    title: { en: "The board member's cousin", ar: "قريب عضو مجلس الإدارة" },
+    place: { en: "A private school group", ar: "مجموعة مدارس خاصة" },
+    scene: [
+      {
+        en: "You run the buildings of a private school group. Two campuses need new air conditioning before term starts in five weeks. Without it there can be no lessons.",
+        ar: "تدير مباني مجموعة مدارس خاصة. يحتاج فرعان إلى تكييف جديد قبل بدء الفصل بعد خمسة أسابيع، ولا يمكن عقد الدروس من دونه.",
+      },
+      {
+        en: "You have two offers. Najd Cooling is 8% cheaper, with a better warranty. Waha Climate belongs to the cousin of a board member, who called you yesterday: “Good people. I'd like to see them get this.” Both companies write that five weeks are enough.",
+        ar: "لديك عرضان. «نجد للتبريد» أرخص بنسبة 8% وضمانها أفضل. أما «واحة للتكييف» فيملكها قريب أحد أعضاء مجلس الإدارة، وقد اتصل بك العضو أمس: «هؤلاء أناس جيدون، وأودّ أن يحصلوا على هذا العمل». وتؤكد الشركتان كتابةً أن خمسة أسابيع تكفي.",
+      },
+      {
+        en: "“You decide,” says your manager. “Just don't let it become a story.” The rules: family links go on file before anyone signs, and both companies hear the result on the same day. The caretakers would like the same system in both buildings. The heads of both campuses are waiting for your answer today.",
+        ar: "يقول مديرك: «القرار لك، لكن لا تجعل منه قصة». وتقضي القواعد بتوثيق صلات القرابة في الملف قبل التوقيع، وبإبلاغ الشركتين بالنتيجة في اليوم نفسه. ويفضّل فريق الصيانة نظامًا واحدًا في المبنيين. وينتظر مديرا الفرعين جوابك اليوم.",
+      },
+    ],
+    asks: [
+      { id: "lawyer", q: { en: "What does the lawyer say about the cousin?", ar: "ماذا يقول المحامي عن صلة القرابة؟" }, a: { en: "It is allowed, as long as the link is on file.", ar: "الأمر مسموح ما دامت الصلة موثقة في الملف." } },
+      { id: "before", q: { en: "How did Waha do on its last job for us?", ar: "كيف كان أداء «واحة» في آخر عمل لها معنا؟" }, a: { en: "Well. It was on time, and there have been no faults since.", ar: "جيدًا. انتهت في الموعد، ولم تظهر أعطال منذ ذلك الحين." } },
+      { id: "start", q: { en: "When can each of them start?", ar: "متى تستطيع كل منهما أن تبدأ؟" }, a: { en: "Waha on Sunday, with a crew for each campus. Najd in two weeks; it counted its five weeks from there. A campus takes a crew four weeks.", ar: "«واحة» يوم الأحد بفريق لكل فرع. و«نجد» بعد أسبوعين، ومن ذلك التاريخ حسبت أسابيعها الخمسة. ويحتاج الفرع الواحد إلى أربعة أسابيع." }, decisive: true },
+      { id: "third", q: { en: "How soon could a third company make an offer?", ar: "متى تستطيع شركة ثالثة أن تقدّم عرضًا؟" }, a: { en: "In two weeks, at the earliest.", ar: "بعد أسبوعين على الأقل." } },
+      { id: "makes", q: { en: "What do the caretakers say about the two systems?", ar: "ماذا يقول فريق الصيانة عن النظامين؟" }, a: { en: "Either is fine. They know both from our other schools.", ar: "كلاهما مناسب، فهم يعرفونهما من مدارسنا الأخرى." } },
+    ],
+    courses: [
+      { id: "najd", text: { en: "Both campuses to Najd, which has the better offer.", ar: "الفرعان لـ«نجد»، صاحبة العرض الأفضل." }, why: { en: "It is cheaper, but it starts in two weeks and needs four. Both campuses would open a week late.", ar: "عرضها أرخص، لكنها تبدأ بعد أسبوعين وتحتاج إلى أربعة، فيتأخر الفرعان أسبوعًا." } },
+      { id: "waha", text: { en: "Both campuses to Waha, with the phone call on file.", ar: "الفرعان لـ«واحة»، مع توثيق المكالمة في الملف." }, right: true, why: { en: "It is the only company that can finish both campuses before term. The call isn't the reason, and the file says so.", ar: "هي الشركة الوحيدة القادرة على إنجاز الفرعين قبل بدء الفصل. والمكالمة ليست السبب، والملف يبيّن ذلك." } },
+      { id: "outside", text: { en: "A third offer, from a company with no links to the school.", ar: "عرض ثالث من شركة لا صلة لها بالمدارس." }, why: { en: "It looks clean, but a campus takes four of the five weeks. The offer alone would take two.", ar: "يبدو نزيهًا، لكن الفرع يحتاج إلى أربعة من الأسابيع الخمسة، والعرض وحده يستغرق أسبوعين." } },
+      { id: "each", text: { en: "One campus to Najd and the other one to Waha.", ar: "فرع لـ«نجد» والفرع الآخر لـ«واحة»." }, why: { en: "It looks even-handed, but Najd starts in two weeks. Its campus would open a week after the other one.", ar: "يبدو منصفًا، لكن «نجد» تبدأ بعد أسبوعين، فيُفتح فرعها متأخرًا أسبوعًا." } },
+    ],
+    steps: [
+      { id: "lastweek", text: { en: "Walk through both campuses in the last week before term.", ar: "تفقّد الفرعين في الأسبوع الأخير قبل بدء الفصل." }, why: { en: "A campus takes four of the five weeks. What is missing by then can't be made up before term.", ar: "يحتاج كل فرع إلى أربعة من الأسابيع الخمسة، وما ينقص حينها لا يمكن تعويضه قبل بدء الفصل." } },
+      { id: "dates", text: { en: "Put the reason for your choice on file, with the dates.", ar: "وثّق سبب اختيارك في الملف مع المواعيد." }, move: "owner", why: { en: "In a year someone will ask. The file should show that dates decided this, and that it was you.", ar: "سيسأل أحدهم بعد عام. ينبغي أن يبيّن الملف أن المواعيد هي ما حسم الأمر، وأنك صاحب القرار." } },
+      { id: "two", text: { en: "Walk through both campuses after the first two weeks.", ar: "تفقّد الفرعين بعد أول أسبوعين." }, move: "fallback", why: { en: "Half of the work should be done by then. There are still three weeks to act if it isn't.", ar: "يُفترض أن يكون نصف العمل قد أُنجز. وإن لم يكن كذلك فما زالت أمامك ثلاثة أسابيع." } },
+      { id: "member", text: { en: "Call the board member first, before the two companies hear.", ar: "اتصل بعضو المجلس أولًا، قبل أن تعرف الشركتان." }, why: { en: "He would tell his cousin, and one company would know before the other. The rules say the same day.", ar: "ستصل النتيجة إلى قريبه قبل الشركة الأخرى، والقواعد تقضي بإبلاغ الشركتين في اليوم نفسه." } },
+      { id: "manager", text: { en: "Get your manager's agreement before you answer anyone.", ar: "احصل على موافقة مديرك قبل أن تجيب أحدًا." }, why: { en: "Your manager has given it already: “You decide.”", ar: "سبق أن أعطاك إياها حين قال: «القرار لك»." } },
+      { id: "rooms", text: { en: "Ask the heads of both campuses which rooms can close first.", ar: "اسأل مديرَي الفرعين أي الغرف يمكن إغلاقها أولًا." }, move: "knock", why: { en: "Workers will be in the buildings for weeks. The people there need to plan around them.", ar: "سيبقى العمال في المبنيين أسابيع، ومن يعملون هناك يحتاجون إلى ترتيب أمورهم." } },
+      { id: "onefirst", text: { en: "Start with one campus, and see how it goes before the second.", ar: "ابدأ بفرع واحد، وراقب سير العمل قبل البدء بالثاني." }, why: { en: "A campus takes four of the five weeks. Whatever starts second is late for term.", ar: "يحتاج الفرع إلى أربعة من الأسابيع الخمسة، فأي عمل يبدأ لاحقًا سيتأخر عن بدء الفصل." } },
+    ],
+  },
+  {
+    id: "d4b",
+    ladder: "decisions",
+    rung: 4,
+    form: "b",
+    title: { en: "The flat on the ninth floor", ar: "شقة الطابق التاسع" },
+    place: { en: "A building site", ar: "موقع بناء" },
+    scene: [
+      {
+        en: "You manage the building of a twelve-floor block of flats in Sharjah. It is Sunday the 8th. On the 30th, 24 families get their keys to floors 3 to 5, and your only tiling crew is at work there. Floors 1 and 2 are finished.",
+        ar: "تدير بناء عمارة سكنية من 12 طابقًا في الشارقة. اليوم هو الأحد 8 من الشهر. في يوم 30 تتسلّم 24 عائلة مفاتيحها في الطوابق من الثالث إلى الخامس، حيث يعمل الآن فريق التبليط الوحيد لديك. أما الطابقان الأول والثاني فقد اكتملا.",
+      },
+      {
+        en: "Kamal, the general manager, calls. A company that may rent forty flats will visit on Thursday the 19th. He has told them about a flat on the ninth floor, with the sea in the window. It still needs six days of tiling. “Could your tilers go up there first?” he asks.",
+        ar: "يتصل بك المدير العام كمال. شركة قد تستأجر أربعين شقة ستزور الموقع يوم الخميس 19، وقد حدّثها عن شقة في الطابق التاسع يظهر البحر من نافذتها. ما زالت الشقة تحتاج إلى ستة أيام من التبليط. يسأل: «هل يمكن أن يبدأ عمال التبليط من هناك؟».",
+      },
+      {
+        en: "Another tiling company has asked twice whether you have work for it. The flats on floor 2 are the same size as those on the ninth. Kamal wants your plan by 4 pm.",
+        ar: "سألت شركة تبليط أخرى مرتين إن كان لديك عمل لها. وشقق الطابق الثاني بمساحة شقق الطابق التاسع نفسها. ويريد كمال خطتك قبل الرابعة عصرًا.",
+      },
+    ],
+    asks: [
+      { id: "crew", q: { en: "How soon could the other tiling company start?", ar: "متى تستطيع شركة التبليط الأخرى أن تبدأ؟" }, a: { en: "On the 16th. Its people are busy until then.", ar: "يوم 16، فعمالها مشغولون حتى ذلك الحين." } },
+      { id: "want", q: { en: "What is the company looking for?", ar: "عمّ تبحث الشركة؟" }, a: { en: "The sea. It has turned down two buildings without a view.", ar: "عن البحر. رفضت مبنيين لا إطلالة لهما." } },
+      { id: "later", q: { en: "Could the company come on another day?", ar: "هل تستطيع الشركة أن تأتي في يوم آخر؟" }, a: { en: "No. It decides on the 20th.", ar: "لا. ستتخذ قرارها يوم 20." } },
+      { id: "up", q: { en: "Can visitors go up to the ninth floor?", ar: "هل يستطيع الزوار الصعود إلى الطابق التاسع؟" }, a: { en: "Yes. The lift was approved last week.", ar: "نعم. اعتُمد المصعد الأسبوع الماضي." } },
+      { id: "left", q: { en: "What is left to do on floors 3 to 5?", ar: "ما الذي بقي من العمل في الطوابق من الثالث إلى الخامس؟" }, a: { en: "Four days of tiling, then five days of painting and cleaning. After that the flats stand empty until the 30th.", ar: "أربعة أيام من التبليط، ثم خمسة أيام من الدهان والتنظيف. بعد ذلك تبقى الشقق فارغة حتى يوم 30." }, decisive: true },
+    ],
+    courses: [
+      { id: "own", text: { en: "Your own tilers on the ninth floor first, then back to the families.", ar: "عمال التبليط لديك في الطابق التاسع أولًا، ثم العودة إلى طوابق العائلات." }, right: true, why: { en: "Six days there and nine more on the families' floors: finished about a week before the 30th.", ar: "ستة أيام هناك ثم تسعة في طوابق العائلات: ينتهي العمل قبل يوم 30 بنحو أسبوع." } },
+      { id: "second", text: { en: "The other tiling company on the ninth floor, while yours stays where it is.", ar: "شركة التبليط الأخرى في الطابق التاسع، مع بقاء فريقك في مكانه." }, why: { en: "It protects the families from a delay that isn't there. And six days from the 16th is too late for the 19th.", ar: "يحمي العائلات من تأخير لا وجود له. ثم إن ستة أيام ابتداءً من يوم 16 تتجاوز يوم 19." } },
+      { id: "floor2", text: { en: "A finished flat on floor 2, with the view shown from the roof.", ar: "شقة جاهزة في الطابق الثاني، مع عرض الإطلالة من السطح." }, why: { en: "The company wants the sea from its own window, and there is time to give it that.", ar: "تريد الشركة أن ترى البحر من نافذتها، وفي الوقت متسع لذلك." } },
+      { id: "after", text: { en: "A later date for the visit, once the families have moved in.", ar: "موعد لاحق للزيارة، بعد انتقال العائلات." }, why: { en: "The families lose nothing on the 19th, and the company decides on the 20th.", ar: "لا تخسر العائلات شيئًا يوم 19، والشركة تتخذ قرارها يوم 20." } },
+    ],
+    steps: [
+      { id: "painters", text: { en: "Give the painters on floors 3 to 5 their new dates today.", ar: "أعطِ عمال الدهان في الطوابق من الثالث إلى الخامس مواعيدهم الجديدة اليوم." }, move: "knock", why: { en: "They come after the tilers. If the tiles move, their five days move too.", ar: "يأتي عملهم بعد التبليط، وإن تغيّر موعد التبليط تغيّرت أيامهم الخمسة." } },
+      { id: "families", text: { en: "Tell the 24 families yourself that their keys may come later.", ar: "أبلغ العائلات الـ24 بنفسك بأن مفاتيحها قد تتأخر." }, why: { en: "They won't. There are nine days of work left on their floors and 22 days to do it.", ar: "لن تتأخر. بقي في طوابقها عمل تسعة أيام، وأمامك 22 يومًا." } },
+      { id: "written", text: { en: "Ask Kamal to confirm in writing that the families can wait.", ar: "اطلب من كمال أن يؤكد كتابةً أن العائلات تستطيع الانتظار." }, why: { en: "No family has to wait. Their floors are finished about a week before the 30th.", ar: "لن تنتظر أي عائلة، فطوابقها تكتمل قبل يوم 30 بنحو أسبوع." } },
+      { id: "overtime", text: { en: "Put the tilers on overtime until the 30th.", ar: "شغّل عمال التبليط ساعات إضافية حتى يوم 30." }, why: { en: "Six days upstairs and nine on the families' floors fit into the 22 days you have.", ar: "ستة أيام في الأعلى وتسعة في طوابق العائلات تتسع لها الأيام الـ22 المتبقية." } },
+      { id: "back", text: { en: "Fix the last day by which the tilers must be back on floor 3.", ar: "حدد آخر يوم يجب أن يعود فيه عمال التبليط إلى الطابق الثالث." }, move: "fallback", why: { en: "Nine days of work are waiting there. Past that day, the ninth floor has to stop.", ar: "ينتظرهم هناك عمل تسعة أيام. وبعد ذلك اليوم يجب أن يتوقف العمل في الطابق التاسع." } },
+      { id: "oneflat", text: { en: "Tell Kamal today that there is time for one flat, not for two.", ar: "أخبر كمال اليوم بأن الوقت يكفي لشقة واحدة لا لشقتين." }, move: "voice", why: { en: "About a week is left over. A second flat would take six days of it, and he is talking to the company now.", ar: "يبقى نحو أسبوع فائض، وشقة ثانية تستهلك ستة أيام منه، وهو يتحدث إلى الشركة الآن." } },
+      { id: "28", text: { en: "Look over the families' floors with Kamal on the 28th.", ar: "تفقّد طوابق العائلات مع كمال يوم 28." }, why: { en: "Painting and cleaning alone take five days. Two days before the keys, nothing can be put right.", ar: "الدهان والتنظيف وحدهما يحتاجان إلى خمسة أيام، ولا يمكن إصلاح شيء قبل التسليم بيومين." } },
+    ],
+  },
+  {
+    id: "d4t",
+    ladder: "decisions",
+    rung: 4,
+    form: "t",
+    title: { en: "Full by nine", ar: "ممتلئ قبل التاسعة" },
+    place: { en: "A hospital car park", ar: "موقف سيارات مستشفى" },
+    scene: [
+      {
+        en: "You manage the buildings of a hospital in Tabuk. Its eight clinics open at eight. By nine the visitors' car park is full, and patients come late because they can't park.",
+        ar: "تدير مباني مستشفى في تبوك. تفتح عياداته الثماني في الثامنة صباحًا، ويمتلئ موقف الزوار قبل التاسعة، فيتأخر المرضى لأنهم لا يجدون مكانًا.",
+      },
+      {
+        en: "Dr. Hisham, the medical director, runs the clinics. He wants the day staff to park on a field ten minutes away, with a bus, and visitors to get the staff car park. “I've told the board it will be solved this month,” he says. Mona, the head nurse, is worried about her 7 am handover.",
+        ar: "المدير الطبي، الدكتور هشام، مسؤول عن العيادات. يريد أن يوقف موظفو النهار سياراتهم في ساحة تبعد عشر دقائق وتنقلهم منها حافلة، وأن يصبح موقفهم للزوار. يقول: «أخبرت المجلس أن المشكلة ستُحل هذا الشهر». أما رئيسة التمريض منى فقلقة على تسليم المناوبة في السابعة صباحًا.",
+      },
+      {
+        en: "The guard has his own idea: “The offices across the road have no car park.” The plot next door is empty. Your proposal goes to the board at 5 pm today.",
+        ar: "وللحارس رأي آخر: «المكاتب المقابلة ليس لها موقف». والأرض المجاورة خالية. يُرفع اقتراحك إلى المجلس اليوم في الخامسة مساءً.",
+      },
+    ],
+    asks: [
+      { id: "plot", q: { en: "Could we have the plot next door?", ar: "هل يمكننا الحصول على الأرض المجاورة؟" }, a: { en: "Not before the spring. The owner is abroad.", ar: "ليس قبل الربيع، فمالكها في الخارج." } },
+      { id: "day", q: { en: "What does the car park look like during the rest of the day?", ar: "كيف يكون حال الموقف في بقية اليوم؟" }, a: { en: "Just as full until four. The clinics are busy all day.", ar: "ممتلئ بالقدر نفسه حتى الرابعة، والعيادات مزدحمة طوال اليوم." } },
+      { id: "nurses", q: { en: "What would the bus do to the handover?", ar: "كيف ستؤثر الحافلة في تسليم المناوبة؟" }, a: { en: "It would start twenty minutes late, every day.", ar: "سيتأخر عشرين دقيقة كل يوم." } },
+      { id: "whose", q: { en: "Whose cars are in there at nine?", ar: "لمن السيارات الموجودة فيه عند التاسعة؟" }, a: { en: "Of 120, about fifty belong to the offices across the road. They stay until four. The guard wrote down number plates for a week.", ar: "من أصل 120 سيارة، نحو خمسين لموظفي المكاتب المقابلة، وتبقى حتى الرابعة. دوّن الحارس أرقام اللوحات أسبوعًا كاملًا." }, decisive: true },
+      { id: "staff", q: { en: "How full is the staff car park?", ar: "ما مدى امتلاء موقف الموظفين؟" }, a: { en: "Full from seven to three. It has 250 spaces.", ar: "ممتلئ من السابعة إلى الثالثة، وفيه 250 مكانًا." } },
+    ],
+    courses: [
+      { id: "later", text: { en: "A start at eleven for three of the eight clinics.", ar: "بدء ثلاث من العيادات الثماني في الحادية عشرة." }, why: { en: "The office cars stay until four. At eleven the patients would find the same full car park.", ar: "تبقى سيارات المكاتب حتى الرابعة، وسيجد المرضى الموقف ممتلئًا في الحادية عشرة أيضًا." } },
+      { id: "barrier", text: { en: "A barrier that opens only for patients and visitors.", ar: "حاجز لا يُفتح إلا للمرضى والزوار." }, right: true, why: { en: "It gives back the fifty spaces that the offices take, and nobody at the hospital has to move.", ar: "يعيد الأماكن الخمسين التي تشغلها المكاتب، ولا يضطر أحد في المستشفى إلى تغيير مكانه." } },
+      { id: "rent", text: { en: "The empty plot next door, for sixty more cars.", ar: "الأرض الخالية المجاورة، لستين سيارة إضافية." }, why: { en: "It can't be had before the spring. And fifty of the spaces you have already are taken by the offices.", ar: "لا يمكن الحصول عليها قبل الربيع، وخمسون من أماكنك الحالية تشغلها المكاتب." } },
+      { id: "field", text: { en: "The field for the day staff, and their car park for the visitors.", ar: "الساحة لموظفي النهار، وموقفهم للزوار." }, why: { en: "It would move the staff every day and delay the handover, because of fifty cars that don't belong to the hospital.", ar: "ينقل الموظفين كل يوم ويؤخر تسليم المناوبة، بسبب خمسين سيارة لا علاقة لها بالمستشفى." } },
+    ],
+    steps: [
+      { id: "plates", text: { en: "Have the guard write down number plates for a week.", ar: "اطلب من الحارس تدوين أرقام اللوحات أسبوعًا كاملًا." }, why: { en: "He has done that already. It is how you know about the fifty cars.", ar: "سبق أن فعل ذلك، ومنه عرفت بأمر السيارات الخمسين." } },
+      { id: "hisham", text: { en: "Go through it with Dr. Hisham before it reaches the board.", ar: "ناقشه مع الدكتور هشام قبل أن يصل إلى المجلس." }, move: "voice", why: { en: "He has another plan and doesn't know about the fifty cars. He should hear it before the meeting, not in it.", ar: "لديه خطة أخرى ولا يعرف بأمر السيارات الخمسين. الأولى أن يعرف قبل الاجتماع لا خلاله." } },
+      { id: "doctors", text: { en: "Ask the doctors which appointments could start later.", ar: "اسأل الأطباء أي المواعيد يمكن أن تبدأ في وقت لاحق." }, why: { en: "The office cars are there until four. A later appointment finds the same full car park.", ar: "تبقى سيارات المكاتب حتى الرابعة، ومن يأتي في موعد متأخر سيجد الموقف ممتلئًا كذلك." } },
+      { id: "proof", text: { en: "Agree with the clinics on what patients show at the entrance.", ar: "اتفق مع العيادات على ما يُظهره المرضى عند المدخل." }, move: "knock", why: { en: "Eight clinics open at the same time. The guard has to tell a patient from an office worker in seconds.", ar: "تفتح ثماني عيادات في وقت واحد، وعلى الحارس أن يميّز المريض من موظف المكاتب في ثوانٍ." } },
+      { id: "nine", text: { en: "Count the free spaces at nine for the first two weeks.", ar: "احصِ الأماكن الخالية عند التاسعة في أول أسبوعين." }, move: "fallback", why: { en: "There should be about fifty. If there aren't, the office cars have found another way in.", ar: "ينبغي أن تكون نحو خمسين، وإلا فقد وجدت سيارات المكاتب مدخلًا آخر." } },
+      { id: "handover", text: { en: "Plan a later handover with Mona, so that the bus fits.", ar: "خطّط مع منى لتسليم متأخر للمناوبة يناسب الحافلة." }, why: { en: "The missing spaces are taken by the offices, not by the staff. Without the field there is no bus.", ar: "تشغل المكاتبُ الأماكن الناقصة لا الموظفون. ومن دون الساحة لا توجد حافلة." } },
+      { id: "months", text: { en: "Look at the car park again in three months.", ar: "راجع وضع الموقف مرة أخرى بعد ثلاثة أشهر." }, why: { en: "The board has been told “this month”. If it doesn't work, three months is too late to notice.", ar: "سمع المجلس أن الحل سيكون «هذا الشهر»، وإن لم تنجح الخطة فثلاثة أشهر مدة طويلة قبل أن تلاحظ." } },
+    ],
+  },
+  {
+    id: "d5a",
+    ladder: "decisions",
+    rung: 5,
+    form: "a",
+    title: { en: "Eighty bags", ar: "ثمانون حقيبة" },
+    place: { en: "An airport ground crew", ar: "خدمات أرضية في مطار" },
+    scene: [
+      {
+        en: "You lead the evening ground crew at an airport in Amman. It is 8:00 pm, and a flight to Istanbul should be leaving. All 186 passengers are on board, but the baggage belt has broken down and eighty bags are still outside. Your team can load them by hand in forty minutes.",
+        ar: "تقود الفريق المسائي للخدمات الأرضية في مطار بعمّان. الساعة 8:00 مساءً، وهذا موعد إقلاع رحلة إلى إسطنبول. الركاب الـ186 جميعهم على متن الطائرة، لكن سير الأمتعة تعطّل وما زالت ثمانون حقيبة في الخارج. يستطيع فريقك تحميلها يدويًا في أربعين دقيقة.",
+      },
+      {
+        en: "Hanan, the airline's duty manager, is on the phone. “We left bags behind twice this month, and people wrote to the papers about it.”",
+        ar: "حنان، مديرة المناوبة في شركة الطيران، على الهاتف: «تركنا حقائب خلفنا مرتين هذا الشهر، وكتب بعض الركاب إلى الصحف».",
+      },
+      {
+        en: "A second team lives half an hour away. It is planned for the first flights tomorrow. The next plane to Istanbul leaves at 7:30 am. The captain wants your answer in five minutes.",
+        ar: "هناك فريق ثانٍ يسكن على بعد نصف ساعة، وهو مكلّف بأولى رحلات الغد. الطائرة التالية إلى إسطنبول تغادر في 7:30 صباحًا. ويريد القبطان جوابك خلال خمس دقائق.",
+      },
+    ],
+    asks: [
+      { id: "belt", q: { en: "How soon will the belt run again?", ar: "متى يعود السير إلى العمل؟" }, a: { en: "Not tonight. The part arrives tomorrow.", ar: "ليس الليلة. ستصل القطعة غدًا." } },
+      { id: "crew", q: { en: "How long can this flight crew still work tonight?", ar: "كم يستطيع طاقم الطائرة أن يعمل الليلة؟" }, a: { en: "The doors have to be closed by 9:20 pm. After that there is no crew until the morning.", ar: "يجب أن تُغلق الأبواب قبل 9:20 مساءً، وبعدها لا يوجد طاقم حتى الصباح." }, decisive: true },
+      { id: "connect", q: { en: "How long can passengers with a second flight wait?", ar: "كم يستطيع أصحاب الرحلات التالية أن ينتظروا؟" }, a: { en: "Until ten. There are about thirty of them.", ar: "حتى العاشرة، وعددهم نحو ثلاثين." } },
+      { id: "tomorrow", q: { en: "Who else could take the first flights tomorrow?", ar: "من غيرهم يستطيع تولي أولى رحلات الغد؟" }, a: { en: "The day team, if it starts an hour early. It has done that before.", ar: "فريق النهار، إن بدأ قبل موعده بساعة. وقد فعل ذلك من قبل." } },
+      { id: "sorted", q: { en: "Where on the plane do the eighty bags go?", ar: "أين مكان الحقائب الثمانين في الطائرة؟" }, a: { en: "In the back hold, which is still empty. All the others are in the front one.", ar: "في العنبر الخلفي، وهو ما زال فارغًا. أما بقية الحقائب فكلها في العنبر الأمامي." } },
+    ],
+    turn: {
+      en: "8:05 pm, and loading hasn't started again yet. A passenger feels ill and has got off. The plane can't leave with her two bags, and they are somewhere among those already on board. Your whole team needs forty minutes to find them. “What can you still do?” Hanan asks.",
+      ar: "الساعة 8:05 مساءً، ولم يُستأنف التحميل بعد. شعرت راكبة بوعكة ونزلت من الطائرة. لا يمكن الإقلاع وحقيبتاها على متن الطائرة، وهما في مكان ما بين الحقائب المحمّلة. يحتاج فريقك كله إلى أربعين دقيقة للعثور عليهما. تسأل حنان: «ماذا يمكنك أن تفعل الآن؟».",
+    },
+    courses: [
+      { id: "none", text: { en: "No more loading tonight, and all eighty bags at 7:30 am.", ar: "لا تحميل بعد الآن، والحقائب الثمانون كلها في 7:30 صباحًا." }, why: { en: "That would be the third time this month. The crew has until 9:20, and two teams can do it by then.", ar: "ستكون المرة الثالثة هذا الشهر. أمام الطاقم حتى 9:20، ويستطيع فريقان إنجاز العمل قبل ذلك." } },
+      { id: "part", text: { en: "Twenty minutes of loading tonight, and the other bags at 7:30 am.", ar: "عشرون دقيقة من التحميل الليلة، وبقية الحقائب في 7:30 صباحًا." }, why: { en: "It fits, but forty bags stay behind, although there is time for all of them.", ar: "الوقت يسمح بذلك، لكن أربعين حقيبة تبقى هنا مع أن الوقت يتسع لها كلها." } },
+      { id: "own", text: { en: "All eighty bags tonight, loaded by your own team.", ar: "الحقائب الثمانون كلها الليلة، يحمّلها فريقك وحده." }, why: { en: "At 8:00 this was right. Now your team needs forty minutes twice, which makes it 9:25. The doors have to close by 9:20.", ar: "كان هذا صحيحًا في الثامنة. أما الآن فيحتاج فريقك إلى أربعين دقيقة مرتين، أي حتى 9:25، والأبواب يجب أن تُغلق قبل 9:20." } },
+      { id: "second", text: { en: "All eighty bags tonight, with the second team called in now.", ar: "الحقائب الثمانون كلها الليلة، مع استدعاء الفريق الثاني الآن." }, right: true, why: { en: "It is here at 8:35 and loads the back while yours searches the front. By 9:15 the bags are in, before the crew runs out of time.", ar: "يصل في 8:35 ويحمّل العنبر الخلفي بينما يبحث فريقك في الأمامي. تكتمل الحقائب قبل 9:15، أي قبل انتهاء وقت الطاقم." } },
+    ],
+    steps: [
+      { id: "terminal", text: { en: "Let the passengers wait in the terminal until about ten.", ar: "دع الركاب ينتظرون في الصالة حتى العاشرة تقريبًا." }, why: { en: "Humane, but the doors have to close by 9:20. They would not all be back in time.", ar: "تصرف إنساني، لكن الأبواب يجب أن تُغلق قبل 9:20، ولن يعود الجميع في الوقت المناسب." } },
+      { id: "daystart", text: { en: "Ask the day team to start an hour earlier tomorrow.", ar: "اطلب من فريق النهار أن يبدأ غدًا قبل موعده بساعة." }, move: "knock", why: { en: "Tonight's help is missing on tomorrow's first flights. They should hear it before they go to bed.", ar: "من يساعد الليلة سيغيب عن أولى رحلات الغد، وينبغي أن يعرف فريق النهار قبل أن ينام." } },
+      { id: "istanbul", text: { en: "Warn Istanbul tonight that bags will be missing.", ar: "نبّه مطار إسطنبول الليلة إلى أن حقائب ستكون ناقصة." }, why: { en: "All of them are coming. It would start a search for bags that are on board.", ar: "ستصل كلها، وسيبدأ البحث عن حقائب هي على متن الطائرة أصلًا." } },
+      { id: "writing", text: { en: "Get Hanan's instruction in writing before you call anyone.", ar: "احصل على تعليمات حنان كتابةً قبل أن تتصل بأحد." }, why: { en: "The plan has five minutes to spare. Waiting for an email uses them up.", ar: "في الخطة خمس دقائق فائضة، وانتظار رسالة منها يستهلكها." } },
+      { id: "minute", text: { en: "Agree with the captain on the minute when loading stops.", ar: "اتفق مع القبطان على الدقيقة التي يتوقف عندها التحميل." }, move: "fallback", why: { en: "If something else goes wrong, some bags stay here, not 185 people.", ar: "إن طرأ عائق آخر بقيت هنا بعض الحقائب، لا 185 راكبًا." } },
+      { id: "sort", text: { en: "Give one loader the job of sorting the bags by passenger.", ar: "كلّف أحد عمال التحميل بفرز الحقائب حسب الركاب." }, why: { en: "They all go on this plane, so the order doesn't matter. The minutes do.", ar: "ستسافر كلها على هذه الطائرة، فلا أهمية للترتيب. المهم هو الدقائق." } },
+      { id: "announce", text: { en: "Have the captain tell the passengers when they will leave, and why.", ar: "اطلب من القبطان إخبار الركاب بموعد المغادرة وسبب التأخير." }, move: "voice", why: { en: "They have been sitting there since before eight, and can see their bags from the window.", ar: "يجلسون هناك منذ ما قبل الثامنة، ويرون حقائبهم من النافذة." } },
+    ],
+  },
+  {
+    id: "d5b",
+    ladder: "decisions",
+    rung: 5,
+    form: "b",
+    title: { en: "Wind on Friday", ar: "رياح يوم الجمعة" },
+    place: { en: "A charity bazaar", ar: "بازار خيري" },
+    scene: [
+      {
+        en: "You run a charity in Alexandria. Its yearly bazaar pays for almost half of its work. It is planned for this Friday on the seafront, between the old fort and the water, with 120 stalls and about 3,000 visitors. Dr. Nabil, who chairs the board, worked for a year to get the permit. The final choice of place is yours.",
+        ar: "تدير جمعية خيرية في الإسكندرية، ويموّل بازارها السنوي نحو نصف عملها. وهو مقرر هذا الأسبوع، يوم الجمعة، على الكورنيش بين القلعة القديمة والماء، وفيه 120 كشكًا ونحو 3 آلاف زائر. عمل رئيس مجلس الإدارة، الدكتور نبيل، عامًا كاملًا للحصول على التصريح. والقرار النهائي في المكان لك.",
+      },
+      {
+        en: "It is Tuesday. The forecast for Friday shows sun and gusts of 25 km/h. If the wind goes above 40, the safety officer closes the stalls. There is also a sports hall across town. It is free all weekend and holds 1,500 people.",
+        ar: "اليوم هو الثلاثاء. تشير توقعات يوم الجمعة إلى طقس مشمس وهبات رياح تبلغ 25 كم/س. وإن تجاوزت الرياح 40 أغلق مسؤول السلامة الأكشاك. هناك أيضًا صالة رياضية في الطرف الآخر من المدينة، متاحة طوال عطلة نهاية الأسبوع وتتسع لـ1500 شخص.",
+      },
+      {
+        en: "The stalls take two full days to build. The crew needs to know the place by noon tomorrow.",
+        ar: "يستغرق نصب الأكشاك يومين كاملين، ويحتاج الفريق إلى معرفة المكان قبل ظهر الغد.",
+      },
+    ],
+    asks: [
+      { id: "wrong", q: { en: "How often is the forecast wrong this close to the day?", ar: "كم مرة تخطئ التوقعات قبل الموعد بأيام قليلة؟" }, a: { en: "About one time in ten.", ar: "نحو مرة من كل عشر." } },
+      { id: "hall", q: { en: "How did it go when we used the sports hall?", ar: "كيف سار الأمر حين استخدمنا الصالة الرياضية؟" }, a: { en: "Well enough. All the stalls fitted in, and about a fifth fewer visitors came.", ar: "على نحو مقبول. اتسعت لكل الأكشاك، وقلّ عدد الزوار بنحو الخُمس." } },
+      { id: "days", q: { en: "Could we have the seafront a few days later?", ar: "هل يمكننا الحصول على الكورنيش بعد أيام قليلة؟" }, a: { en: "No. The next free day is in seven weeks.", ar: "لا. أقرب يوم متاح بعد سبعة أسابيع." } },
+      { id: "officer", q: { en: "How does the safety officer decide?", ar: "كيف يتخذ مسؤول السلامة قراره؟" }, a: { en: "By his own meter, next to the stalls. Strong wind always comes straight from the sea there, and the fort is behind the stalls. He never measures less than the city forecast.", ar: "بجهاز قياسه الخاص بجوار الأكشاك. تأتي الرياح القوية هناك من البحر مباشرة دائمًا، والقلعة خلف الأكشاك. ولا يسجّل أبدًا أقل من توقعات المدينة." }, decisive: true },
+      { id: "cook", q: { en: "Which stalls are the most difficult in strong wind?", ar: "أي الأكشاك أصعب في الرياح القوية؟" }, a: { en: "The twelve that cook with gas. But above 40 all 120 have to close.", ar: "الاثنا عشر كشكًا التي تطبخ بالغاز. لكن فوق 40 تُغلق الأكشاك الـ120 كلها." } },
+    ],
+    turn: {
+      en: "Wednesday, 10 am. A storm out at sea has changed the forecast for the city: gusts of 55 km/h on Friday. Dr. Nabil calls. “I won't have a stall fly into a child. Take the hall.” Two of the biggest stallholders have already asked where they will stand there.",
+      ar: "الأربعاء، العاشرة صباحًا. غيّرت عاصفة في عرض البحر توقعات المدينة: هبات تبلغ 55 كم/س يوم الجمعة. يتصل الدكتور نبيل: «لن أقبل أن يطير كشك ويصيب طفلًا. خذ الصالة». وقد سأل اثنان من أصحاب أكبر الأكشاك عن مكانهما فيها.",
+    },
+    courses: [
+      { id: "hall", text: { en: "The sports hall on Friday, with visitors in two waves.", ar: "الصالة الرياضية يوم الجمعة، مع دخول الزوار على فترتين." }, right: true, why: { en: "At 55 straight from the sea, the officer closes every stall on the seafront. In the hall all 120 can stay open.", ar: "مع رياح تبلغ 55 من البحر مباشرة سيغلق المسؤول كل أكشاك الكورنيش. أما في الصالة فتبقى الـ120 كلها مفتوحة." } },
+      { id: "sea", text: { en: "The seafront on Friday, for all 120 stalls.", ar: "الكورنيش يوم الجمعة، للأكشاك الـ120 كلها." }, why: { en: "The fort looks like shelter, but it stands behind the stalls. The wind reaches them first, and 55 is far above 40.", ar: "تبدو القلعة ساترًا، لكنها خلف الأكشاك. تصل الرياح إليها أولًا، والـ55 أعلى بكثير من 40." } },
+      { id: "split", text: { en: "The sports hall for the food stalls, and the seafront for the others.", ar: "الصالة الرياضية لأكشاك الطعام، والكورنيش للبقية." }, why: { en: "The food stalls would be safe. The others would stand in 55 km/h, and the officer closes at 40.", ar: "ستكون أكشاك الطعام في أمان، أما البقية فستواجه رياحًا تبلغ 55 كم/س، والمسؤول يغلق عند 40." } },
+      { id: "sunday", text: { en: "The seafront on Sunday, when the wind has dropped.", ar: "الكورنيش يوم الأحد، بعد أن تهدأ الرياح." }, why: { en: "The wind may have dropped by then. But the seafront isn't free again for seven weeks.", ar: "قد تهدأ الرياح حينها، لكن الكورنيش غير متاح قبل سبعة أسابيع." } },
+    ],
+    steps: [
+      { id: "closes", text: { en: "Agree with the safety officer on what closes first in strong wind.", ar: "اتفق مع مسؤول السلامة على ما يُغلق أولًا إن اشتدت الرياح." }, why: { en: "At 55 on the seafront he closes everything, not a part of it. And in the hall there is no wind.", ar: "عند 55 على الكورنيش يغلق كل شيء لا جزءًا منه. وفي الصالة لا توجد رياح." } },
+      { id: "crewin", text: { en: "Ask the hall how early the building crew can get in.", ar: "اسأل إدارة الصالة عن أقرب وقت يستطيع فيه فريق النصب الدخول." }, move: "knock", why: { en: "The stalls take two full days, and it is Wednesday already. Every closed door costs hours.", ar: "يحتاج نصب الأكشاك إلى يومين كاملين، واليوم هو الأربعاء. وكل باب مغلق يكلّف ساعات." } },
+      { id: "nabil", text: { en: "Take Dr. Nabil to see the safety officer this morning.", ar: "اصطحب الدكتور نبيل إلى مسؤول السلامة هذا الصباح." }, why: { en: "There is nothing to convince him of. He has asked for the hall himself, and the crew needs its answer by noon.", ar: "لا حاجة إلى إقناعه، فقد طلب الصالة بنفسه، والفريق يحتاج إلى الجواب قبل الظهر." } },
+      { id: "visitors", text: { en: "Send visitors the place and a time to come, today.", ar: "أرسل إلى الزوار اليوم المكان ووقت الحضور." }, move: "voice", why: { en: "About 3,000 come and the hall holds 1,500. Whoever doesn't know that will stand outside.", ar: "يأتي نحو 3 آلاف زائر والصالة تتسع لـ1500، ومن لا يعرف ذلك سيقف في الخارج." } },
+      { id: "twenty", text: { en: "Leave twenty stalls on the seafront for those who go there anyway.", ar: "أبقِ عشرين كشكًا على الكورنيش لمن يذهبون إليه في كل حال." }, why: { en: "The wind comes straight from the sea there. At 55 the officer closes twenty stalls as fast as 120.", ar: "تأتي الرياح هناك من البحر مباشرة، وعند 55 يغلق المسؤول عشرين كشكًا كما يغلق 120." } },
+      { id: "forecast", text: { en: "Look at the forecast again on Thursday evening, and decide then.", ar: "راجع التوقعات مرة أخرى مساء الخميس، ثم قرّر." }, why: { en: "The stalls take two days to build. On Thursday evening it is too late for either place.", ar: "يحتاج نصب الأكشاك إلى يومين، ومساء الخميس يكون الوقت قد فات لأي من المكانين." } },
+      { id: "helpers", text: { en: "Put two helpers on the seafront on Friday to show the way.", ar: "ضع مساعدَين على الكورنيش يوم الجمعة لإرشاد الناس." }, move: "fallback", why: { en: "Of 3,000 people, some won't have heard. The hall is across town.", ar: "من بين 3 آلاف زائر هناك من لم يصله الخبر، والصالة في الطرف الآخر من المدينة." } },
+    ],
+  },
+  {
+    id: "d5t",
+    ladder: "decisions",
+    rung: 5,
+    form: "t",
+    title: { en: "Thirteen weeks of cash", ar: "سيولة تكفي 13 أسبوعًا" },
+    place: { en: "An app start-up", ar: "شركة تطبيقات ناشئة" },
+    scene: [
+      {
+        en: "You run a start-up of 14 people in Riyadh. Your app shows parents where the school bus is, and bus companies pay for it. The money in the bank lasts thirteen weeks.",
+        ar: "تدير شركة ناشئة من 14 شخصًا في الرياض. يُظهر تطبيقكم للأهالي مكان الحافلة المدرسية، وتدفع ثمنه شركات الحافلات. المال الموجود في البنك يكفي 13 أسبوعًا.",
+      },
+      {
+        en: "The bank has agreed to lend you 600,000 riyals at 9%. Tariq, an investor, offers 2 million for 40% of the company and a say in big decisions. You could also go down to nine people; everyone has two months' notice. Or you could ask the bus companies to pay a year in advance.",
+        ar: "وافق البنك على تمويلك بمبلغ 600 ألف ريال بكلفة 9% سنويًا. ويعرض المستثمر طارق مليوني ريال مقابل 40% من الشركة ورأي في القرارات الكبيرة. ويمكنك أيضًا تقليص الفريق إلى تسعة، ومدة الإشعار للجميع شهران. أو أن تطلب من شركات الحافلات دفع اشتراك سنة مقدمًا.",
+      },
+      {
+        en: "It is Monday. The bank and Tariq both want an answer by Thursday. Salma, who chairs your board, knows them both and leaves the choice to you.",
+        ar: "اليوم هو الاثنين، ويريد البنك وطارق جوابًا قبل نهاية الخميس. رئيسة مجلس الإدارة سلمى تعرف الطرفين، وتترك القرار لك.",
+      },
+    ],
+    asks: [
+      { id: "bank", q: { en: "What does the bank still need from us?", ar: "ماذا يحتاج البنك منا بعد؟" }, a: { en: "A customer who signs for at least a year. We have none. They all pay by the month and can leave at any time.", ar: "عميلًا يوقّع عقدًا لسنة على الأقل، وليس لدينا أي عميل كهذا. كلهم يدفعون شهريًا ويمكنهم المغادرة متى شاؤوا." }, decisive: true },
+      { id: "tariq", q: { en: "What does Tariq still need from us?", ar: "ماذا يحتاج طارق منا بعد؟" }, a: { en: "Only a signature. He has been through the books, and pays the next day.", ar: "توقيعًا فقط. راجع الحسابات، وسيدفع في اليوم التالي." } },
+      { id: "advance", q: { en: "Have the bus companies ever paid in advance?", ar: "هل سبق أن دفعت شركات الحافلات مقدمًا؟" }, a: { en: "Once, for a month. The schools pay them late as well.", ar: "مرة واحدة عن شهر واحد، فالمدارس تتأخر في الدفع لها أيضًا." } },
+      { id: "nine", q: { en: "What would a team of nine save us?", ar: "كم سيوفّر لنا فريق من تسعة؟" }, a: { en: "About a quarter of our costs, from the third month on.", ar: "نحو ربع التكاليف، ابتداءً من الشهر الثالث." } },
+      { id: "founders", q: { en: "What do other founders say about Tariq?", ar: "ماذا يقول مؤسسو شركات أخرى عن طارق؟" }, a: { en: "He is strict, he asks a lot, and he keeps his word.", ar: "صارم وكثير المطالب، لكنه يفي بوعده." } },
+    ],
+    turn: {
+      en: "Wednesday morning. Your biggest customer, a third of your income, is leaving on Sunday. The money now lasts nine weeks, not thirteen. Tariq has heard, and offers 1.5 million instead of 2, for the same 40%. The bank's offer is still on your desk.",
+      ar: "صباح الأربعاء. أكبر عملائك، ومنه يأتي ثلث دخلك، سيغادر يوم الأحد. صار المال يكفي تسعة أسابيع لا 13. علم طارق بالأمر، ويعرض الآن 1.5 مليون بدلًا من مليونين مقابل الـ40% نفسها. وما زال عرض البنك على مكتبك.",
+    },
+    courses: [
+      { id: "loan", text: { en: "The loan from the bank, and the whole company stays yours.", ar: "التمويل من البنك، وتبقى الشركة كلها لك." }, why: { en: "The bank pays only if a customer signs for a year. None had done that on Monday, and the biggest one is now leaving.", ar: "لا يدفع البنك إلا إذا وقّع عميل عقدًا لسنة. لم يكن لديك عقد كهذا يوم الاثنين، وأكبر عملائك يغادر الآن." } },
+      { id: "ahead", text: { en: "A year's payment in advance from the bus companies, at a discount.", ar: "اشتراك سنة تدفعه شركات الحافلات مقدمًا، مقابل خصم." }, why: { en: "They pay by the month and can leave at any time. Few would tie themselves down just when the biggest one goes.", ar: "تدفع شهريًا ويمكنها المغادرة متى شاءت، وقليل منها سيلتزم سنة في اللحظة التي يغادر فيها أكبرها." } },
+      { id: "invest", text: { en: "The money from Tariq, for 40% of the company.", ar: "المال من طارق، مقابل 40% من الشركة." }, right: true, why: { en: "It was the only sure money on Monday, and it still is. The price has gone up, but nothing else arrives in nine weeks.", ar: "كان المال المضمون الوحيد يوم الاثنين، وما زال كذلك. ارتفع الثمن، لكن لا مال غيره يصل خلال تسعة أسابيع." } },
+      { id: "small", text: { en: "A team of nine from now on, and no money from outside.", ar: "فريق من تسعة من الآن، ودون مال من الخارج." }, why: { en: "With two months' notice it saves nothing until week nine, and by then the money is gone.", ar: "مع إشعار مدته شهران لا يوفّر شيئًا قبل الأسبوع التاسع، وعندها يكون المال قد نفد." } },
+    ],
+    steps: [
+      { id: "open", text: { en: "Ask the bank to keep its offer open for a month.", ar: "اطلب من البنك إبقاء عرضه قائمًا شهرًا." }, why: { en: "A month doesn't help. The bank needs a customer who signs for a year, and none of them does.", ar: "لن يفيدك شهر إضافي. يحتاج البنك إلى عميل يوقّع عقدًا لسنة، ولا أحد منهم يفعل ذلك." } },
+      { id: "price", text: { en: "Hold out for 2 million, and answer Tariq next week.", ar: "تمسّك بالمليونين، وأجب طارقًا الأسبوع القادم." }, why: { en: "He wants an answer by Thursday. Without a year's contract, the bank is no second choice to bargain with.", ar: "يريد جوابًا قبل نهاية الخميس. ومن دون عقد لسنة لا يصلح البنك خيارًا ثانيًا تفاوض به." } },
+      { id: "others", text: { en: "Ask the other bus companies what would keep them for a year.", ar: "اسأل شركات الحافلات الأخرى عمّا يجعلها تبقى سنة." }, move: "knock", why: { en: "They can all leave at any time. You have just seen what one of them can do.", ar: "يمكنها كلها أن تغادر متى شاءت، وقد رأيت للتو أثر مغادرة واحدة." } },
+      { id: "contract", text: { en: "Get into the contract who decides what, before you sign.", ar: "ثبّت في العقد من يقرر ماذا قبل أن توقّع." }, move: "owner", why: { en: "“A say in big decisions” can mean anything. On paper, both sides know what it covers.", ar: "عبارة «رأي في القرارات الكبيرة» تحتمل كل معنى. على الورق يعرف الطرفان حدودها." } },
+      { id: "jobs", text: { en: "Warn the five people whose jobs could go.", ar: "نبّه الخمسة الذين قد يفقدون وظائفهم." }, why: { en: "With two months' notice their going saves nothing in time. Five good people would start looking elsewhere for nothing.", ar: "مع إشعار مدته شهران لا يوفّر رحيلهم شيئًا في الوقت المناسب، وسيبدأ خمسة موظفين البحث عن عمل آخر بلا داعٍ." } },
+      { id: "compare", text: { en: "Ask Salma to find a second investor to compare him with.", ar: "اطلب من سلمى البحث عن مستثمر ثانٍ للمقارنة." }, why: { en: "It is Wednesday, and Tariq wants an answer by Thursday. A new investor starts from nothing.", ar: "اليوم هو الأربعاء، وطارق يريد جوابًا قبل نهاية الخميس. أما المستثمر الجديد فسيبدأ من الصفر." } },
+      { id: "team", text: { en: "Tell the team yourself what has happened, before Sunday.", ar: "أخبر الفريق بنفسك بما حدث، قبل يوم الأحد." }, move: "voice", why: { en: "On Sunday the biggest customer disappears from their screens. They should know by then what comes next.", ar: "يوم الأحد يختفي أكبر عميل من شاشاتهم، وينبغي أن يعرفوا قبلها ما الذي سيأتي." } },
+    ],
+  },
+];

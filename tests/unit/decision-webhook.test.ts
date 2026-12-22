@@ -59,7 +59,7 @@ describe("new Arabic copy", () => {
     ar.teamInvite.changeInSettings,
     ar.teamInvite.planPrivate,
     ar.report.developmentReport,
-    ar.report.potentialNoteTeam,
+    ar.report.answers.points,
     ar.integrations.eventHelp.decision_recorded,
     ar.audit.categories.hire,
     ar.audit.targets.team_member,

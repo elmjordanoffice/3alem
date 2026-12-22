@@ -8,8 +8,6 @@ import {
   estimateDomain,
   estimateSkill,
   roleFit,
-  workStylePositions,
-  type CandidateModel,
   type RoleProfile,
 } from "@/lib/engine";
 import { levelRangeFromVariance } from "@/lib/levels";
@@ -20,6 +18,9 @@ import { finaliseClaims } from "./claims";
 import { templateAnalysis } from "./templates";
 import { analyseIntegrity } from "./integrity";
 import { offlineNarrative } from "./report-offline";
+import { reportProfile, type ReportProfile } from "./report-profile";
+import { resultForSession } from "@/lib/stretch/server";
+import { caseById } from "@/lib/stretch/cases";
 import { dispatchWebhook } from "@/lib/webhooks";
 import type { ReportContent, ReportDomain, ReportEvidence, ReportSkill } from "./report-types";
 
@@ -102,14 +103,23 @@ export async function buildReport(sessionId: string): Promise<void> {
   const hypotheses = model.hypotheses
     .filter((h) => h.status !== "OPEN")
     .map((h) => ({ skillKey: h.skill, name: catalog[h.skill]?.name ?? h.skill, direction: h.direction, status: h.status, ceiling: h.ceiling, condition: h.condition }));
-  const workStyle = Object.entries(workStylePositions(model)).map(([key, v]) => ({ key, ...v }));
+  const profile = reportProfile({
+    locale,
+    model,
+    role,
+    catalog,
+    domainNames: Object.fromEntries(DOMAINS.map((d) => [d.key, d.name[locale]])),
+    evidence,
+    situations: await situationsFor(sessionId),
+  });
 
   const events = await systemDb.integrityEvent.groupBy({ by: ["type"], where: { sessionId }, _count: true });
   const count = (t: string) => events.find((e) => e.type === t)?._count ?? 0;
   const itemsCompleted = await systemDb.item.count({ where: { sessionId, status: "ANSWERED" } });
   const inconsistent = Object.values(model.skills).filter((s) => s.flags.includes("inconsistent")).map((s) => catalog[s.key]?.name ?? s.key);
 
-  const facts = narrativeFacts({ model, role, catalog, domains, evidence, fit, hypotheses, workStyle });
+  const facts = narrativeFacts({ role, domains, evidence, hypotheses, profile });
+  const offline = () => offlineNarrative({ locale, kind, domains, evidence, fit, hypotheses, profile, role, catalog, model });
   let narrative: ReportNarrative;
   let writer = "report-offline.v1";
   if (getProvider()) {
@@ -119,22 +129,27 @@ export async function buildReport(sessionId: string): Promise<void> {
         { kind: writerKindFor(kind), language: locale, roleTitle: analysis?.roleTitle ?? template?.title ?? "", roleFit: kind === "TEAM_MEMBER" ? "" : `${fit.fit} (confidence ${round2(fit.confidence)})`, ...facts },
         { organizationId: session.organizationId, sessionId },
       );
-      narrative = sanitizeNarrative(reportNarrativeSchema.parse(output), evidence);
+      narrative = alignToProfile(sanitizeNarrative(reportNarrativeSchema.parse(output), evidence), offline(), profile);
       writer = reportWriter.version;
     } catch (e) {
       console.warn("[report] writer failed; using offline narrative", e);
-      narrative = offlineNarrative({ locale, kind, domains, evidence, fit, hypotheses, workStyle, role, catalog, model });
+      narrative = offline();
     }
   } else {
-    narrative = offlineNarrative({ locale, kind, domains, evidence, fit, hypotheses, workStyle, role, catalog, model });
+    narrative = offline();
   }
   // A team member always gets a development plan, even when the writer leaves it out (D-078).
   if (kind === "TEAM_MEMBER" && !narrative.plan?.length) {
-    narrative = { ...narrative, plan: offlineNarrative({ locale, kind, domains, evidence, fit, hypotheses, workStyle, role, catalog, model }).plan };
+    narrative = { ...narrative, plan: offline().plan };
   }
 
   const versions = [...new Set((await systemDb.itemScore.findMany({ where: { sessionId }, select: { scorerVersion: true } })).map((s) => s.scorerVersion))];
   const doubleScored = (await systemDb.itemScore.groupBy({ by: ["responseId"], where: { sessionId, pass: 2 } })).length;
+
+  // The ladder: reported beside the fit, never in it (D-088).
+  const ladder = await resultForSession(sessionId);
+  const best = ladder?.state.log.filter((e) => e.score.passed && e.answer.why.trim()).sort((a, b) => (caseById(b.caseId)?.rung ?? 0) - (caseById(a.caseId)?.rung ?? 0))[0];
+  const stretch = ladder ? { result: ladder.result, quote: best ? { title: caseById(best.caseId)?.title[locale] ?? "", text: best.answer.why.trim() } : null } : null;
 
   const claims = kind === "HIRE" ? await finaliseClaims(sessionId, model, catalog) : [];
 
@@ -151,7 +166,10 @@ export async function buildReport(sessionId: string): Promise<void> {
     narrative,
     evidence,
     hypotheses,
-    workStyle,
+    // Preferences are no longer asked or reported (D-089); older reports still carry them.
+    workStyle: [],
+    profile,
+    ...(stretch ? { stretch } : {}),
     integrity: {
       minutesUsed: Math.round(session.elapsedSeconds / 60),
       budgetMinutes: session.timeBudgetMinutes,
@@ -224,26 +242,31 @@ export function sanitizeNarrative(n: ReportNarrative, evidence: Record<string, u
   };
 }
 
-function narrativeFacts(x: {
-  model: CandidateModel;
-  role: RoleProfile;
-  catalog: Record<string, { name: string }>;
-  domains: ReportDomain[];
-  evidence: Record<string, ReportEvidence>;
-  fit: ReturnType<typeof roleFit>;
-  hypotheses: ReportContent["hypotheses"];
-  workStyle: ReportContent["workStyle"];
-}) {
+/** The writer phrases exactly the points the evidence allows: extra ones go, missing ones come from the templates. */
+export function alignToProfile(n: ReportNarrative, offline: ReportNarrative, profile: Pick<ReportProfile, "strengths" | "needs">): ReportNarrative {
+  const pick = (points: ReportProfile["strengths"], written: ReportNarrative["strengths"], fallback: ReportNarrative["strengths"]) =>
+    points.flatMap((p) => written.find((c) => c.skillKey === p.key) ?? fallback.find((c) => c.skillKey === p.key) ?? []);
+  return {
+    ...n,
+    strengths: pick(profile.strengths, n.strengths, offline.strengths),
+    developmentAreas: pick(profile.needs, n.developmentAreas, offline.developmentAreas),
+    hiddenPotential: [],
+  };
+}
+
+/** The situations of the "How far would you go?" set this person answered, by id. */
+async function situationsFor(sessionId: string): Promise<Record<string, string>> {
+  const item = await systemDb.item.findFirst({ where: { sessionId, type: "FORCED_CHOICE_WORK_STYLE", status: "ANSWERED" }, select: { content: true } });
+  const list = item ? itemContentSchema.safeParse(item.content).data?.task.howMuch?.situations : undefined;
+  return Object.fromEntries((list ?? []).map((s) => [s.id, s.text]));
+}
+
+function narrativeFacts(x: { role: RoleProfile; domains: ReportDomain[]; evidence: Record<string, ReportEvidence>; hypotheses: ReportContent["hypotheses"]; profile: ReportProfile }) {
   const profile = x.domains
     .map((d) => `${d.name}: ${d.estimate} (range ${d.range[0]}–${d.range[1]}, confidence ${d.confidence})\n${d.subSkills.map((s) => `  - ${s.key} ${s.name}: ${s.estimate} (${s.range[0]}–${s.range[1]}, conf ${s.confidence}${s.flags.length ? `, ${s.flags.join("/")}` : ""})`).join("\n")}`)
     .join("\n");
   const hypotheses = x.hypotheses.map((h) => `${h.direction} ${h.status}: ${h.skillKey}${h.ceiling ? ` ceiling ${h.ceiling}` : ""}${h.condition ? ` condition ${h.condition}` : ""}`).join("\n");
-  const beyondRole = x.domains
-    .flatMap((d) => d.subSkills)
-    .filter((s) => s.estimate >= Math.max(4, x.role.expectedLevel + 0.75) && (x.role.domainWeights[x.role.domainOf[s.key] ?? ""] ?? 0) < 0.5 && s.confidence >= 0.5)
-    .map((s) => `${s.key} ${s.name}: ${s.estimate}`)
-    .join("\n");
-  const workStyle = x.workStyle.map((w) => `${w.key}: ${w.position.toFixed(2)} (n=${w.n})`).join("\n");
+  const points = (list: ReportProfile["strengths"]) => list.map((p) => `${p.key} | ${p.name} | ${p.band} | evidence ${p.evidenceIds.join(", ")}${p.underTime ? " | mainly under time pressure" : ""} | this level: ${p.shows}${p.next ? ` | one level up: ${p.next}` : ""}`).join("\n");
   const evidence = Object.values(x.evidence)
     .map((e) => `${e.id} | ${e.skillKey} | level ${e.level} | chapter ${e.chapter} "${e.itemTitle}" (${e.stage}) | "${e.quote}"`)
     .join("\n");
@@ -254,7 +277,7 @@ function narrativeFacts(x: {
     .slice(0, 5)
     .map((s) => `${s.key} ${s.name}: confidence ${s.confidence}`)
     .join("\n");
-  return { profile, hypotheses, beyondRole, workStyle, evidence, lowConfidence };
+  return { profile, hypotheses, strengths: points(x.profile.strengths), needs: points(x.profile.needs), evidence, lowConfidence };
 }
 
 function round1(x: number) {

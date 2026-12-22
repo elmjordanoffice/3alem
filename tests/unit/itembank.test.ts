@@ -61,7 +61,7 @@ describe("curated item bank", () => {
     for (const item of BANK) {
       for (const lang of ["en", "ar"] as const) {
         const t = item.content[lang].task;
-        const need = { choice: t.options, ranking: t.rankItems, allocation: t.allocation, written: t.written, inbox: t.inbox, roleplay: t.roleplay, design: t.design, chain: t.chain, forced_choice: t.forcedChoice }[t.kind];
+        const need = { choice: t.options, ranking: t.rankItems, allocation: t.allocation, written: t.written, inbox: t.inbox, roleplay: t.roleplay, design: t.design, chain: t.chain, forced_choice: t.forcedChoice, how_much: t.howMuch }[t.kind];
         expect(need, `${item.id} (${lang}): task.kind ${t.kind} has no payload`).toBeDefined();
       }
       if (item.content.en.task.kind === "choice") {

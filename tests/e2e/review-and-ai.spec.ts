@@ -48,6 +48,8 @@ test("a reviewer reads the full answer behind a quote and adjusts a level with a
   await page.keyboard.press("Escape");
 
   const note = `Reviewer check ${Date.now()}: the replies show clear ownership.`;
+  // The skill profile is folded under the three answers.
+  await page.locator("#profile").getByRole("button", { name: /^Skill profile/ }).click();
   await page.locator("#profile").getByRole("button", { name: /^Adjust / }).first().click();
   await page.getByRole("radio", { name: /4$/ }).click();
   await page.getByLabel("Why (required)").fill(note);

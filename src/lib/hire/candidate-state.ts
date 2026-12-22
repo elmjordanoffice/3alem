@@ -8,6 +8,8 @@ import type { ItemMeta } from "./items";
 import { recapFrom, type Recap } from "./recap";
 import { clockFor, noteFor, withOwnTime, type StoryClock, type StoryNote } from "./story";
 import { claimQuestionCount } from "./claims";
+import { sessionRun, viewOf } from "@/lib/stretch/server";
+import type { StretchView } from "@/lib/stretch/view";
 
 export interface PublicWorld {
   companyName: string;
@@ -69,6 +71,8 @@ export type CandidateView =
       /** Where the scene sits in the in-story week, and a colleague's note about the last one (see story.ts). */
       story?: { clock: StoryClock; note: StoryNote | null };
     }
+  /** The stretch ladder, after the role's scenes (D-088). */
+  | { view: "stretch"; branding: Branding; minutesLeft: number; stretch: StretchView }
   | { view: "paused"; branding: Branding; world: PublicWorld; chapterIndex: number; minutesLeft: number }
   | { view: "complete"; branding: Branding; roleTitle: string; recap?: Recap };
 
@@ -119,7 +123,7 @@ export async function candidateView(token: string): Promise<CandidateView> {
   return viewForSession(session, brand, roleTitle);
 }
 
-type SessionLike = { id: string; status: string; currentChapter: number; timeBudgetMinutes: number; elapsedSeconds: number; accommodations: unknown; locale?: string };
+type SessionLike = { id: string; status: string; currentChapter: number; timeBudgetMinutes: number; elapsedSeconds: number; stretchMinutes: number; accommodations: unknown; locale?: string };
 
 /** The view for an existing session (shared by Hire candidates and Grow). */
 export async function viewForSession(session: SessionLike, brand: Branding, roleTitle: string): Promise<CandidateView> {
@@ -141,7 +145,11 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
   const left = await minutesLeft(session);
   const chapterIndex = Math.max(0, (item?.chapter ?? session.currentChapter) - 1);
   if (session.status === "PAUSED") return { view: "paused", branding: brand, world, chapterIndex, minutesLeft: Math.round(left) };
-  if (!item) return { view: "preparing", branding: brand };
+  if (!item) {
+    const run = session.stretchMinutes ? await sessionRun(session.id) : null;
+    if (run && !run.completedAt) return { view: "stretch", branding: brand, minutesLeft: Math.round(left), stretch: viewOf(run, session.locale === "ar" ? "ar" : "en") };
+    return { view: "preparing", branding: brand };
+  }
 
   if (item.chapter > session.currentChapter) {
     const decisions = ((worldRow.hooks as { decisions?: string[] }).decisions ?? []).slice(-3);

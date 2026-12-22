@@ -1,5 +1,6 @@
 import type { ItemHidden } from "@/lib/assessment/item-schema";
 import type { ScorerOutput } from "../prompts/scorer";
+import { latinDigits } from "@/lib/claims/extract";
 import { DOMAIN_HABITS, habitsIn } from "./signals";
 import { affirms, containsAny, sentenceWith, sentences, wordCount } from "./text";
 
@@ -24,13 +25,16 @@ export function offlineScore(input: {
   stage: "MAIN" | "PROBE" | "TWIST" | "ROLE_PLAY_TURN";
   response: string;
 }): ScorerOutput {
-  const text = input.response.trim();
+  const raw = input.response.trim();
+  // "٤٣٧٠" and "4370" are the same evidence. One character for one, so a quote is cut from the person's own text.
+  const text = latinDigits(raw);
+  const ownWords = (q: string) => (text.includes(q) ? raw.slice(text.indexOf(q), text.indexOf(q) + q.length) : q);
   const noticed = input.hidden.embeddedDetail ? Boolean(containsAny(text, input.hidden.embeddedDetail.keywords)) : false;
   if (wordCount(text) < 3) return { scores: [], embeddedDetailNoticed: false };
 
   const words = wordCount(text);
   const followUp = input.stage === "PROBE" || input.stage === "TWIST" || input.stage === "ROLE_PLAY_TURN";
-  const hasNumbers = /\d|[٠-٩]/.test(text);
+  const hasNumbers = /\d/.test(text);
   const structured = sentences(text).length >= 4 || /^\s*([-*•]|\d+[.)])\s/m.test(text);
   const habits = habitsIn(text);
 
@@ -72,7 +76,7 @@ export function offlineScore(input: {
       competencyKey: key,
       level: clamped,
       confidence: Math.min(0.75, 0.4 + matched * 0.09 + shown.length * 0.03 + (noticed ? 0.04 : 0) + (words >= 40 ? 0.05 : 0)),
-      evidenceQuote: quote,
+      evidenceQuote: ownWords(quote),
       rationale: rationaleFor(strongHits, redHits, shown),
     };
   });

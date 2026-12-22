@@ -258,6 +258,11 @@
     padding-inline: 0.15em;
     border-radius: 2px;
   }
+  /* On paper a gradient band shifts at line breaks and reads as a strikethrough: a flat, lighter marker instead. */
+  @media print {
+    html, body { background: #fff !important; }
+    .evidence-mark { background: color-mix(in srgb, var(--highlight) 45%, white); }
+  }
   /* On ink the text is white, so a half-height band would run through it: a full marker, ink words. */
   .hero-card .evidence-mark, .r-on-hero .evidence-mark {
     background: var(--highlight);
@@ -818,4 +823,10 @@ html[data-r-motion] [data-narrow]:not([data-in]) .r-fade { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .mark-live .mark-outer, .mark-live .mark-inner { animation: none; stroke-dashoffset: 0; }
   .mark-live .mark-dot { animation: none; opacity: 1; }
+}
+
+/* The ladder: a step passed with hints. Striped, so it never reads as "on their own" without colour. */
+.stretch-help {
+  background: repeating-linear-gradient(135deg, var(--accent) 0 3px, var(--accent-subtle) 3px 9px);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }

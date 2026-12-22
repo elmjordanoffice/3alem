@@ -2,8 +2,12 @@ import "server-only";
 import { itemContentSchema, itemHiddenSchema, type ItemContent, type ItemHidden } from "@/lib/assessment/item-schema";
 import type { ResponseContent } from "@/lib/assessment/response-schema";
 import { systemDb } from "@/lib/db";
-import { acknowledgeChapter, beginAssessment, currentItem, currentStage, roleplayTurn, submitResponse } from "@/lib/hire/session";
+import { acknowledgeChapter, beginAssessment, currentItem, currentStage, roleplayTurn, stretchStep, submitResponse } from "@/lib/hire/session";
 import { buildReport } from "@/lib/hire/report";
+import { caseById } from "@/lib/stretch/cases";
+import { canTry, nextStep } from "@/lib/stretch/engine";
+import { LADDER_DOMAINS, sessionRun } from "@/lib/stretch/server";
+import type { StretchCase, StretchState } from "@/lib/stretch/types";
 
 /**
  * Drives a session through the real pipeline with answers shaped by a
@@ -34,10 +38,17 @@ const latin = (k: string) => /^[\x20-\x7e]+$/.test(k);
 function firstPerson(text: string, lang: "en" | "ar") {
   const clean = text.trim().replace(/[.。]+$/, "");
   if (lang === "ar") return clean.replace(/^ي/, "سأ");
+  const plain = (word: string) => {
+    const v = word.toLowerCase();
+    return /ies$/.test(v) ? v.replace(/ies$/, "y") : /(sses|shes|ches|xes|zes)$/.test(v) ? v.slice(0, -2) : /s$/.test(v) && !/ss$/.test(v) ? v.slice(0, -1) : v;
+  };
   const [verb = "", ...rest] = clean.split(" ");
-  const v = verb.toLowerCase();
-  const base = /ies$/.test(v) ? v.replace(/ies$/, "y") : /(sses|shes|ches|xes|zes)$/.test(v) ? v.slice(0, -2) : /s$/.test(v) && !/ss$/.test(v) ? v.slice(0, -1) : v;
-  return [base, ...rest].join(" ").replace(/\btheir\b/g, "my").replace(/\bthey\b/g, "I");
+  return [plain(verb), ...rest]
+    .join(" ")
+    // "Buries the delay or omits the new date": the second verb turns too.
+    .replace(/\b(or|and|then) (omits|calls|blames|asks|shares|sends|gives|keeps|makes|names|moves|sets|tells|uses|says|proposes|offers|checks|explains|protects|treats|assumes|promises|ignores|leaves|puts|takes|accepts|waits|decides)\b/g, (_, j: string, w: string) => `${j} ${plain(w)}`)
+    .replace(/\btheir\b/g, "my")
+    .replace(/\bthey\b/g, "I");
 }
 
 /**
@@ -51,9 +62,10 @@ function sentenceFor(signal: { text: string; keywords: string[] }, strong: boole
   const act = firstPerson(signal.text, lang);
   if (lang === "ar") {
     const tail = ks.length ? ` ${pick(["والمهم هنا:", "وأستند في ذلك إلى", "تحديدًا:"])} ${ks.join(" و")}.` : ".";
-    return strong ? `${pick(["أولًا،", "قبل أن أقرر،", ""])} ${act}${tail}`.trim() : `${pick(["بصراحة،", "على الأرجح"])} ${act}${tail}`;
+    return strong ? `${pick(["أولًا،", "قبل أن أقرر،", ""])} ${act}${tail}`.trim() : `${pick(["بصراحة،", "على الأرجح"])} ${act}${ks.length ? `، مثلًا: «${ks.join("» و«")}»` : ""}.`;
   }
-  const opener = strong ? pick(["First, I'd", "Before deciding anything, I'd", "I'd start by trying to", "My first step would be to"]) : pick(["Honestly, I'd just", "I'd probably", "To keep things moving, I'd"]);
+  const opener = strong ? pick(["First, I'd", "Before deciding anything, I'd", "The first thing I'd do is", "My first step would be to"]) : pick(["Honestly, I'd just", "I'd probably", "To keep things moving, I'd"]);
+  if (!strong && ks.length) return `${opener} ${act}: something like “${ks.join("” or “")}”.`;
   const tail = ks.length ? ` ${pick(["The specifics that matter:", "I'd point to", "The detail I'd use:"])} ${ks.join(" and ")}.` : ".";
   return `${opener} ${act}.${tail}`.replace(/\.\./g, ".").replace(/\. ([a-z])/g, (_, c: string) => `. ${c.toUpperCase()}`);
 }
@@ -108,6 +120,8 @@ function mainContent(content: ItemContent, text: string, r: () => number): Respo
       return { kind: "chain", choices: t.chain!.rounds.map((round) => ({ roundId: round.id, optionId: round.options[Math.floor(r() * round.options.length)]!.id, reason: text.slice(0, 300) })) };
     case "forced_choice":
       return { kind: "forced_choice", picks: Object.fromEntries(t.forcedChoice!.pairs.map((pair) => [pair.id, r() < 0.5 ? ("a" as const) : ("b" as const)])) };
+    case "how_much":
+      return { kind: "how_much", picks: Object.fromEntries(t.howMuch!.situations.map((s) => [s.id, 1 + Math.floor(r() * 5)])) };
     default:
       return { kind: "written", text };
   }
@@ -119,7 +133,56 @@ export function simulatedAnswer(content: ItemContent, hidden: ItemHidden, target
   return mainContent(content, answerText(hidden, targets, persona, r, lang), r);
 }
 
-export async function simulateSession(sessionId: string, persona: SimPersona) {
+/** The hardest scene a persona gets right on their own: strong people reach the fourth step, weak ones the second. */
+function ladderReach(persona: SimPersona, domains: string[]) {
+  const up = domains.filter((d) => persona.strengths.includes(d)).length;
+  const down = domains.filter((d) => persona.weaknesses.includes(d)).length;
+  return up > down ? 4 : down > up ? 2 : 3;
+}
+
+/** A good answer to a scene, or one that misses the deciding fact, the way people usually miss it. */
+function ladderAnswer(c: StretchCase, good: boolean, lang: "en" | "ar") {
+  const decisive = c.asks.filter((q) => q.decisive);
+  const right = c.courses.find((o) => o.right)!;
+  const steps = good ? c.steps.filter((s) => s.move) : [...c.steps.filter((s) => s.move).slice(0, 1), ...c.steps.filter((s) => !s.move).slice(0, 2)];
+  const fact = decisive[0]!.a[lang].split(/(?<=[.!?؟])\s/)[0]!;
+  const why = good
+    ? lang === "ar"
+      ? `ما حسم الأمر عندي هذه المعلومة: «${fact.replace(/[.]$/, "")}». ولو تغيّرت لتغيّر قراري.`
+      : `What settled it for me was one answer: “${fact}” If that changed, so would my decision.`
+    : lang === "ar"
+      ? "اخترت أسرع طريق ليبقى العمل ماضيًا، ويمكننا التعديل لاحقًا إن لزم."
+      : "I chose the quickest way to keep things moving. We can adjust later if we need to.";
+  return { asks: (good ? decisive : c.asks.filter((q) => !q.decisive).slice(0, 1)).map((q) => q.id), course: good ? right.id : c.courses.find((o) => !o.right)!.id, steps: steps.map((s) => s.id), why };
+}
+
+/** Climb the ladder through the same steps a person takes. */
+async function climb(sessionId: string, persona: SimPersona, lang: "en" | "ar") {
+  const send = (action: unknown) => stretchStep(sessionId, { action, ms: 25_000 });
+  await send({ do: "begin" });
+  for (let guard = 0; guard < 80; guard++) {
+    const run = await sessionRun(sessionId);
+    if (!run || run.completedAt) return;
+    const s = run.state as unknown as StretchState;
+    const next = nextStep(s);
+    if (next.step === "done") return;
+    const c = caseById(next.caseId)!;
+    const reach = ladderReach(persona, LADDER_DOMAINS[s.ladder]);
+    // Two hints are enough for most; what was learned carries over to the fresh scene for those who notice details.
+    if (next.step === "hints" && !canTry(s)) {
+      await send(next.hints < 4 ? { do: "hint", caseId: c.id, n: next.hints + 1 } : { do: "on", caseId: c.id });
+      continue;
+    }
+    const good = next.step === "scene" ? c.rung <= reach : next.step === "hints" ? next.hints >= 2 : persona.attention >= 0.5;
+    const a = ladderAnswer(c, good, lang);
+    for (const id of a.asks) if (!s.current.asked.includes(id)) await send({ do: "ask", caseId: c.id, id });
+    if (c.turn && !s.current.firstCourse) await send({ do: "course", caseId: c.id, id: a.course });
+    await send({ do: "course", caseId: c.id, id: a.course });
+    await send({ do: "answer", caseId: c.id, at: s.log.length, steps: a.steps, why: a.why });
+  }
+}
+
+export async function simulateSession(sessionId: string, persona: SimPersona, { ladder = true }: { /** False stops where the ladder starts. */ ladder?: boolean } = {}) {
   const r = rng(persona.seed);
   const session = await systemDb.assessmentSession.findUniqueOrThrow({ where: { id: sessionId } });
   const lang = session.locale === "ar" ? "ar" : "en";
@@ -128,7 +191,13 @@ export async function simulateSession(sessionId: string, persona: SimPersona) {
     const s = await systemDb.assessmentSession.findUniqueOrThrow({ where: { id: sessionId } });
     if (["COMPLETED", "SCORED", "REPORTED"].includes(s.status)) break;
     const item = await currentItem(sessionId);
-    if (!item) break;
+    if (!item) {
+      if (await sessionRun(sessionId)) {
+        if (!ladder) return;
+        await climb(sessionId, persona, lang);
+      }
+      break;
+    }
     if (item.chapter > s.currentChapter) await acknowledgeChapter(sessionId);
     const content = itemContentSchema.parse(item.content);
     const hidden = itemHiddenSchema.parse(item.rubric);

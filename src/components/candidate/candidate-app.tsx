@@ -7,6 +7,8 @@ import type { CandidateView } from "@/lib/hire/candidate-state";
 import type { SubmitPayload } from "./item-screen";
 import { Briefing, Complete, Landing, Paused, StateScreen, Transition } from "./screens";
 import { ItemScreen } from "./item-screen";
+import { StretchScreen } from "./stretch-screen";
+import type { StretchAction } from "@/lib/stretch/engine";
 import { CandidateShell } from "./shell";
 import { SentToast } from "./delight";
 import { StoryLoading } from "./story";
@@ -17,6 +19,9 @@ export interface CandidateApi {
   begin: () => Promise<CandidateView>;
   submit: (p: SubmitPayload) => Promise<{ ok: boolean; error?: string; view: CandidateView }>;
   roleplay: (input: { itemId: string; clientId: string; text: string }) => Promise<{ ok: boolean; reply?: string; ended?: boolean }>;
+  /** The stretch ladder and stopping it (Hire only; D-088). */
+  stretch?: (input: { action: StretchAction; ms: number }) => Promise<{ ok: boolean; error?: string; view: CandidateView }>;
+  finish?: () => Promise<CandidateView>;
   continueChapter: () => Promise<CandidateView>;
   pause: () => Promise<CandidateView>;
   resume: () => Promise<CandidateView>;
@@ -88,6 +93,18 @@ export function CandidateApp({ token, initial, api, completeSlot }: { token: str
         return <Paused v={view} onResume={async () => setView(await api.resume())} />;
       case "complete":
         return completeSlot ?? <Complete v={view} onFeedback={api.feedback} onFairness={api.fairness} />;
+      case "stretch":
+        return (
+          <StretchScreen
+            v={view}
+            send={async (action, ms) => {
+              const res = await api.stretch!({ action, ms });
+              setView(res.view);
+              return { ok: res.ok, error: res.error };
+            }}
+            onStop={api.finish ? async () => setView(await api.finish!()) : undefined}
+          />
+        );
       case "item":
         return (
           <ItemScreen

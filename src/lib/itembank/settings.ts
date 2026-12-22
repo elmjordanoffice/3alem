@@ -97,6 +97,10 @@ export const SETTINGS: Record<string, Setting> = {
   "tech-pm-02-launch-plan-estimate": { worlds: [SOFTWARE, FINANCE, RETAIL] },
   "tech-ops-01-warehouse-bottleneck": { worlds: [LOGISTICS, RETAIL] },
   "tech-ops-02-reorder-point": { worlds: [ENERGY, LOGISTICS, RETAIL] },
+  // Thousands of people a week book on their phones: not the energy company, which sells to industry.
+  "tech-des-01-the-grey-button": { worlds: [SOFTWARE, RETAIL, HEALTH, FINANCE, LOGISTICS] },
+  // Advertises to win new customers by the thousand.
+  "tech-mkt-01-ten-per-customer": { worlds: [RETAIL, SOFTWARE, FINANCE] },
 };
 
 /** Whether a case can happen in the session's company. Unknown company: anything goes. */

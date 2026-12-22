@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ROLE_FAMILIES } from "@/lib/framework/role-families";
-import { buildRoleProfile, createModel, recordItem, recordWorkStyle, reviewHypotheses, selectNextTarget, shouldStop, updateModel } from "@/lib/engine";
+import { buildRoleProfile, createModel, recordBalance, recordItem, reviewHypotheses, selectNextTarget, shouldStop, updateModel } from "@/lib/engine";
 import { BANK, WORLDS } from "@/lib/itembank";
 import { bankContent, resolveBankItem, stageFor } from "@/lib/itembank/resolve";
 import { HOME_WORLD, SETTINGS, fitsWorld, jobFit } from "@/lib/itembank/settings";
@@ -19,7 +19,7 @@ function play(family: string, worldId: string | null, level: number) {
     if (!t || !item) break;
     used.add(item.id);
     model = recordItem(model, { itemId: item.id, type: item.type, difficulty: item.difficulty, targets: item.targets, minutes: item.minutes, chapter: 1, purpose: t.purpose, timed: false, hypothesisId: t.hypothesisId });
-    if (item.type === "FORCED_CHOICE_WORK_STYLE") model = recordWorkStyle(model, [{ style: "workstyle.risk", pole: "a" }]);
+    if (item.type === "FORCED_CHOICE_WORK_STYLE") model = recordBalance(model, item.hidden.en.howMuch!.map((h) => ({ id: h.id, pair: h.pair, right: h.right, chosen: h.right })));
     else {
       const scores = item.targets.map((competencyKey, i) => ({ competencyKey, level: Math.min(5, Math.max(1, level + ((used.size + i) % 3) - 1)), confidence: 0.75, evidenceQuote: "…" }));
       const ref = { itemId: item.id, type: item.type, difficulty: item.difficulty, timed: false };

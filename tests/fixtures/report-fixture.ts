@@ -1,6 +1,7 @@
 import { DOMAINS } from "@/lib/framework/data";
 import { buildRoleProfile, createModel, type RoleProfile } from "@/lib/engine";
 import type { offlineNarrative } from "@/lib/hire/report-offline";
+import type { ReportPoint } from "@/lib/hire/report-profile";
 import type { ReportDomain, ReportEvidence, ReportSkill } from "@/lib/hire/report-types";
 
 /**
@@ -29,6 +30,12 @@ export function narrativeInput(kind: "HIRE" | "GROW" | "TEAM_MEMBER", locale: "e
     });
     return { key: d.key, name: d.name[locale], estimate: level, confidence: 0.65, range: [level - 0.5, level + 0.5], observations: 4, evidenceIds: subSkills.flatMap((s) => s.evidenceIds), flags: [], importance: null, subSkills };
   });
+  const point = (key: string, band: "clear" | "likely"): ReportPoint => {
+    const def = DOMAINS.find((d) => d.key === key)!.subSkills[0]!;
+    const skill = domains.find((d) => d.key === key)!.subSkills[0]!;
+    const level = Math.round(skill.estimate) as 1 | 2 | 3 | 4 | 5;
+    return { key: def.key, name: skill.name, domain: key, scope: "skill", band, shows: def.anchors[level][locale], next: level < 5 ? def.anchors[(level + 1) as 5][locale] : null, ask: null, evidenceIds: skill.evidenceIds, underTime: false };
+  };
   return {
     locale,
     kind,
@@ -36,7 +43,13 @@ export function narrativeInput(kind: "HIRE" | "GROW" | "TEAM_MEMBER", locale: "e
     evidence,
     fit: { fit: "PARTIAL", confidence: 0.6, margin: 0.1, gaps: [{ key: "judgment", gap: 0.9 }] } as unknown as Parameters<typeof offlineNarrative>[0]["fit"],
     hypotheses: [],
-    workStyle: [{ key: "workstyle.pace", position: 0.4, n: 3 }],
+    profile: {
+      strengths: [point("communication", "clear"), point("leadership", "likely")],
+      needs: [point("judgment", "clear")],
+      meets: [{ key: "management", name: domains.find((d) => d.key === "management")!.name }],
+      unsure: [{ key: "technical", name: domains.find((d) => d.key === "technical")!.name }],
+      balance: [],
+    },
     role,
     catalog: {},
     model: createModel(role),

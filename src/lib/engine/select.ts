@@ -11,6 +11,7 @@ import {
   TYPE_AFFINITY,
   dialsFor,
 } from "./config";
+import { balanceSetFor } from "./balance";
 import { pendingHypothesisWork } from "./hypotheses";
 import { confidenceOf, domainsOf, estimateSkill } from "./model";
 import type { Budget, CandidateModel, RoleProfile, Target, TargetPurpose } from "./types";
@@ -214,9 +215,9 @@ export function selectNextTarget(model: CandidateModel, role: RoleProfile, budge
     }
   }
 
-  // Work style: one forced-choice set after calibration, while there is room.
+  // "How far would you go?" (overused strengths): one set after calibration, while there is room.
   if (typeCount(model, "FORCED_CHOICE_WORK_STYLE") === 0 && calibrated >= 3 && remaining >= 12) {
-    return makeTarget(["collaboration.self-awareness"], "FORCED_CHOICE_WORK_STYLE", 2, "explore", false, model, "work-style tendencies");
+    return { ...makeTarget(["collaboration.self-awareness"], "FORCED_CHOICE_WORK_STYLE", 2, "explore", false, model, "overused strengths"), balanceSet: balanceSetFor(role) };
   }
 
   const inFlight = inFlightSkills(model);

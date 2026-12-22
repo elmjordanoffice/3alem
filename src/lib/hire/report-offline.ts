@@ -1,5 +1,6 @@
 import type { CandidateModel, RoleProfile, roleFit } from "@/lib/engine";
 import type { ReportNarrative } from "@/lib/ai/prompts/report-writer";
+import type { ReportPoint, ReportProfile } from "./report-profile";
 import type { ReportContent, ReportDomain, ReportEvidence, ReportSkill } from "./report-types";
 import { guideFor } from "@/lib/framework/interview-guide";
 
@@ -12,11 +13,6 @@ import { guideFor } from "@/lib/framework/interview-guide";
  * written to the person, in a development voice: no role fit, no interview,
  * and a plan for what to practise next (D-078).
  */
-
-const LEVEL = {
-  en: ["", "emerging", "developing", "proficient", "advanced", "expert"],
-  ar: ["", "ناشئ", "في طور النمو", "متمكّن", "متقدّم", "خبير"],
-};
 
 const QUESTIONS: Record<string, { en: [string, string]; ar: [string, string] }> = {
   technical: {
@@ -69,10 +65,6 @@ const PRACTICE: Record<string, { en: string; ar: string }> = {
   adaptability: { en: "Consequence chains where the situation changes mid-way", ar: "سلاسل عواقب يتغير فيها الموقف في منتصف الطريق" },
 };
 
-function band(x: number) {
-  return Math.min(5, Math.max(1, Math.round(x)));
-}
-
 export function offlineNarrative(x: {
   locale: "en" | "ar";
   kind: "HIRE" | "GROW" | "TEAM_MEMBER";
@@ -80,7 +72,7 @@ export function offlineNarrative(x: {
   evidence: Record<string, ReportEvidence>;
   fit: ReturnType<typeof roleFit>;
   hypotheses: ReportContent["hypotheses"];
-  workStyle: ReportContent["workStyle"];
+  profile: ReportProfile;
   role: RoleProfile;
   catalog: Record<string, { name: string }>;
   model: CandidateModel;
@@ -90,69 +82,58 @@ export function offlineNarrative(x: {
   const you = x.kind !== "HIRE";
   const team = x.kind === "TEAM_MEMBER";
   const measured = x.domains.flatMap((d) => d.subSkills.map((s) => ({ ...s, domain: d.key, domainName: d.name }))).filter((s) => s.observations > 0 && s.evidenceIds.length > 0);
-  const byHigh = [...measured].sort((a, b) => b.estimate - a.estimate || b.confidence - a.confidence);
   const byLow = [...measured].sort((a, b) => a.estimate - b.estimate || b.confidence - a.confidence);
-  const quote = (s: ReportSkill) => x.evidence[s.evidenceIds[0]!];
+  // For the plan only: the lowest measured levels, sure or not, are what practice starts with.
+  const weak = byLow.filter((s) => s.estimate <= x.role.expectedLevel - 0.4 && !x.profile.strengths.some((t) => t.key === s.key)).slice(0, 3);
 
-  const describe = (s: ReportSkill & { domainName: string }, positive: boolean) => {
-    const e = quote(s)!;
-    const lvl = LEVEL[x.locale][band(s.estimate)];
-    if (ar) {
-      return positive
-        ? `${you ? "ظهر لديك" : "أظهر"} مستوى ${lvl} في ${s.name} في «${e.itemTitle}» (الفصل ${e.chapter}).`
-        : `${s.name} عند مستوى ${lvl} حالياً؛ ظهر ذلك في «${e.itemTitle}» (الفصل ${e.chapter}).${s.flags.includes("conditional") ? " يظهر هذا النمط تحت ضغط الوقت تحديداً." : ""}`;
-    }
-    const subject = you ? "You showed" : "Showed";
-    return positive
-      ? `${subject} ${lvl} ${s.name.toLowerCase()} in "${e.itemTitle}" (chapter ${e.chapter}).`
-      : `${s.name} is at a ${lvl} level for now; it showed in "${e.itemTitle}" (chapter ${e.chapter}).${s.flags.includes("conditional") ? " The pattern appeared mainly under time pressure." : ""}`;
+  // Which strengths and needs may be named is decided by the evidence rules (report-profile.ts), not here.
+  const scenes = (ids: string[]) => {
+    const titles = [...new Set(ids.map((id) => x.evidence[id]?.itemTitle).filter((v): v is string => Boolean(v)))];
+    return new Intl.ListFormat(x.locale, { type: "conjunction" }).format(titles.map((title) => (ar ? `«${title}»` : `“${title}”`)));
   };
-
-  const strong = byHigh.filter((s) => s.estimate >= Math.max(3.4, x.role.expectedLevel)).slice(0, 3);
-  const strengths = strong.map((s) => ({ skillKey: s.key, headline: s.name, explanation: describe(s, true), evidenceIds: s.evidenceIds.slice(0, 2) }));
-  const hidden = byHigh
-    .filter((s) => s.estimate >= Math.max(4, x.role.expectedLevel + 0.75) && (x.role.domainWeights[s.domain] ?? 0) < 0.5 && !strong.some((t) => t.key === s.key))
-    .slice(0, 2)
-    .map((s) => ({
-      skillKey: s.key,
-      headline: team
-        ? ar ? `${s.name} يتجاوز مجالات تركيز الفريق` : `${s.name} beyond the team's focus areas`
-        : ar ? `${s.name} يتجاوز متطلبات الدور` : `${s.name} beyond what the role asks`,
-      explanation: describe(s, true),
-      evidenceIds: s.evidenceIds.slice(0, 2),
-    }));
-  const weak = byLow.filter((s) => s.estimate <= x.role.expectedLevel - 0.4 && !strong.some((t) => t.key === s.key)).slice(0, 3);
-  const developmentAreas = weak.map((s) => ({
-    skillKey: s.key,
-    headline: ar ? `بناء ${s.name}` : `Build ${s.name.toLowerCase()}`,
-    explanation: describe(s, false),
-    evidenceIds: s.evidenceIds.slice(0, 2),
-  }));
-
-  const pace = x.workStyle.find((w) => w.key === "workstyle.pace");
-  const adapt = x.domains.find((d) => d.key === "adaptability");
-  const fast = pace ? pace.position > 0.2 : false;
-  const revises = adapt ? adapt.estimate >= 3.5 : false;
-  const decisionPattern = {
-    headline: you
-      ? ar
-        ? `${fast ? "تقرر بسرعة" : "تقرر بتأنٍ"}${revises ? " وتراجع قرارك جيداً عند ظهور معلومات جديدة" : " وتميل إلى التمسك بقرارك الأول"}`
-        : `${fast ? "You decide fast" : "You decide deliberately"}${revises ? " and revise well when new information arrives" : " and tend to hold to a first decision"}`
-      : ar
-        ? `${fast ? "يقرر بسرعة" : "يقرر بتأنٍ"}${revises ? " ويراجع قراره جيداً عند ظهور معلومات جديدة" : " ويميل إلى التمسك بقراره الأول"}`
-        : `${fast ? "Decides fast" : "Decides deliberately"}${revises ? " and revises well when new information arrives" : " and tends to hold to a first decision"}`,
+  const say = (p: ReportPoint) => ({
+    skillKey: p.key,
+    headline: p.name,
     explanation: ar
-      ? "مستخلص من اختيارات أسلوب العمل ومن الردود بعد تغيّر أحد القيود في كل موقف."
-      : "Drawn from the work-style choices and from answers after one constraint changed in each scenario.",
-    evidenceIds: adapt?.evidenceIds.slice(0, 2) ?? [],
-  };
+      ? `ظهر في ${scenes(p.evidenceIds)}.${p.shows ? ` وصف هذا المستوى: ${p.shows}` : ""}${p.underTime ? " ظهر ذلك تحت ضغط الوقت في هذا التقييم." : ""}`
+      : `Seen in ${scenes(p.evidenceIds)}.${p.shows ? ` What this level looks like: ${p.shows}` : ""}${p.underTime ? " It showed mainly under time pressure in this assessment." : ""}`,
+    evidenceIds: p.evidenceIds,
+  });
+  const strengths = x.profile.strengths.map(say);
+  const developmentAreas = x.profile.needs.map(say);
+
+  // How they decide: what they did when a fact changed halfway through a scene.
+  const adapt = x.domains.find((d) => d.key === "adaptability");
+  const changed = adapt?.subSkills.find((s) => s.key === "adaptability.handling-new-information") ?? adapt;
+  const seen = (changed?.observations ?? 0) >= 3 ? (changed!.estimate >= 3.4 ? "revises" : changed!.estimate <= 2.6 ? "holds" : "partly") : "little";
+  const HEAD = {
+    revises: {
+      en: [you ? "You change your mind when the facts change" : "Changes course when the facts change", "After a fact changed halfway through a scene, the answer changed with it, in proportion."],
+      ar: [you ? "تراجع قرارك حين تتغيّر الوقائع" : "يراجع القرار حين تتغيّر الوقائع", "حين تغيّرت معلومة في منتصف الموقف، تغيّرت الإجابة معها وبالقدر المناسب."],
+    },
+    partly: {
+      en: [you ? "You adjust part of the plan when the facts change" : "Adjusts part of the plan when the facts change", "After a fact changed halfway through a scene, part of the answer changed and part stayed as it was."],
+      ar: [you ? "تعدّل جزءًا من خطتك حين تتغيّر الوقائع" : "يعدّل جزءًا من الخطة حين تتغيّر الوقائع", "حين تغيّرت معلومة في منتصف الموقف، تغيّر جزء من الإجابة وبقي جزء كما هو."],
+    },
+    holds: {
+      en: [you ? "You tend to hold to your first decision" : "Tends to hold to a first decision", "After a fact changed halfway through a scene, the answer mostly stayed the same."],
+      ar: [you ? "تميل إلى التمسك بقرارك الأول" : "ميل إلى التمسك بالقرار الأول", "حين تغيّرت معلومة في منتصف الموقف، بقيت الإجابة كما هي في الغالب."],
+    },
+    little: {
+      en: [you ? "You had too few changes of plan to say" : "Too few changes of plan to say", "This assessment saw too few answers after a change to describe a pattern."],
+      ar: ["لا تكفي المواقف المتغيّرة للحكم", "لم يشهد هذا التقييم عددًا كافيًا من الإجابات بعد تغيّر الموقف لوصف نمط واضح."],
+    },
+  } as const;
+  const decisionPattern = { headline: HEAD[seen][x.locale][0], explanation: HEAD[seen][x.locale][1], evidenceIds: changed?.evidenceIds.slice(0, 2) ?? [] };
 
   // Interview questions: must-have gaps first, then the least certain areas. Each is aimed at the
   // sharpest sub-skill in the area and taken from the structured interview guide.
   const sharpest = (d: ReportDomain): ReportSkill => [...d.subSkills].filter((s) => s.observations > 0).sort((a, b) => a.confidence - b.confidence || a.estimate - b.estimate)[0] ?? d;
-  const gapKeys = new Set(x.fit.gaps.map((g) => g.key));
+  const unsure = new Set(x.profile.unsure.map((u) => u.key));
+  const gapKeys = new Set([...x.fit.gaps.map((g) => g.key), ...x.profile.needs.map((p) => p.domain)]);
   const ordered = [
     ...x.domains.filter((d) => gapKeys.has(d.key)),
+    ...x.domains.filter((d) => unsure.has(d.key)),
     ...x.domains.filter((d) => !gapKeys.has(d.key) && (x.role.critical.includes(d.key) || d.observations > 0)).sort((a, b) => a.confidence - b.confidence),
     ...x.domains,
   ];
@@ -172,23 +153,25 @@ export function offlineNarrative(x: {
       why: team
         ? ar ? `سؤال لحديث عن تطوّرك في ${d.name}.` : `A question for a conversation about developing your ${d.name.toLowerCase()}.`
         : gap
-          ? ar ? `${d.name} مهارة أساسية للدور وجاءت دون المستوى المتوقع؛ تحقّق منها مباشرة.` : `${d.name} is a must-have that came out below the role's level; check it directly.`
+          ? ar ? `جاء مستوى ${d.name} دون المستوى الذي يتطلبه الدور؛ تحقّق منه مباشرة.` : `${d.name} came out below the level this role needs; check it directly.`
+          : unsure.has(d.key)
+          ? ar ? `لا تكفي الأدلة في هذا التقييم للحكم على ${d.name}.` : `This assessment didn't gather enough evidence on ${d.name.toLowerCase()}.`
           : ar ? `الثقة في ${s.name} أقل من غيرها في هذا التقييم.` : `Confidence in ${s.name.toLowerCase()} is lower than in other areas of this assessment.`,
     });
   }
 
-  const top = strong[0]?.name ?? byHigh[0]?.name;
-  const low = weak[0]?.name;
+  const top = x.profile.strengths[0]?.name;
+  const low = x.profile.needs[0]?.name;
   const fitWord = { STRONG: ar ? "قوية" : "strong", GOOD: ar ? "جيدة" : "good", PARTIAL: ar ? "جزئية" : "partial", WEAK: ar ? "ضعيفة" : "weak" }[x.fit.fit];
   const portrait = ar
     ? [
-        top ? `أوضح نقاط القوة في هذا التقييم كانت ${top}.` : "أظهر التقييم صورة متوازنة عبر المجالات.",
-        low ? `المجال الذي يستحق البناء أكثر هو ${low}.` : "لم يظهر مجال ضعف واضح.",
+        top ? `أوضح نقاط القوة في هذا التقييم كانت ${top}.` : "لم تبرز نقطة قوة واضحة بأدلة كافية.",
+        low ? `المجال الذي يستحق البناء أكثر هو ${low}.` : "ولم يظهر مجال تطوير واضح بأدلة كافية.",
         you ? "استخدم الخطة أدناه لتركّز تدريبك." : `الملاءمة العامة للدور ${fitWord}، ويُستحسن التحقق منها في المقابلة.`,
       ].join(" ")
     : [
-        top ? `${you ? "Your" : "The"} clearest strength in this assessment was ${top.toLowerCase()}.` : "The assessment showed a balanced picture across domains.",
-        low ? `The area most worth building is ${low.toLowerCase()}.` : "No clear development area stood out.",
+        top ? `${you ? "Your" : "The"} clearest strength in this assessment was ${top.toLowerCase()}.` : "No single strength stood out with enough evidence.",
+        low ? `The area most worth building is ${low.toLowerCase()}.` : "No development area stood out with enough evidence.",
         you ? "Use the plan below to focus your practice." : `Overall role fit is ${fitWord}; confirm it in the interview.`,
       ].join(" ");
 
@@ -205,5 +188,5 @@ export function offlineNarrative(x: {
         }))
       : undefined;
 
-  return { portrait, strengths, hiddenPotential: hidden, developmentAreas, decisionPattern, interviewQuestions: interviewQuestions.slice(0, 6), ...(plan ? { plan } : {}) };
+  return { portrait, strengths, hiddenPotential: [], developmentAreas, decisionPattern, interviewQuestions: interviewQuestions.slice(0, 6), ...(plan ? { plan } : {}) };
 }

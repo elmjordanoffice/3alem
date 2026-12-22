@@ -8,6 +8,8 @@ const claim = z.object({
   explanation: z.string(),
   /** Ids of the evidence items supporting the claim (from the list given). */
   evidenceIds: z.array(z.string()).min(1),
+  /** One concrete next step. */
+  next: z.string().optional(),
 });
 
 export const reportNarrativeSchema = z.object({
@@ -50,10 +52,9 @@ export interface ReportWriterInput {
   profile: string;
   /** Candidate strengths/weaknesses the engine confirmed, with ceilings and conditions. */
   hypotheses: string;
-  /** Strengths beyond the job description: high levels on low-weight skills. */
-  beyondRole: string;
-  /** Work-style positions (styles, never scores). */
-  workStyle: string;
+  /** The only strengths and needs the evidence allows, chosen in code: key, name, certainty, what the level looks like. */
+  strengths: string;
+  needs: string;
   /** Evidence list: id, sub-skill, level, verbatim quote, context. */
   evidence: string;
   /** Sub-skills with the lowest confidence, for interview questions. */
@@ -67,7 +68,7 @@ export function writerKindFor(kind: "HIRE" | "GROW" | "TEAM_MEMBER"): ReportWrit
 
 export const reportWriter: AgentDefinition<ReportWriterInput, ReportNarrative> = {
   agent: "report-writer",
-  version: "report-writer.v2",
+  version: "report-writer.v3",
   schema: reportNarrativeSchema,
   effort: "medium",
   maxTokens: 12000,
@@ -77,13 +78,15 @@ Rules:
 - Every claim cites at least one evidence id from the list given. Do not make claims the evidence does not support.
 - Specific and constructive, never judgmental. Describe behaviour in the work scenarios, not personality.
 - portrait: exactly three plain sentences a busy reader understands.
-- strengths: the clearest strengths, each with evidence.
-- hiddenPotential: strengths beyond what the role needs (from the "beyond role" list), e.g. "Management judgment above their current technical role". Empty if none.
-- developmentAreas: phrased as what to build next, with evidence; mention when a pattern is conditional (e.g. only under time pressure).
-- decisionPattern: how they decide, e.g. "Decides fast and revises well when given new information".
+- strengths: exactly one entry for each key in STRENGTHS, in that order, and no others. If the list is empty, return an empty list.
+- developmentAreas: exactly one entry for each key in NEEDS, in that order, and no others. Mention when a pattern was seen only under time pressure ("under time pressure in this assessment", never "under stress").
+- In both: headline is the skill's name as given. explanation is one or two sentences saying what the person did in a named scene and why it matters; nothing that could be said of anyone else. Never repeat the quote, never give a level number. next is one concrete step: for HIRE, what the manager can do in the first weeks; for GROW and TEAM, what the person can try at work this week.
+- hiddenPotential: always an empty list.
+- decisionPattern: what the person did when a fact changed halfway, from the answers marked TWIST; say so plainly when there is too little to tell.
+- Never write about potential, limits, how fast they learn or how they will perform.
 - interviewQuestions: 3–6 questions that probe the lowest-confidence areas, each with a follow-up and why it matters.
 - HIRE tone: neutral and professional, addressed to the hiring team; never recommend rejecting anyone. GROW tone: warm and direct, addressed to the person ("you"), never flattering; include plan (top three focus areas, why, practice scenarios, 30/60/90-day actions, resources).
-- TEAM tone: exactly as GROW, addressed to the person ("you"), with a plan. It is their own report from a team development assessment, not an evaluation: no role fit, no hiring or interview language, no judgement of suitability, and nothing about ratings, pay or their job. hiddenPotential means strengths beyond the team's focus areas. interviewQuestions are questions they could talk through in a development conversation with their manager.
+- TEAM tone: exactly as GROW, addressed to the person ("you"), with a plan. It is their own report from a team development assessment, not an evaluation: no role fit, no hiring or interview language, no judgement of suitability, and nothing about ratings, pay or their job. interviewQuestions are questions they could talk through in a development conversation with their manager.
 - Do not comment on grammar, accent, fluency or answer length.
 - Write in the requested language.`,
   messages: (i) => [
@@ -100,11 +103,11 @@ ${i.profile}
 CONFIRMED PATTERNS
 ${i.hypotheses || "none"}
 
-BEYOND THE ROLE
-${i.beyondRole || "none"}
+STRENGTHS
+${i.strengths || "none"}
 
-WORK STYLE
-${i.workStyle || "not measured"}
+NEEDS
+${i.needs || "none"}
 
 LOWEST-CONFIDENCE AREAS
 ${i.lowConfidence}

@@ -128,7 +128,7 @@ export async function prepareClaims(sessionId: string, cv: string): Promise<numb
     locale,
     ctx: { organizationId: session.organizationId, sessionId },
   });
-  const selection = selectClaims(claims, (k) => importanceOf(role, k), { maxAccounts: accountsForBudget(session.timeBudgetMinutes) });
+  const selection = selectClaims(claims, (k) => importanceOf(role, k), { maxAccounts: accountsForBudget(session.timeBudgetMinutes - session.stretchMinutes) });
   const selected = new Set([...selection.capability, ...selection.accounts].map((c) => c.id));
   await systemDb.$transaction([
     systemDb.cvClaim.deleteMany({ where: { sessionId } }),

@@ -14,6 +14,8 @@ export default async function CandidatePage({ params }: { params: Promise<{ toke
     begin: actions.beginAction.bind(null, token),
     submit: actions.submitAction.bind(null, token),
     roleplay: actions.roleplayAction.bind(null, token),
+    stretch: actions.stretchAction.bind(null, token),
+    finish: actions.finishEarlyAction.bind(null, token),
     continueChapter: actions.continueChapterAction.bind(null, token),
     pause: actions.pauseAction.bind(null, token),
     resume: actions.resumeAction.bind(null, token),

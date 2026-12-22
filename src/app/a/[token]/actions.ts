@@ -2,6 +2,7 @@
 import type { z } from "zod";
 import { candidate, type startSchema, type submitSchema } from "@/lib/hire/candidate-actions";
 import type { CandidateView } from "@/lib/hire/candidate-state";
+import type { StretchInput } from "@/lib/stretch/server";
 
 /**
  * Candidate server actions for the web app. The logic lives in
@@ -16,6 +17,9 @@ export async function beginAction(token: string): Promise<CandidateView> {
 }
 export async function submitAction(token: string, input: z.input<typeof submitSchema>): Promise<{ ok: boolean; error?: string; view: CandidateView }> {
   return candidate.submit(token, input);
+}
+export async function stretchAction(token: string, input: StretchInput): Promise<{ ok: boolean; error?: string; view: CandidateView }> {
+  return candidate.stretch(token, input);
 }
 export async function roleplayAction(token: string, input: { itemId: string; clientId: string; text: string }) {
   return candidate.roleplay(token, input);

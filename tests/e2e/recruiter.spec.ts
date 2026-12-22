@@ -56,8 +56,12 @@ test("share a report with an expiring link and export a PDF", async ({ page, con
   test.skip(!sessionId, "needs a completed session (run candidate-flow first)");
   await signIn(page, "orgadmin@aalim.dev");
   await page.goto(`/app/reports/${sessionId}`);
-  for (const s of ["Summary", "Skill profile", "Strengths", "Hidden potential", "Development areas", "Work style", "How they decide", "Interview questions", "Confidence and integrity", "How these scores were produced"]) {
+  // The verdict and three answers up front, everything else folded under them.
+  for (const s of ["Summary", "Does the CV hold up?", "Strengths and weaknesses", "How far can you push them?", "Everything behind this"]) {
     await expect(page.getByRole("heading", { name: s, level: 2 })).toBeVisible();
+  }
+  for (const s of ["Interview questions", "Skill profile", "How they decide", "Confidence and integrity", "How these scores were produced"]) {
+    await expect(page.getByRole("button", { name: s })).toHaveAttribute("aria-expanded", "false");
   }
   await page.getByRole("button", { name: "Share" }).click();
   await page.getByRole("button", { name: "Create link" }).click();

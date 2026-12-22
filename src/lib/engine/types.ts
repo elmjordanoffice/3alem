@@ -1,4 +1,5 @@
 import type { ItemType, Dials } from "@/lib/assessment/item-schema";
+import type { BalanceAnswer, BalancePair } from "./balance";
 
 export const ENGINE_VERSION = "engine-1.0.0";
 
@@ -84,6 +85,8 @@ export interface CandidateModel {
   hypotheses: Hypothesis[];
   items: ItemRecord[];
   workStyle: Record<string, WorkStyleTally>;
+  /** Answers to "How far would you go?", per pair of opposite habits (balance.ts). Absent in older sessions. */
+  balance?: Partial<Record<BalancePair, BalanceAnswer[]>>;
   /** Monotonic counter for observations. */
   seq: number;
   /** Integrity/consistency flags raised during the session (context only). */
@@ -106,6 +109,8 @@ export interface Target {
   dials: Dials;
   /** Item types already used for the primary skill, to disguise repetition. */
   avoidTypes: ItemType[];
+  /** "How far would you go?" sets: which pair of habits this role calls for. */
+  balanceSet?: "people" | "pace";
   /** Short reason, logged for audit. */
   reason: string;
 }

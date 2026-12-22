@@ -15,7 +15,7 @@ export default async function PrintReport({ params, searchParams }: { params: Pr
   const rvState = r ? await reviewForViewer(viewer, r.session.id) : null;
   if (!r?.report?.content) notFound();
   return (
-    <div className="mx-auto max-w-[820px] bg-background px-8 py-8">
+    <div className="mx-auto max-w-[820px] bg-background px-8 py-8 print:max-w-none print:bg-transparent print:p-0">
       {(await searchParams).print === "1" ? <AutoPrint /> : null}
       <div className="mb-8 flex items-center justify-between border-b border-border pb-4">
         <Logo showArabic={false} />

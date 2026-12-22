@@ -3,7 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { itemContentSchema, itemHiddenSchema, type ItemHidden } from "@/lib/assessment/item-schema";
 import { responseContentSchema, responseText, candidateWords } from "@/lib/assessment/response-schema";
 import { systemDb } from "@/lib/db";
-import { recordWorkStyle, reviewHypotheses, updateModel, type CandidateModel, type ScoreInput } from "@/lib/engine";
+import { recordBalance, recordWorkStyle, reviewHypotheses, updateModel, type CandidateModel, type ScoreInput } from "@/lib/engine";
 import { scorer, type ScorerOutput } from "@/lib/ai/prompts/scorer";
 import { getProvider, runAgent } from "@/lib/ai/run";
 import { offlineScore } from "@/lib/ai/offline/scorer";
@@ -82,6 +82,17 @@ export async function scoreResponse(responseId: string): Promise<void> {
       return [{ style: side.style, pole: side.pole }];
     });
     await withModelLock(response.sessionId, async (model) => recordWorkStyle(model, picks));
+    return;
+  }
+
+  // "How far would you go?": what fits the situation against what they chose. No skill score either.
+  if (parsed.kind === "how_much") {
+    const answers = (hidden.howMuch ?? []).flatMap((h) => {
+      const at = parsed.picks[h.id];
+      if (!at) return [];
+      return [{ id: h.id, pair: h.pair, right: h.right, chosen: h.flip ? 6 - at : at }];
+    });
+    await withModelLock(response.sessionId, async (model) => recordBalance(model, answers));
     return;
   }
 

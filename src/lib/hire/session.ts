@@ -29,6 +29,7 @@ import { withModelLock } from "./scoring";
 import { dispatchWebhook } from "@/lib/webhooks";
 import { getGrowProfile, growContext } from "@/lib/grow/profile";
 import { ACCOUNT_MINUTES } from "@/lib/claims";
+import { applyToRun, openForSession, sessionRun, stretchInputSchema, stretchMinutesFor } from "@/lib/stretch/server";
 import { nextClaimProbe, prepareClaims, withClaimFocus } from "./claims";
 
 export const CONSENT_TEXT_VERSION = "candidate-consent.v1";
@@ -72,7 +73,8 @@ export async function startSession(
     (await systemDb.user.findUnique({ where: { email: inv.email } })) ??
     (await systemDb.user.create({ data: { id: randomUUID(), email: inv.email, name: inv.name ?? inv.email.split("@")[0]!, locale: opts.locale } }));
 
-  const budget = Math.round(template.durationMinutes * (opts.accommodations.untimed ? 1.5 : opts.accommodations.extraTime));
+  const factor = opts.accommodations.untimed ? 1.5 : opts.accommodations.extraTime;
+  const budget = Math.round(template.durationMinutes * factor);
   const role = roleProfileFor(template);
 
   const session = await systemDb.$transaction(async (tx) => {
@@ -86,6 +88,7 @@ export async function startSession(
         status: "STARTED",
         phase: "CALIBRATE",
         timeBudgetMinutes: budget,
+        stretchMinutes: stretchMinutesFor(template.durationMinutes, factor),
         locale: opts.locale,
         accommodations: opts.accommodations as unknown as Prisma.InputJsonValue,
         engineVersion: ENGINE_VERSION,
@@ -175,15 +178,18 @@ async function prepareContext(sessionId: string): Promise<PrepareContext> {
   };
 }
 
+type Clock = { id: string; timeBudgetMinutes: number; elapsedSeconds: number; stretchMinutes: number };
+
 /**
  * The budget the engine plans against. Time counts as the greater of the
  * measured time and 60% of each finished scene's expected minutes, so someone
- * who rushes through doesn't get an endless session (D-025).
+ * who rushes through doesn't get an endless session (D-025). Minutes kept for
+ * the stretch ladder at the end are not the engine's to spend (D-088).
  */
-export async function sessionBudget(s: { id: string; timeBudgetMinutes: number; elapsedSeconds: number }) {
+export async function sessionBudget(s: Clock) {
   const items = await systemDb.item.findMany({ where: { sessionId: s.id, status: "ANSWERED" }, select: { meta: true } });
   const floor = items.reduce((a, i) => a + ((i.meta as unknown as ItemMeta)?.minutes ?? 4) * 0.6, 0);
-  return { totalMinutes: s.timeBudgetMinutes, elapsedMinutes: Math.max(s.elapsedSeconds / 60, floor) };
+  return { totalMinutes: s.timeBudgetMinutes - s.stretchMinutes, elapsedMinutes: Math.max(s.elapsedSeconds / 60, floor) };
 }
 
 /** Persist a prepared item. */
@@ -261,6 +267,8 @@ export async function advance(sessionId: string) {
   await settle(sessionId, 1200);
   const session = await systemDb.assessmentSession.findUniqueOrThrow({ where: { id: sessionId } });
   if (["COMPLETED", "SCORED", "REPORTED"].includes(session.status)) return null;
+  // Already on the ladder: there are no more scenes for the role.
+  if (session.stretchMinutes && (await sessionRun(sessionId))) return null;
   const budget = await sessionBudget(session);
 
   // The CV part comes first: "your work in your words" (D-084). Outside the engine: no skill is scored.
@@ -277,9 +285,18 @@ export async function advance(sessionId: string) {
   // Skills the CV claims are explored first; role fit always uses the plain role.
   const role = withClaimFocus((await loadRoleProfileForSession(sessionId)).role, session.claimFocus);
   const { model } = await latestModel(sessionId);
-  if (shouldStop(model, role, budget)) return completeSession(sessionId);
+  // The role part is over: the ladder, when the session has one, then the end.
+  const finishRole = async () => {
+    const left = budget.totalMinutes + session.stretchMinutes - budget.elapsedMinutes;
+    if (await openForSession(session, role, model, left)) {
+      await systemDb.item.updateMany({ where: { sessionId, status: "PREGENERATED" }, data: { status: "DISCARDED" } });
+      return null;
+    }
+    return completeSession(sessionId);
+  };
+  if (shouldStop(model, role, budget)) return finishRole();
   const target = selectNextTarget(model, role, budget);
-  if (!target) return completeSession(sessionId);
+  if (!target) return finishRole();
 
   const chapter = chapterFor(budget);
   let item = await takePregenerated(sessionId, target);
@@ -298,7 +315,7 @@ export async function advance(sessionId: string) {
     // Nothing ready: the curated bank answers instantly; generation continues in the background.
     const pc = await prepareContext(sessionId);
     const prepared = prepareFromBank(target, pc) ?? (getProvider() ? await prepareItem(target, pc) : null);
-    if (!prepared) return completeSession(sessionId);
+    if (!prepared) return finishRole();
     item = await storeItem(sessionId, prepared, "PRESENTED", chapter);
   }
   // Older pre-generated items that no longer fit are discarded.
@@ -418,8 +435,20 @@ export async function submitResponse(sessionId: string, input: SubmitInput) {
   const next = await currentStage(item.id, content);
   if (next !== "DONE") return { ok: true as const, next };
   await systemDb.item.update({ where: { id: item.id }, data: { status: "ANSWERED" } });
-  const nextItem = await advance(sessionId);
-  return { ok: true as const, next: nextItem ? ("NEXT_ITEM" as const) : ("COMPLETE" as const) };
+  await advance(sessionId);
+  return { ok: true as const, next: "NEXT" as const };
+}
+
+/** One step on the stretch ladder (D-088). The session ends when the ladder does. */
+export async function stretchStep(sessionId: string, input: unknown) {
+  const { action, ms } = stretchInputSchema.parse(input);
+  const session = await systemDb.assessmentSession.findUniqueOrThrow({ where: { id: sessionId }, select: { status: true } });
+  const run = await sessionRun(sessionId);
+  if (!run || session.status !== "IN_PROGRESS") return { ok: false as const, error: "not_in_progress" };
+  const { done, error } = await applyToRun(run.id, action);
+  await systemDb.assessmentSession.update({ where: { id: sessionId }, data: { elapsedSeconds: { increment: Math.round(Math.min(MAX_STAGE_MS, ms) / 1000) } } });
+  if (done) await completeSession(sessionId);
+  return error ? { ok: false as const, error } : { ok: true as const };
 }
 
 /** One turn of a live role-play. Returns the stakeholder's reply. */
@@ -514,9 +543,10 @@ export async function completeSession(sessionId: string) {
   return null;
 }
 
-/** Time left in minutes (never negative). */
-export async function minutesLeft(s: { id: string; timeBudgetMinutes: number; elapsedSeconds: number }) {
-  return remainingMinutes(await sessionBudget(s));
+/** Time left in minutes, the ladder included (never negative). */
+export async function minutesLeft(s: Clock) {
+  const b = await sessionBudget(s);
+  return remainingMinutes({ ...b, totalMinutes: b.totalMinutes + s.stretchMinutes });
 }
 
 /**

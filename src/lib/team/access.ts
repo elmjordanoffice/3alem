@@ -1,4 +1,5 @@
 import type { ReportContent } from "@/lib/hire/report-types";
+import type { ReportProfile } from "@/lib/hire/report-profile";
 
 /**
  * Who sees what in Team mode (D-077). Kept free of database code so the rules
@@ -54,8 +55,12 @@ export function reportForTeamView(content: ReportContent, quotes: boolean): Repo
   const narrative = { ...content.narrative };
   delete narrative.plan;
   if (quotes) return { ...content, narrative };
+  const bare = (points: ReportProfile["strengths"]) => points.map((p) => ({ ...p, evidenceIds: [] }));
   return {
     ...content,
+    ...(content.profile ? { profile: { ...content.profile, strengths: bare(content.profile.strengths), needs: bare(content.profile.needs) } } : {}),
+    // What someone wrote on the ladder is a quote too.
+    ...(content.stretch ? { stretch: { ...content.stretch, quote: null } } : {}),
     evidence: {},
     domains: content.domains.map((d) => ({ ...d, evidenceIds: [], subSkills: d.subSkills.map((s) => ({ ...s, evidenceIds: [] })) })),
     narrative: {

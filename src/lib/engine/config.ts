@@ -58,7 +58,7 @@ export const ITEM_MINUTES: Record<ItemType, number> = {
   TECHNICAL_TASK: 7,
   CONSEQUENCE_CHAIN: 8,
   REFLECTION: 3,
-  FORCED_CHOICE_WORK_STYLE: 3,
+  FORCED_CHOICE_WORK_STYLE: 4,
 };
 
 /** The shortest item; below this much time left, the session ends. */

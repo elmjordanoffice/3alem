@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { withDb } from "./db";
-import { runSession, ANSWER } from "./answer";
+import { ANSWER, climbLadder, runSession } from "./answer";
 import { setPrefs, trackErrors } from "./helpers";
 
 test.describe.configure({ timeout: 300_000 });
@@ -124,6 +124,15 @@ test("going deeper: a full assessment, a longer case with feedback, and the coac
   await page.goto("/app/grow");
   await expect(page.getByRole("heading", { name: /Hi, Layla/ })).toBeVisible();
   await expect(page.getByText("Private to you")).toBeVisible();
+
+  // Find where it gets hard: the ladder on its own, private, with one thing to try at the end.
+  await page.getByRole("link", { name: /Find where it gets hard/ }).click();
+  await page.getByRole("link", { name: /Hard decisions/ }).click();
+  await expect(page.getByRole("heading", { name: "This gets harder, on purpose" })).toBeVisible();
+  await climbLadder(page);
+  await expect(page.getByRole("heading", { name: "One thing to try this week" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/You can take this one again from/)).toBeVisible();
+  await page.goto("/app/grow");
 
   await page.getByRole("button", { name: /Full skills assessment/ }).click();
   await expect(page).toHaveURL(/\/grow\/session\//);

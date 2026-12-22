@@ -35,7 +35,7 @@ export async function createAssessment(input: { jobDescription: string }): Promi
         analysis: analysis as object,
         technicalSkillMap: tech as object,
         language: analysis.language,
-        durationMinutes: 50,
+        durationMinutes: 60,
         accommodations: { extraTimeAllowed: true, untimedAllowed: false, largerTextAllowed: true },
         status: "DRAFT",
         skillWeights: { create: initialSkillWeights(analysis, tech).map((w) => ({ ...w, organizationId: viewer.activeOrganization.id })) },

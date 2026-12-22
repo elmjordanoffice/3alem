@@ -65,7 +65,8 @@ export function shortlistEntry(
   const gap = content.fit.gaps[0];
   if (gap) reasons.push({ key: "gapOn", skill: gap.name });
   if (content.fit.confidence < 0.55) reasons.push({ key: "thin" });
-  const potential = content.narrative.hiddenPotential[0]?.headline;
+  // One thing they clearly do above the level this role needs (older reports: a strength beyond the role).
+  const potential = content.profile?.strengths.find((s) => s.band === "clear")?.name ?? content.narrative.hiddenPotential[0]?.headline;
 
   // Another open role this person would fit clearly better.
   const here = domainMargin(content, role, { skipTechnical: true });

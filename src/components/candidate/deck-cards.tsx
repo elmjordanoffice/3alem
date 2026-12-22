@@ -27,6 +27,7 @@ export const TASK_ICON: Record<string, LucideIcon> = {
   design: LayoutTemplate,
   chain: Route,
   forced_choice: Scale,
+  how_much: Scale,
 };
 
 /** The scene's own picture: open rings closing in on the coral point (the brand's Focus), composed from the title. */

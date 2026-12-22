@@ -17,6 +17,7 @@ export const responseContentSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("design"), sections: z.record(z.string(), z.string().max(8000)) }),
   z.object({ kind: z.literal("chain"), choices: z.array(z.object({ roundId: z.string(), optionId: z.string(), reason: z.string().max(4000) })) }),
   z.object({ kind: z.literal("forced_choice"), picks: z.record(z.string(), z.enum(["a", "b"])) }),
+  z.object({ kind: z.literal("how_much"), picks: z.record(z.string(), z.number().int().min(1).max(5)) }),
 ]);
 export type ResponseContent = z.infer<typeof responseContentSchema>;
 
@@ -72,6 +73,7 @@ export function responseText(content: ResponseContent, item: ItemContent): strin
         .join("\n\n");
     }
     case "forced_choice":
+    case "how_much":
       return "";
   }
 }
@@ -95,6 +97,7 @@ export function candidateWords(content: ResponseContent): string {
     case "chain":
       return content.choices.map((c) => c.reason).join("\n");
     case "forced_choice":
+    case "how_much":
       return "";
   }
 }

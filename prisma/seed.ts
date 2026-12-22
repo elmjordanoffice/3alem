@@ -147,7 +147,7 @@ async function seedDemo() {
         analysis: analysis as object,
         technicalSkillMap: technicalSkills as object,
         language: "en",
-        durationMinutes: 50,
+        durationMinutes: 60,
         accommodations: { extraTimeAllowed: true, untimedAllowed: true, largerTextAllowed: true },
         status: "PUBLISHED",
         publishedAt: new Date(),

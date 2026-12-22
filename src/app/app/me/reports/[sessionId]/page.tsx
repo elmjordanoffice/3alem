@@ -45,14 +45,14 @@ export default async function MyReportPage({ params }: { params: Promise<{ sessi
       <HireReport content={{ ...content, candidate: { name: viewer.user.name } }} audience="candidate" />
       {/* The plan is the member's alone: the team's manager never sees it (D-078). */}
       {content.narrative.plan?.length ? (
-        <div className="mt-12 lg:ps-[13.5rem]">
+        <div className="mt-12 lg:ps-[17.5rem]">
           <GrowPlan plan={content.narrative.plan} />
           <p className="mt-3 text-xs text-tertiary">{t("planPrivate")}</p>
         </div>
       ) : null}
       {/* The member's own development results: the phone app teaches the skills they point to (D-076). */}
       {content.kind !== "HIRE" ? (
-        <div className="mt-12 lg:ps-[13.5rem]">
+        <div className="mt-12 lg:ps-[17.5rem]">
           <PhonePlan skills={planFromReport(content)} />
         </div>
       ) : null}

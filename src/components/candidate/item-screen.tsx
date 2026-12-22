@@ -19,6 +19,7 @@ import { InboxTask } from "./tasks/inbox-task";
 import { RoleplayTask } from "./tasks/roleplay-task";
 import { ChainTask } from "./tasks/chain-task";
 import { ForcedChoiceTask } from "./tasks/forced-choice-task";
+import { HowMuchTask } from "./tasks/how-much-task";
 import { cn } from "@/lib/utils";
 import { PhoneDeck } from "./phone-deck";
 import { ColleagueNote, StoryClockLabel } from "./story";
@@ -145,6 +146,8 @@ function ItemStage({ v, token, submit, sendTurn }: ItemScreenProps) {
       <ChainTask {...taskProps} />
     ) : kind === "forced_choice" ? (
       <ForcedChoiceTask {...taskProps} />
+    ) : kind === "how_much" ? (
+      <HowMuchTask {...taskProps} />
     ) : kind === "roleplay" ? (
       <RoleplayTask content={content} onChange={onChange} transcript={item.roleplay?.transcript ?? []} candidateName={t("you")} sendTurn={sendTurn} onEnded={() => undefined} disabled={submitting} />
     ) : null;

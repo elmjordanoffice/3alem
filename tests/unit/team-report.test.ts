@@ -6,7 +6,7 @@ import golden from "../fixtures/offline-hire-narrative.json";
 
 /** Team reports are written like Grow's, to the person; Hire reports don't change (D-078). */
 describe("team member reports", () => {
-  it("leaves the offline Hire report exactly as it was", () => {
+  it("keeps the offline Hire report as recorded", () => {
     expect(JSON.parse(JSON.stringify(offlineNarrative(narrativeInput("HIRE", "en"))))).toEqual(golden.en);
     expect(JSON.parse(JSON.stringify(offlineNarrative(narrativeInput("HIRE", "ar"))))).toEqual(golden.ar);
   });
@@ -31,14 +31,13 @@ describe("team member reports", () => {
     const n = offlineNarrative(narrativeInput("TEAM_MEMBER", "en"));
     expect(n.portrait).toMatch(/^Your /);
     expect(n.decisionPattern.headline).toMatch(/^You /);
-    expect(n.hiddenPotential.every((c) => c.headline.endsWith("beyond the team's focus areas"))).toBe(true);
+    expect(n.hiddenPotential).toEqual([]);
     expect(n.interviewQuestions.every((q) => q.why.includes("developing your"))).toBe(true);
   });
 
   it("speaks to the person in Arabic", () => {
     const n = offlineNarrative(narrativeInput("TEAM_MEMBER", "ar"));
-    expect(n.decisionPattern.headline).toMatch(/^تقرر /);
-    expect(n.hiddenPotential.every((c) => c.headline.endsWith("يتجاوز مجالات تركيز الفريق"))).toBe(true);
+    expect(n.decisionPattern.headline).toMatch(/^(تراجع|تعدّل|تميل|لا تكفي)/);
     expect(n.interviewQuestions.every((q) => q.why.includes("تطوّرك"))).toBe(true);
   });
 
@@ -46,12 +45,12 @@ describe("team member reports", () => {
     expect(writerKindFor("TEAM_MEMBER")).toBe("TEAM");
     expect(writerKindFor("HIRE")).toBe("HIRE");
     expect(writerKindFor("GROW")).toBe("GROW");
-    expect(reportWriter.version).toBe("report-writer.v2");
+    expect(reportWriter.version).toBe("report-writer.v3");
     expect(reportWriter.system).toContain("TEAM tone");
   });
 
   it("sends no role or role fit for a Team report, and the same message as before for Hire", () => {
-    const input: ReportWriterInput = { kind: "TEAM", language: "en", roleTitle: "Team member", roleFit: "PARTIAL", profile: "p", hypotheses: "", beyondRole: "", workStyle: "", evidence: "e", lowConfidence: "l" };
+    const input: ReportWriterInput = { kind: "TEAM", language: "en", roleTitle: "Team member", roleFit: "PARTIAL", profile: "p", hypotheses: "", strengths: "", needs: "", evidence: "e", lowConfidence: "l" };
     const team = String(reportWriter.messages(input)[0]!.content);
     expect(team).not.toMatch(/Role fit|Role:/);
     expect(team).toContain("there is no role and no role fit");

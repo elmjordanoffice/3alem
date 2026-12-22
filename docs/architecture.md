@@ -35,9 +35,10 @@ src/app/actions/            server actions
 src/components/             ui, candidate, recruiter, report, grow, team, admin, assessment
 src/lib/engine/             adaptive engine: candidate model, hypotheses, selection, stop rules, role fit
 src/lib/ai/                 provider, runner + logging, prompts, offline scorer/actor/writer
-src/lib/itembank/           58 curated items and 6 scenario worlds (EN + AR)
+src/lib/itembank/           the curated item bank and 6 scenario worlds (EN + AR)
 src/lib/hire/               templates, invitations, sessions, scoring, reports, integrity, CV claim checks
 src/lib/claims/             CV claims (pure): identity redaction, offline reader, selection, statuses, fixed wording (D-084)
+src/lib/stretch/            the ladder: harder scenes until a decision gets difficult, then help and a fresh scene (D-088)
 src/lib/grow/, team/        Grow and Team services
 src/lib/jobs/               queue abstraction, handlers
 src/lib/{fairness,privacy,webhooks,library,retention,crypto}.ts
@@ -49,11 +50,13 @@ tests/unit, tests/integration, tests/engine (personas), tests/e2e
 Deterministic, tested code decides *what* to measure next; the model only writes scenarios and scores answers (`src/lib/engine`).
 
 - **Candidate model:** a three-level Gaussian model (person → domain → sub-skill). Each scored observation updates the posterior. Confidence is `1 − variance`, capped at 0.6 while a sub-skill has evidence from a single item and 0.79 from a single item type. An answer at an item's ceiling counts as a lower bound. Inconsistent evidence adds variance.
-- **Flow:** calibrate (a work sample first) → work-style forced choice → explore by value (`(1 − confidence) × importance`) → hypotheses → validate (two or more fresh items, never the trigger) → stress test (strengths go harder; weaknesses are retested under different conditions, such as untimed) → stop.
+- **Flow:** calibrate (a work sample first) → "How far would you go?" (matched situations that show a strength used too far, D-089) → explore by value (`(1 − confidence) × importance`) → hypotheses → validate (two or more fresh items, never the trigger) → stress test (strengths go harder; weaknesses are retested under different conditions, such as untimed) → stop.
 - **Hypotheses** open only on surprising answers (at least 0.9 levels from the prediction, outside the role band): at most 3 open and 6 in total.
 - **Stop rules:** a sub-skill closes at 0.8 confidence or 3 items; the session ends when every critical skill reaches 0.75, or when the time budget would be exceeded. It never runs over. At least 60% of items are production tasks.
 - **Time budget:** the larger of measured time and 60% of each answered item's expected minutes (D-025).
 - **Role fit** is computed in code from the posterior. Must-haves count double, and a gap of a level or more on a must-have caps fit at Partial.
+- **Strengths and weaker areas** (`src/lib/engine/profile.ts`, D-089) are named only when the chance of being really above or below the role's level is at least 75% ("likely") or 90% ("clear"), from three or more observations in two kinds of task.
+- **The ladder** (`src/lib/stretch`, D-088) runs after the adaptive part, when time allows. It is pure code with its own state (`StretchRun`), never feeds the candidate model or role fit, and its answer key never reaches the browser.
 - **Personas:** 30 simulated candidates (`tests/engine/personas.ts`) must be recovered within one level on at least 80% of sub-skills. Currently about 95%.
 
 ## Scoring

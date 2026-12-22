@@ -72,7 +72,7 @@ const forcedChoicePair = z.object({
 });
 
 export const taskSchema = z.object({
-  kind: z.enum(["choice", "ranking", "allocation", "written", "inbox", "roleplay", "design", "chain", "forced_choice"]),
+  kind: z.enum(["choice", "ranking", "allocation", "written", "inbox", "roleplay", "design", "chain", "forced_choice", "how_much"]),
   /** The instruction, as a verb: "Choose…", "Rank…", "Write…". */
   prompt: z.string(),
   /** choice: 3–4 defensible options, each with a real cost. */
@@ -99,7 +99,9 @@ export const taskSchema = z.object({
   design: z.object({ sections: z.array(z.object({ id: z.string(), label: z.string(), hint: z.string() })).min(2).max(5) }).optional(),
   /** chain: 3–5 rounds. */
   chain: z.object({ rounds: z.array(chainRound).min(3).max(5) }).optional(),
-  /** forced_choice: pairs of equally attractive statements. */
+  /** how_much: situations with two opposite ways to act and five positions between them (D-089). */
+  howMuch: z.object({ situations: z.array(z.object({ id: z.string(), text: z.string(), left: z.string(), right: z.string() })).min(4).max(12) }).optional(),
+  /** forced_choice: pairs of equally attractive statements. No longer asked; kept for sessions that already have one. */
   forcedChoice: z.object({ pairs: z.array(forcedChoicePair).min(4).max(12) }).optional(),
 });
 export type ItemTask = z.infer<typeof taskSchema>;
@@ -164,6 +166,8 @@ export const itemHiddenSchema = z.object({
       resolution: z.string(),
     })
     .optional(),
+  /** How much: the pair of habits each situation is about, and the position that fits its facts. */
+  howMuch: z.array(z.object({ id: z.string(), pair: z.enum(["decide", "detail", "candour", "control"]), right: z.number().int().min(1).max(5), flip: z.boolean().optional() })).optional(),
   /** Forced choice: which work-style pole each statement indicates. */
   workStyleMap: z
     .array(z.object({ pairId: z.string(), a: z.object({ style: z.string(), pole: z.enum(["a", "b"]) }), b: z.object({ style: z.string(), pole: z.enum(["a", "b"]) }) }))

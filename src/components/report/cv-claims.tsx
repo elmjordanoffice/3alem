@@ -25,6 +25,11 @@ const DOT: Record<"good" | "neutral" | "attention", string> = {
   attention: "bg-warning",
 };
 
+/** The interview question for one CV line. */
+export function claimQuestion(t: ReturnType<typeof useTranslations<"report.cv">>, c: Pick<ReportClaim, "band" | "topic">) {
+  return c.band === "CAPABILITY" ? t("askCapability", { topic: bare(c.topic) }) : t("askAccount", { topic: bare(c.topic) });
+}
+
 export function CvClaimsSection({ claims, audience }: { claims: ReportClaim[]; audience: "team" | "candidate" | "print" }) {
   const t = useTranslations("report.cv");
   const n = useNumbers();
@@ -173,7 +178,7 @@ function ClaimCard({ c, who }: { c: ReportClaim; who: "employer" | "person" }) {
       {who === "employer" && (c.status === "WORTH_CLARIFYING" || c.status === "ACCOUNT_LITTLE_DETAIL" || c.status === "NOT_SHOWN") ? (
         <p className="text-sm text-secondary" dir="auto">
           <span className="font-medium text-text">{t("askLabel")} </span>
-          {c.band === "CAPABILITY" ? t("askCapability", { topic: bare(c.topic) }) : t("askAccount", { topic: bare(c.topic) })}
+          {claimQuestion(t, c)}
         </p>
       ) : null}
     </li>

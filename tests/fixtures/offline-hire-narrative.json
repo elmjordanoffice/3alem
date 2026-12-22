@@ -1,11 +1,11 @@
 {
   "en": {
-    "portrait": "The clearest strength in this assessment was clarity and structure. The area most worth building is risk calibration. Overall role fit is partial; confirm it in the interview.",
+    "portrait": "The clearest strength in this assessment was clarity and structure. The area most worth building is trade-off reasoning. Overall role fit is partial; confirm it in the interview.",
     "strengths": [
       {
         "skillKey": "communication.clarity-structure",
         "headline": "Clarity and structure",
-        "explanation": "Showed expert clarity and structure in \"Scenario 6\" (chapter 3).",
+        "explanation": "Seen in “Scenario 6”. What this level looks like: Distils a complex issue into a few points that make the decision clear, and answers in advance the questions it will raise.",
         "evidenceIds": [
           "E11"
         ]
@@ -13,69 +13,27 @@
       {
         "skillKey": "leadership.setting-direction",
         "headline": "Setting direction",
-        "explanation": "Showed advanced setting direction in \"Scenario 4\" (chapter 1).",
+        "explanation": "Seen in “Scenario 4”. What this level looks like: Defines what success looks like and what is out of scope, so people can make aligned decisions without checking back each time.",
         "evidenceIds": [
           "E7"
         ]
-      },
-      {
-        "skillKey": "communication.adapting-to-audience",
-        "headline": "Adapting to the audience",
-        "explanation": "Showed advanced adapting to the audience in \"Scenario 6\" (chapter 3).",
-        "evidenceIds": [
-          "E12"
-        ]
       }
     ],
-    "hiddenPotential": [
-      {
-        "skillKey": "leadership.influence-without-authority",
-        "headline": "Influence without authority beyond what the role asks",
-        "explanation": "Showed advanced influence without authority in \"Scenario 4\" (chapter 1).",
-        "evidenceIds": [
-          "E8"
-        ]
-      },
-      {
-        "skillKey": "collaboration.self-awareness",
-        "headline": "Self-awareness beyond what the role asks",
-        "explanation": "Showed advanced self-awareness in \"Scenario 8\" (chapter 2).",
-        "evidenceIds": [
-          "E15"
-        ]
-      }
-    ],
+    "hiddenPotential": [],
     "developmentAreas": [
       {
-        "skillKey": "judgment.risk-calibration",
-        "headline": "Build risk calibration",
-        "explanation": "Risk calibration is at a developing level for now; it showed in \"Scenario 3\" (chapter 3). The pattern appeared mainly under time pressure.",
-        "evidenceIds": [
-          "E6"
-        ]
-      },
-      {
         "skillKey": "judgment.trade-off-reasoning",
-        "headline": "Build trade-off reasoning",
-        "explanation": "Trade-off reasoning is at a developing level for now; it showed in \"Scenario 3\" (chapter 3).",
+        "headline": "Trade-off reasoning",
+        "explanation": "Seen in “Scenario 3”. What this level looks like: Lists the pros and cons of options but does not weigh them against each other or explain the final choice.",
         "evidenceIds": [
           "E5"
-        ]
-      },
-      {
-        "skillKey": "technical.problem-diagnosis",
-        "headline": "Build problem diagnosis",
-        "explanation": "Problem diagnosis is at a proficient level for now; it showed in \"Scenario 1\" (chapter 1).",
-        "evidenceIds": [
-          "E2"
         ]
       }
     ],
     "decisionPattern": {
-      "headline": "Decides fast and revises well when new information arrives",
-      "explanation": "Drawn from the work-style choices and from answers after one constraint changed in each scenario.",
+      "headline": "Too few changes of plan to say",
+      "explanation": "This assessment saw too few answers after a change to describe a pattern.",
       "evidenceIds": [
-        "E17",
         "E18"
       ]
     },
@@ -84,13 +42,13 @@
         "question": "Tell me about a time you had to choose between two options that both had real drawbacks. What did you choose, and why?",
         "followUp": "What did you give up with your choice, and why was that acceptable?",
         "skillKey": "judgment.trade-off-reasoning",
-        "why": "Decision-making and judgment is a must-have that came out below the role's level; check it directly."
+        "why": "Decision-making and judgment came out below the level this role needs; check it directly."
       },
       {
         "question": "Tell me about a time you had to choose which method, tool or standard to use for a piece of work. What did you choose, and on what basis?",
         "followUp": "What other options did you consider, and why did you rule them out?",
         "skillKey": "technical.role-knowledge",
-        "why": "Confidence in role knowledge is lower than in other areas of this assessment."
+        "why": "This assessment didn't gather enough evidence on technical / domain expertise."
       },
       {
         "question": "Tell me about a time you were given information to act on and had doubts about it. What made you doubt it, and what did you do?",
@@ -107,12 +65,12 @@
     ]
   },
   "ar": {
-    "portrait": "أوضح نقاط القوة في هذا التقييم كانت الوضوح والتنظيم. المجال الذي يستحق البناء أكثر هو تقدير المخاطر. الملاءمة العامة للدور جزئية، ويُستحسن التحقق منها في المقابلة.",
+    "portrait": "أوضح نقاط القوة في هذا التقييم كانت الوضوح والتنظيم. المجال الذي يستحق البناء أكثر هو الموازنة بين البدائل. الملاءمة العامة للدور جزئية، ويُستحسن التحقق منها في المقابلة.",
     "strengths": [
       {
         "skillKey": "communication.clarity-structure",
         "headline": "الوضوح والتنظيم",
-        "explanation": "أظهر مستوى خبير في الوضوح والتنظيم في «Scenario 6» (الفصل 3).",
+        "explanation": "ظهر في «Scenario 6». وصف هذا المستوى: يختزل مسألة معقدة في نقاط قليلة تجعل القرار جليًا، ويجيب مسبقًا عن الأسئلة التي ستثيرها.",
         "evidenceIds": [
           "E11"
         ]
@@ -120,69 +78,27 @@
       {
         "skillKey": "leadership.setting-direction",
         "headline": "تحديد الاتجاه",
-        "explanation": "أظهر مستوى متقدّم في تحديد الاتجاه في «Scenario 4» (الفصل 1).",
+        "explanation": "ظهر في «Scenario 4». وصف هذا المستوى: يحدّد ملامح النجاح وما يقع خارج النطاق، بما يمكّن الآخرين من اتخاذ قرارات متّسقة دون الرجوع إليه في كل مرة.",
         "evidenceIds": [
           "E7"
         ]
-      },
-      {
-        "skillKey": "communication.adapting-to-audience",
-        "headline": "مواءمة الرسالة مع الجمهور",
-        "explanation": "أظهر مستوى متقدّم في مواءمة الرسالة مع الجمهور في «Scenario 6» (الفصل 3).",
-        "evidenceIds": [
-          "E12"
-        ]
       }
     ],
-    "hiddenPotential": [
-      {
-        "skillKey": "leadership.influence-without-authority",
-        "headline": "التأثير دون سلطة رسمية يتجاوز متطلبات الدور",
-        "explanation": "أظهر مستوى متقدّم في التأثير دون سلطة رسمية في «Scenario 4» (الفصل 1).",
-        "evidenceIds": [
-          "E8"
-        ]
-      },
-      {
-        "skillKey": "collaboration.self-awareness",
-        "headline": "الوعي الذاتي يتجاوز متطلبات الدور",
-        "explanation": "أظهر مستوى متقدّم في الوعي الذاتي في «Scenario 8» (الفصل 2).",
-        "evidenceIds": [
-          "E15"
-        ]
-      }
-    ],
+    "hiddenPotential": [],
     "developmentAreas": [
       {
-        "skillKey": "judgment.risk-calibration",
-        "headline": "بناء تقدير المخاطر",
-        "explanation": "تقدير المخاطر عند مستوى في طور النمو حالياً؛ ظهر ذلك في «Scenario 3» (الفصل 3). يظهر هذا النمط تحت ضغط الوقت تحديداً.",
-        "evidenceIds": [
-          "E6"
-        ]
-      },
-      {
         "skillKey": "judgment.trade-off-reasoning",
-        "headline": "بناء الموازنة بين البدائل",
-        "explanation": "الموازنة بين البدائل عند مستوى في طور النمو حالياً؛ ظهر ذلك في «Scenario 3» (الفصل 3).",
+        "headline": "الموازنة بين البدائل",
+        "explanation": "ظهر في «Scenario 3». وصف هذا المستوى: يعدّد مزايا البدائل وعيوبها، لكنه لا يوازن بينها ولا يوضّح سبب اختياره النهائي.",
         "evidenceIds": [
           "E5"
-        ]
-      },
-      {
-        "skillKey": "technical.problem-diagnosis",
-        "headline": "بناء تشخيص المشكلات",
-        "explanation": "تشخيص المشكلات عند مستوى متمكّن حالياً؛ ظهر ذلك في «Scenario 1» (الفصل 1).",
-        "evidenceIds": [
-          "E2"
         ]
       }
     ],
     "decisionPattern": {
-      "headline": "يقرر بسرعة ويراجع قراره جيداً عند ظهور معلومات جديدة",
-      "explanation": "مستخلص من اختيارات أسلوب العمل ومن الردود بعد تغيّر أحد القيود في كل موقف.",
+      "headline": "لا تكفي المواقف المتغيّرة للحكم",
+      "explanation": "لم يشهد هذا التقييم عددًا كافيًا من الإجابات بعد تغيّر الموقف لوصف نمط واضح.",
       "evidenceIds": [
-        "E17",
         "E18"
       ]
     },
@@ -191,13 +107,13 @@
         "question": "حدّثنا عن موقف اضطررت فيه إلى الاختيار بين خيارين لكل منهما عيوب حقيقية. ماذا اخترت، ولماذا؟",
         "followUp": "ما الذي تنازلت عنه باختيارك، ولماذا رأيت ذلك مقبولًا؟",
         "skillKey": "judgment.trade-off-reasoning",
-        "why": "اتخاذ القرار وحسن التقدير مهارة أساسية للدور وجاءت دون المستوى المتوقع؛ تحقّق منها مباشرة."
+        "why": "جاء مستوى اتخاذ القرار وحسن التقدير دون المستوى الذي يتطلبه الدور؛ تحقّق منه مباشرة."
       },
       {
         "question": "حدّثنا عن موقف كان عليك فيه اختيار أسلوب أو أداة أو معيار لإنجاز عمل ما. ماذا اخترت، وعلامَ بنيت اختيارك؟",
         "followUp": "ما البدائل الأخرى التي نظرت فيها، ولماذا استبعدتها؟",
         "skillKey": "technical.role-knowledge",
-        "why": "الثقة في المعرفة بمتطلبات الدور أقل من غيرها في هذا التقييم."
+        "why": "لا تكفي الأدلة في هذا التقييم للحكم على الخبرة الفنية والتخصصية."
       },
       {
         "question": "حدّثنا عن موقف وصلتك فيه معلومات لتتصرف بناءً عليها، لكنك شككت فيها. ما الذي أثار شكّك، وماذا فعلت؟",
