@@ -23,7 +23,7 @@ export const criticalThinkingCases: DeepCase[] = [
       better: t("If you pick the worst results, the next ones will probably be better whatever you do, because part of being worst is bad luck. Extreme results drift back towards normal. The question is: better than what?", "إذا اخترت أسوأ النتائج فالأرجح أن تكون التالية أفضل مهما فعلت، لأن جزءًا من كونها الأسوأ حظ سيئ. النتائج المتطرفة تعود نحو المعتاد. والسؤال هو: أفضل مقارنةً بماذا؟"),
     },
     source: {
-      cite: "Kahneman & Tversky, “On the Psychology of Prediction”, Psychological Review, 1973",
+      cite: "Tversky & Kahneman, “Judgment under Uncertainty: Heuristics and Biases”, Science, 1974",
       kind: "research",
       finding: t("Flight instructors were sure that shouting worked and praise didn't, because bad landings were followed by better ones and good ones by worse. That's what chance alone would produce.", "كان مدربو الطيران واثقين من أن التوبيخ ينفع والمديح لا ينفع، لأن الهبوط السيئ يتبعه هبوط أفضل، والجيد يتبعه أسوأ. وهذا ما تنتجه المصادفة وحدها."),
     },
