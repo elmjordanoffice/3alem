@@ -46,7 +46,7 @@ function TeamRow({ team }: { team: MyTeam }) {
     <li className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="tile-teal grid size-10 shrink-0 place-items-center rounded-xl" aria-hidden>
+          <span className="tile-teal grid size-10 shrink-0 place-items-center rounded-tile" aria-hidden>
             <UsersRound className="size-5" strokeWidth={1.75} />
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">

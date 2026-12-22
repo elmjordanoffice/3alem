@@ -31,7 +31,7 @@ function Section({ id, icon: Icon, title, children, note }: { id: string; icon?:
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24">
       {/* In print, keep a heading with what follows; long sections may run across pages. */}
       <div className="mb-4 flex flex-col gap-1 print:break-after-avoid">
-        <h2 id={`${id}-h`} className="flex items-center gap-2 text-lg font-semibold text-text">
+        <h2 id={`${id}-h`} className="flex items-center gap-2 text-lg text-text">
           {Icon ? <Icon className="size-4 text-accent-text" strokeWidth={1.75} aria-hidden /> : null}
           {title}
         </h2>
@@ -127,7 +127,7 @@ function Verdict({ content }: { content: ReportContent }) {
   const shown = (must.length ? must : [...content.domains].sort((a, b) => b.confidence - a.confidence).slice(0, 3)).slice(0, 5);
   const conf = content.fit.confidence >= 0.75 ? "high" : content.fit.confidence >= 0.5 ? "moderate" : "low";
   return (
-    <div className="hero-card rounded-[20px] print:bg-hero-via print:shadow-none">
+    <div className="hero-card rounded-card print:bg-hero-via print:shadow-none">
       <div className="grid gap-10 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12 lg:p-10">
         <div className="flex flex-col">
           <p className="eyebrow text-hero-secondary">{t("roleFit")}</p>
@@ -226,14 +226,14 @@ export function HireReport({ content, audience, actions, review, firstDays = fal
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
               {/* The person, first: a flat ink initials disc. */}
-              <span className="relative inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-accent text-xl font-extrabold text-accent-foreground" aria-hidden>
+              <span className="relative inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-accent-foreground" aria-hidden>
                 {initials(content.candidate.name)}
               </span>
               <div className="flex min-w-0 flex-col gap-1">
-                <h1 className="text-[2rem] font-extrabold leading-[1.1] tracking-[-0.025em] text-text sm:text-[2.5rem]">{content.candidate.name}</h1>
+                <h1 className="text-[2rem] leading-[1.1] text-text sm:text-[2.5rem]">{content.candidate.name}</h1>
                 <p className="text-sm text-secondary">
                   {/* A team member's report has no role: it is about their development (D-078). */}
-                  {content.kind === "TEAM_MEMBER" ? t("developmentReport") : forCandidate ? t("yourReportFor", { role: content.role.title }) : t("candidateReportFor", { role: content.role.title })} ·{" "}
+                  {content.kind === "TEAM_MEMBER" ? t("developmentReport") : forCandidate ? (content.role.title ? t("yourReportFor", { role: content.role.title }) : t("yourReportPlain")) : t("candidateReportFor", { role: content.role.title })} ·{" "}
                   {t("generated", { date: new Date(content.generatedAt).toLocaleDateString(locale === "ar" ? "ar" : "en-GB", { year: "numeric", month: "long", day: "numeric" }) })}
                 </p>
               </div>

@@ -64,7 +64,7 @@ export function ColleagueNote({ note, tone = "paper", className }: { note: Story
         </p>
         <p
           className={cn(
-            "relative mt-1.5 rounded-[14px] rounded-ss-[4px] px-3.5 py-2.5 text-[14px] leading-relaxed",
+            "relative mt-1.5 rounded-tile rounded-ss-[4px] px-3.5 py-2.5 text-[14px] leading-relaxed",
             ink ? "bg-hero-foreground/[0.08] text-hero-foreground shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]" : "bg-surface-subtle text-text shadow-[inset_0_0_0_1px_var(--border)]",
           )}
           dir="auto"
@@ -91,7 +91,7 @@ export function StoryLoading() {
     <div className="flex flex-col items-center gap-6 py-28 text-center" role="status" aria-live="polite">
       <LogoMark animated className="size-20 text-accent" />
       <div className="flex flex-col gap-1.5">
-        <p className="font-display text-xl font-extrabold text-text [font-stretch:112%]">{t("title")}</p>
+        <p className="font-display text-xl text-text">{t("title")}</p>
         <p className="h-6 overflow-hidden text-sm text-secondary">
           <span key={i} className="clock-tick inline-block">{t(`lines.${LINES[i]}`)}</span>
         </p>

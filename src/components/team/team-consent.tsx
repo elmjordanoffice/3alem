@@ -16,7 +16,7 @@ export function TeamConsent({ token, team, manager, status, memberId }: { token:
   if (status === "CONSENTED" || status === "ASSESSED") {
     return (
       <div className="mx-auto flex max-w-[680px] flex-col gap-5 px-4 py-16">
-        <h1 className="text-2xl font-semibold text-text">{t("title", { team })}</h1>
+        <h1 className="text-2xl text-text">{t("title", { team })}</h1>
         <Alert tone="success">{t("alreadyIn")}</Alert>
         {status === "CONSENTED" ? <Button className="self-start" loading={pending} onClick={() => start(() => resumeTeamAssessmentAction(memberId))}>{t("continue")}</Button> : null}
       </div>
@@ -25,7 +25,7 @@ export function TeamConsent({ token, team, manager, status, memberId }: { token:
   return (
     <div className="mx-auto flex max-w-[680px] flex-col gap-6 px-4 py-12 sm:py-16">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-text">{t("title", { team })}</h1>
+        <h1 className="text-2xl text-text">{t("title", { team })}</h1>
         <p className="text-lg leading-relaxed text-secondary">{t("intro", { manager })}</p>
       </div>
       <Alert tone="info" title={t("devToolTitle")}>{t("devToolBody")}</Alert>

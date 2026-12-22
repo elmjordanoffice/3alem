@@ -106,7 +106,7 @@ export async function Pricing({ index, startHref, startLabel, className, headCla
                 ))}
               </ul>
               <div className="mt-auto pt-8">
-                <Button asChild variant={c.key === "trial" ? "primary" : "secondary"} size="lg" className="w-full rounded-full">
+                <Button asChild variant={c.key === "trial" ? "primary" : "secondary"} size="lg" className="w-full ">
                   {c.cta.mail ? (
                     <a href={c.cta.href}>
                       <Mail aria-hidden />

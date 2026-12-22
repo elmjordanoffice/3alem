@@ -113,7 +113,7 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
             <aside className="lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:pt-1">
               <nav aria-label={t("common.contents")} className="lg:sticky lg:top-28">
                 <details className="r-card group p-4 lg:hidden">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[12px] font-semibold text-text [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-tile font-semibold text-text [&::-webkit-details-marker]:hidden">
                     {t("common.contents")}
                     <span className="text-sm font-normal text-tertiary group-open:hidden">{t("common.show")}</span>
                     <span className="hidden text-sm font-normal text-tertiary group-open:inline">{t("common.hide")}</span>
@@ -214,7 +214,7 @@ function renderBlock(block: Block, key: number, ctx: RenderContext): React.React
     );
   if ("note" in block)
     return (
-      <p key={key} className="rounded-[16px] bg-surface-sunken px-4 py-3.5 text-text">
+      <p key={key} className="rounded-tile bg-surface-sunken px-4 py-3.5 text-text">
         {rich(block.note, v)}
       </p>
     );
@@ -274,7 +274,7 @@ function TocList({ sections, className }: { sections: Section[]; className?: str
     <ol className={cn("flex flex-col gap-0.5 text-sm", className)}>
       {sections.map((s, i) => (
         <li key={s.id}>
-          <a href={`#${s.id}`} className="flex items-baseline gap-2.5 rounded-[12px] px-2 py-1.5 leading-snug text-secondary transition-colors hover:bg-surface hover:text-text focus-visible:outline-2 focus-visible:outline-focus">
+          <a href={`#${s.id}`} className="flex items-baseline gap-2.5 rounded-tile px-2 py-1.5 leading-snug text-secondary transition-colors hover:bg-surface hover:text-text focus-visible:outline-2 focus-visible:outline-focus">
             <span className="r-index w-5 shrink-0 text-xs text-tertiary" aria-hidden>
               {num(i)}
             </span>
@@ -293,7 +293,7 @@ function DataTable({ caption, columns, rows }: { caption: string; columns: strin
       <figcaption className="mb-3 text-sm font-semibold text-text">{caption}</figcaption>
       <ul className="flex flex-col gap-3 sm:hidden">
         {rows.map((r, i) => (
-          <li key={i} className="rounded-[16px] bg-surface-sunken p-4">
+          <li key={i} className="rounded-tile bg-surface-sunken p-4">
             <dl className="flex flex-col gap-2.5 text-[15px]">
               {r.map((cell, k) => (
                 <div key={k} className="flex flex-col gap-0.5">
@@ -305,7 +305,7 @@ function DataTable({ caption, columns, rows }: { caption: string; columns: strin
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-hidden rounded-[16px] shadow-[inset_0_0_0_1px_var(--border)] sm:block">
+      <div className="hidden overflow-hidden rounded-tile shadow-[inset_0_0_0_1px_var(--border)] sm:block">
         <table className="w-full border-collapse text-start text-[14px] leading-relaxed rtl:text-[15px]">
           <thead className="bg-surface-sunken">
             <tr>

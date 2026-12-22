@@ -18,7 +18,7 @@ export default async function OnboardingPage() {
         <Logo />
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-16 pt-[8vh]">
-        <h1 className="text-xl font-semibold text-text">{t("welcome", { name: viewer.user.name.split(" ")[0] ?? "" })}</h1>
+        <h1 className="text-xl text-text">{t("welcome", { name: viewer.user.name.split(" ")[0] ?? "" })}</h1>
         <p className="mt-2 text-secondary">{t("subtitle")}</p>
         <OnboardingChoice />
       </main>

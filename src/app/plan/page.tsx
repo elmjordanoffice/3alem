@@ -100,20 +100,20 @@ function AppBox({ t, query, appStore, playStore }: { t: Awaited<ReturnType<typeo
         <p className="text-sm text-secondary">{t("appNote")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button asChild className="rounded-full px-5">
+        <Button asChild className="px-5">
           <a href={`aalim://plan?${query}`} data-testid="plan-open-app">
             {t("openApp")}
           </a>
         </Button>
         {appStore ? (
-          <Button asChild variant="secondary" className="rounded-full px-5">
+          <Button asChild variant="secondary" className="px-5">
             <a href={appStore} rel="noopener">
               {t("appStore")}
             </a>
           </Button>
         ) : null}
         {playStore ? (
-          <Button asChild variant="secondary" className="rounded-full px-5">
+          <Button asChild variant="secondary" className="px-5">
             <a href={playStore} rel="noopener">
               {t("playStore")}
             </a>

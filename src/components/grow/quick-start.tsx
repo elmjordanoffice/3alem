@@ -123,7 +123,7 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
 
   const chip = (selected: boolean) =>
     cn(
-      "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
+      "inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-medium transition-colors",
       selected ? "border-accent bg-accent text-accent-foreground" : "border-border-strong bg-surface text-text hover:bg-surface-subtle",
     );
 
@@ -139,7 +139,7 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
             aria-checked={on}
             onClick={() => toggle(key, a, max)}
             className={cn(
-              "flex min-h-[72px] items-start gap-3 rounded-[16px] border p-4 text-start transition-colors",
+              "flex min-h-[72px] items-start gap-3 rounded-tile border p-4 text-start transition-colors",
               on ? "border-accent bg-accent-subtle" : "border-border bg-surface hover:bg-surface-subtle",
             )}
           >
@@ -161,7 +161,7 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col">
+    <div className="flex w-full max-w-2xl flex-col">
       <div className="mb-8 flex items-center gap-3" aria-hidden>
         {Array.from({ length: steps }, (_, i) => (
           <span key={i} className={cn("h-1.5 flex-1 rounded-full transition-colors", i <= step ? "bg-accent" : "bg-surface-sunken")} />
@@ -172,7 +172,7 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
       {step === 0 ? (
         <section className="mt-2 flex flex-col gap-7">
           <div>
-            <h1 className="text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-text sm:text-[2rem]">{t("q.work")}</h1>
+            <h1 className="text-[1.75rem] leading-tight text-text sm:text-[2rem]">{t("q.work")}</h1>
             <div role="radiogroup" aria-label={t("q.work")} className="mt-4 flex flex-wrap gap-2">
               {WORK.map((w) => (
                 <button key={w} type="button" role="radio" aria-checked={v.work === w} onClick={() => setV((x) => ({ ...x, work: w }))} className={chip(v.work === w)}>
@@ -202,7 +202,7 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
 
       {step === 1 ? (
         <section className="mt-2">
-          <h1 ref={headingRef} tabIndex={-1} className="text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-text outline-none sm:text-[2rem]">{t("q.goal")}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="text-[1.75rem] leading-tight text-text outline-none sm:text-[2rem]">{t("q.goal")}</h1>
           <div role="radiogroup" aria-label={t("q.goal")} className="mt-5 flex flex-col gap-2.5">
             {GOALS.map((g) => (
               <button
@@ -211,7 +211,7 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
                 role="radio"
                 aria-checked={v.goal === g}
                 onClick={() => setV((x) => ({ ...x, goal: g }))}
-                className={cn("flex min-h-14 items-center justify-between gap-3 rounded-[16px] border px-5 text-start text-[15px] font-medium transition-colors", v.goal === g ? "border-accent bg-accent-subtle text-text" : "border-border bg-surface text-text hover:bg-surface-subtle")}
+                className={cn("flex min-h-14 items-center justify-between gap-3 rounded-tile border px-5 text-start text-[15px] font-medium transition-colors", v.goal === g ? "border-accent bg-accent-subtle text-text" : "border-border bg-surface text-text hover:bg-surface-subtle")}
               >
                 {t(`goal.${g}`)}
                 {v.goal === g ? <Check className="size-4 text-accent-text" aria-hidden /> : null}
@@ -224,11 +224,11 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
       {step === 2 ? (
         <section className="mt-2 flex flex-col gap-5">
           <div>
-            <h1 ref={headingRef} tabIndex={-1} className="text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-text outline-none sm:text-[2rem]">{t("q.strengths")}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="text-[1.75rem] leading-tight text-text outline-none sm:text-[2rem]">{t("q.strengths")}</h1>
             <p className="mt-2 text-[15px] text-secondary">{t("q.strengthsHint")}</p>
           </div>
           {areaGrid("strengths", 3)}
-          <div className="rounded-[16px] bg-surface-subtle p-4">
+          <div className="rounded-tile bg-surface-subtle p-4">
             {!cvOpen ? (
               <button type="button" onClick={() => setCvOpen(true)} className="flex w-full items-center gap-3 text-start">
                 <FileText className="size-5 shrink-0 text-secondary" aria-hidden />
@@ -261,7 +261,7 @@ export function QuickStart({ areas, roleFocus, initial, edit }: { areas: string[
       {step === 3 ? (
         <section className="mt-2 flex flex-col gap-5">
           <div>
-            <h1 ref={headingRef} tabIndex={-1} className="text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-text outline-none sm:text-[2rem]">{t("q.focus")}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="text-[1.75rem] leading-tight text-text outline-none sm:text-[2rem]">{t("q.focus")}</h1>
             <p className="mt-2 text-[15px] text-secondary">{t("q.focusHint")}</p>
           </div>
           {areaGrid("focus", 3)}

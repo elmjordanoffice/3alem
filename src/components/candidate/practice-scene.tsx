@@ -40,7 +40,7 @@ export function PracticeScene({ trigger }: { trigger: React.ReactNode }) {
 
         {done ? (
           <div className="flex flex-col gap-2 py-2" role="status">
-            <p className="font-display text-xl font-semibold text-text">{t("doneTitle")}</p>
+            <p className="font-display text-xl text-text">{t("doneTitle")}</p>
             <p className="text-sm leading-relaxed text-secondary">{t("doneBody")}</p>
           </div>
         ) : (

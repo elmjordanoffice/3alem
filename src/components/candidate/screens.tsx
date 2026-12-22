@@ -29,7 +29,7 @@ export function StateScreen({ branding, icon: Icon, title, body }: { branding?: 
         <span className="inline-flex size-11 items-center justify-center rounded-full bg-surface-subtle text-secondary">
           <Icon className="size-5" strokeWidth={1.5} aria-hidden />
         </span>
-        <h1 className="text-xl font-semibold text-text">{title}</h1>
+        <h1 className="text-xl text-text">{title}</h1>
         <p className="text-secondary">{body}</p>
       </div>
     </CandidateShell>
@@ -62,7 +62,7 @@ export function Landing({ v, token, onStart }: { v: View<"landing">; token?: str
       <div className="mx-auto grid max-w-5xl gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="flex flex-col gap-6">
           <p className="text-sm text-secondary">{t("eyebrow", { org: v.branding.orgName })}</p>
-          <h1 className="text-[2.25rem] font-semibold leading-[1.08] text-text sm:text-[2.75rem]">{v.candidateName ? t("titleNamed", { name: v.candidateName.split(" ")[0]!, role: v.roleTitle }) : t("title", { role: v.roleTitle })}</h1>
+          <h1 className="text-[2.25rem] leading-[1.08] text-text sm:text-[2.75rem]">{v.candidateName ? t("titleNamed", { name: v.candidateName.split(" ")[0]!, role: v.roleTitle }) : t("title", { role: v.roleTitle })}</h1>
           <p className="reading text-lg leading-relaxed text-secondary">{t("intro", { minutes: n.number(v.minutes) })}</p>
 
           <ul className="mt-2 grid gap-x-8 gap-y-6 sm:grid-cols-2">
@@ -222,7 +222,7 @@ export function Briefing({ v, onBegin }: { v: View<"briefing">; onBegin: () => P
               ...(v.cvQuestions ? [{ icon: FileText, k: "cv" }] : []),
             ].map(({ icon: Icon, k }, i) => (
               <li key={k} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-start gap-4 border-t border-border py-5 last:border-b">
-                <span className="font-display text-2xl font-extrabold leading-none text-text tabular [font-stretch:125%]" aria-hidden>
+                <span className="font-display text-2xl leading-none text-text tabular" aria-hidden>
                   {n.number(i + 1, { minimumIntegerDigits: 2 })}
                 </span>
                 <span className="flex flex-col gap-1">
@@ -245,9 +245,9 @@ export function Briefing({ v, onBegin }: { v: View<"briefing">; onBegin: () => P
     <CandidateShell branding={v.branding}>
       <article className="mx-auto flex max-w-[960px] flex-col gap-12 px-4 py-10 sm:py-14">
         {/* The opening of the story: the company, the situation, and you in it. */}
-        <header className="animate-rise overflow-hidden hero-card hero-sign rounded-[20px] p-7 text-ink-foreground shadow-raised [--sign-size:150px] sm:p-12">
+        <header className="animate-rise overflow-hidden hero-card hero-sign rounded-card p-7 text-ink-foreground shadow-raised [--sign-size:150px] sm:p-12">
           <p className="text-sm text-hero-secondary">{t("eyebrow")}</p>
-          <h1 className="mt-3 max-w-3xl text-[2.25rem] font-semibold leading-[1.08] sm:text-[3rem]">{t("title", { company: v.world.companyName })}</h1>
+          <h1 className="mt-3 max-w-3xl text-[2.25rem] leading-[1.08] sm:text-[3rem]">{t("title", { company: v.world.companyName })}</h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-hero-secondary" dir="auto">{v.world.premise}</p>
           <div className="mt-8 max-w-2xl hero-tile p-5">
             <h2 className="font-sans text-sm font-normal tracking-normal text-hero-secondary">{t("yourRole")}</h2>
@@ -258,7 +258,7 @@ export function Briefing({ v, onBegin }: { v: View<"briefing">; onBegin: () => P
         </header>
 
         <section aria-labelledby="cast-h">
-          <h2 id="cast-h" className="text-xl font-semibold text-text">{t("people")}</h2>
+          <h2 id="cast-h" className="text-xl text-text">{t("people")}</h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {v.world.cast.map((c) => (
               <li key={c.name} className="rounded-card bg-surface shadow-card p-4">
@@ -269,7 +269,7 @@ export function Briefing({ v, onBegin }: { v: View<"briefing">; onBegin: () => P
         </section>
 
         <section aria-labelledby="week-h">
-          <h2 id="week-h" className="text-xl font-semibold text-text">{t("week")}</h2>
+          <h2 id="week-h" className="text-xl text-text">{t("week")}</h2>
           <ol className="relative mt-6 grid gap-6 sm:grid-cols-4 sm:gap-4">
             <span aria-hidden className="absolute inset-x-0 top-[15px] hidden h-px bg-border sm:block" />
             {v.world.chapters.map((c, i) => (
@@ -310,7 +310,7 @@ export function Transition({ v, onContinue, onPause }: { v: View<"transition">; 
   return (
     <CandidateShell branding={v.branding}>
       <div className="mx-auto flex max-w-[760px] flex-col gap-8 px-4 py-12 sm:py-20">
-        <div className="animate-rise hero-card rounded-[20px] p-7 text-ink-foreground shadow-raised sm:p-10">
+        <div className="animate-rise hero-card rounded-card p-7 text-ink-foreground shadow-raised sm:p-10">
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-hero-secondary">{t("eyebrow")}</p>
             <span className="flex gap-1" aria-hidden>
@@ -323,11 +323,11 @@ export function Transition({ v, onContinue, onPause }: { v: View<"transition">; 
           </div>
           {/* The chapter just finished, stamped, then the next one. */}
           {v.chapterIndex > 0 ? (
-            <span className="joy-stamp mt-6 inline-block rounded-lg border-2 border-saffron px-2.5 py-1 font-display text-xs font-extrabold uppercase tracking-[0.08em] text-saffron [font-stretch:112%]" style={{ animationDelay: "380ms" }}>
+            <span className="joy-stamp mt-6 inline-block rounded-lg border-2 border-saffron px-2.5 py-1 font-display text-xs uppercase text-saffron" style={{ animationDelay: "380ms" }}>
               {td("chapterDone", { n: v.chapterIndex })}
             </span>
           ) : null}
-          <h1 className="mt-4 text-[2rem] font-semibold leading-tight sm:text-[2.5rem]" dir="auto">{ch?.title}</h1>
+          <h1 className="mt-4 text-[2rem] leading-tight sm:text-[2.5rem]" dir="auto">{ch?.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-hero-secondary" dir="auto">{ch?.summary}</p>
         </div>
         {v.recap.length ? (
@@ -388,7 +388,7 @@ export function Paused({ v, onResume }: { v: View<"paused">; onResume: () => Pro
     <CandidateShell branding={v.branding}>
       <div className="mx-auto flex max-w-md flex-col items-center gap-5 px-4 py-24 text-center">
         <PauseCircle className="size-10 text-accent-text" strokeWidth={1.25} aria-hidden />
-        <h1 className="text-xl font-semibold text-text">{t("title")}</h1>
+        <h1 className="text-xl text-text">{t("title")}</h1>
         <p className="text-secondary">{t("body", { minutes: n.number(v.minutesLeft) })}</p>
         <Button
           size="lg"
@@ -473,7 +473,7 @@ function RecapCard({ recap, org }: { recap: NonNullable<View<"complete">["recap"
         {stats.map((s, i) => (
           <div key={s.k} className="flex flex-col-reverse gap-0.5 bg-surface px-5 py-4">
             <dt className="text-sm text-secondary">{t(s.k, { n: s.v })}</dt>
-            <dd className="font-display text-[2rem] font-extrabold leading-none tabular [font-stretch:112%] text-text"><CountUp value={s.v} delay={300 + i * 120} /></dd>
+            <dd className="font-display text-[2rem] leading-none tabular text-text"><CountUp value={s.v} delay={300 + i * 120} /></dd>
           </div>
         ))}
       </dl>
@@ -508,7 +508,7 @@ export function Complete({ v, onFeedback, onFairness }: { v: View<"complete">; o
       <div className="mx-auto flex max-w-[680px] flex-col gap-8 px-4 py-16 sm:py-24 animate-slide-up">
         <div className="flex flex-col gap-3">
           <FinishMark />
-          <h1 className="mt-4 text-2xl font-semibold text-text">{t("title")}</h1>
+          <h1 className="mt-4 text-2xl text-text">{t("title")}</h1>
           <p className="text-lg leading-relaxed text-secondary">{t("body", { org: v.branding.orgName, role: v.roleTitle })}</p>
         </div>
         {v.recap ? <RecapCard recap={v.recap} org={v.branding.orgName} /> : null}

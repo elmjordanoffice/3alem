@@ -40,7 +40,7 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
         ) : (
           <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-24 text-center">
             <Clock className="size-8 text-tertiary" strokeWidth={1.5} aria-hidden />
-            <h1 className="text-xl font-semibold text-text">{t("linkInvalidTitle")}</h1>
+            <h1 className="text-xl text-text">{t("linkInvalidTitle")}</h1>
             <p className="text-secondary">{t("linkInvalidBody")}</p>
           </div>
         )}

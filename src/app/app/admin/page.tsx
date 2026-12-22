@@ -30,8 +30,8 @@ export default async function AdminPage() {
     <PageContainer>
       <PageHeader title={t("title")} description={t("description")} />
       <div className="mb-8 grid gap-4 sm:grid-cols-2">
-        <Card><CardContent><p className="text-sm text-secondary">{t("organizations")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={orgs.length} /></p></CardContent></Card>
-        <Card><CardContent><p className="text-sm text-secondary">{t("people")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={users} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("organizations")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={orgs.length} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("people")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={users} /></p></CardContent></Card>
       </div>
       <h2 className="mb-3 text-base font-semibold">{t("organizations")}</h2>
       <div className="mb-10 overflow-hidden rounded-card bg-surface shadow-card">

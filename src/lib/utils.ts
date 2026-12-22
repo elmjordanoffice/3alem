@@ -1,5 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/** The app's own corner names (globals.css), so a later one replaces an earlier one. */
+const twMerge = extendTailwindMerge({ extend: { theme: { radius: ["control", "tile", "card"] } } });
 
 /** Merge Tailwind classes, letting later classes win. */
 export function cn(...inputs: ClassValue[]) {

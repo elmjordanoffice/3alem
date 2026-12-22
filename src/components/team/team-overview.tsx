@@ -134,7 +134,7 @@ export function TeamOverview({ a, canManage, hire = null }: { a: TeamAnalytics; 
                 {a.pairings.map((p) => (
                   <li key={`${p.domain}-${p.mentor}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control border border-border p-3 text-sm">
                     <span className="font-medium text-text">{p.mentor}</span>
-                    <span className="text-tertiary">→</span>
+                    <span className="flip-rtl inline-block text-tertiary">→</span>
                     <span className="font-medium text-text">{p.learner}</span>
                     <span className="ms-auto text-secondary">{p.domainName}</span>
                   </li>
@@ -238,12 +238,12 @@ function TeamBrief({ a, hire }: { a: TeamAnalytics; hire: NextHire | null }) {
   const ready = a.pipeline.find((p) => p.readiness === "ready");
   if (ready) steps.push(t("ready", { name: ready.name }));
   return (
-    <section aria-labelledby="team-brief" className="hero-card rounded-[20px] p-6 sm:p-8">
-      <h2 id="team-brief" className="font-display text-2xl font-semibold tracking-[-0.02em]">{t("title", { team: a.team.name })}</h2>
+    <section aria-labelledby="team-brief" className="hero-card rounded-card p-6 sm:p-8">
+      <h2 id="team-brief" className="font-display text-2xl">{t("title", { team: a.team.name })}</h2>
       <p className="mt-1 text-sm text-hero-secondary">{t("body")}</p>
       <ol className="mt-5 grid gap-2 sm:grid-cols-2">
         {(steps.length ? steps : [t("none")]).slice(0, 4).map((s, i) => (
-          <li key={s} className="hero-tile flex gap-3 rounded-[12px] p-4 text-sm">
+          <li key={s} className="hero-tile flex gap-3 rounded-tile p-4 text-sm">
             <span className="tabular grid size-6 shrink-0 place-items-center rounded-full bg-signal text-xs font-semibold text-signal-foreground" aria-hidden>{n.number(i + 1)}</span>
             <span dir="auto">{s}</span>
           </li>

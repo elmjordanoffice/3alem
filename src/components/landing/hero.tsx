@@ -35,13 +35,13 @@ export async function Hero({ primaryHref, primaryLabel }: { primaryHref: string;
             {t("sub")}
           </p>
           <div className="r-rise mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" style={{ "--d": 180 } as React.CSSProperties}>
-            <Button asChild variant="signal" size="lg" className="h-14 rounded-full px-7 text-base">
+            <Button asChild variant="signal" size="lg" className="h-14 px-7 text-base">
               <Link href={primaryHref}>
                 {primaryLabel}
                 <ArrowRight className="flip-rtl" aria-hidden />
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="lg" className="h-14 rounded-full bg-surface px-7 text-base text-text shadow-card hover:bg-surface-subtle">
+            <Button asChild variant="ghost" size="lg" className="h-14 bg-surface px-7 text-base text-text shadow-card hover:bg-surface-subtle">
               <a href="#how">
                 {t("seeHow")}
                 <ArrowDown aria-hidden />
@@ -50,7 +50,7 @@ export async function Hero({ primaryHref, primaryLabel }: { primaryHref: string;
           </div>
           <ul className="r-rise mt-10 grid gap-2.5 sm:grid-cols-3 lg:mt-12" style={{ "--d": 240 } as React.CSSProperties}>
             {facts.map(([k, Icon]) => (
-              <li key={k} className="flex items-center gap-3 rounded-[18px] bg-surface/70 p-3 text-[14px] leading-snug text-text shadow-card sm:flex-col sm:items-start sm:p-4 rtl:text-[15px]">
+              <li key={k} className="flex items-center gap-3 rounded-tile bg-surface/70 p-3 text-[14px] leading-snug text-text shadow-card sm:flex-col sm:items-start sm:p-4 rtl:text-[15px]">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text" aria-hidden>
                   <Icon className="size-[18px]" strokeWidth={2} />
                 </span>

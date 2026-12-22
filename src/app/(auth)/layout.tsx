@@ -24,7 +24,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </div>
 
       {/* Brand panel: the idea, at billboard scale. */}
-      <aside className="hero-card hidden lg:m-3 lg:flex lg:flex-col lg:justify-between lg:gap-10 lg:rounded-[20px] lg:p-12 xl:p-14" aria-label={t("label")}>
+      <aside className="hero-card hidden lg:m-3 lg:flex lg:flex-col lg:justify-between lg:gap-10 lg:rounded-card lg:p-12 xl:p-14" aria-label={t("label")}>
         <p className="display-x max-w-lg text-[2.6rem] xl:text-[3.1rem]">{t("title")}</p>
         {/* The mark at billboard scale: the rings close in on the point, then keep finding focus. */}
         <div className="relative mx-auto grid place-items-center">

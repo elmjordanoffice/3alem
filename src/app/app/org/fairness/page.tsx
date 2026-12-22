@@ -49,9 +49,9 @@ export default async function FairnessPage({ searchParams }: { searchParams: Pro
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Card><CardContent><p className="text-sm text-secondary">{t("responses")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={report.total} /></p></CardContent></Card>
-        <Card><CardContent><p className="text-sm text-secondary">{t("minGroup")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={MIN_GROUP} /></p></CardContent></Card>
-        <Card><CardContent><p className="text-sm text-secondary">{t("flaggedGroups")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={flagged.length} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("responses")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={report.total} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("minGroup")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={MIN_GROUP} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("flaggedGroups")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={flagged.length} /></p></CardContent></Card>
       </div>
 
       {flagged.length ? (

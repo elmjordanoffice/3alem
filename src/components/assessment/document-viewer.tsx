@@ -16,7 +16,7 @@ export function DocumentViewer({ materials, label, org }: { materials: Material[
   if (materials.length === 0) return null;
   return (
     <Tabs defaultValue={materials[0]!.id} className="flex min-w-0 flex-col">
-      <TabsList aria-label={label} className="h-auto flex-wrap rounded-[22px]">
+      <TabsList plain aria-label={label} className="h-auto flex-wrap">
         {materials.map((m) => {
           const Icon = ICONS[m.kind];
           return (
@@ -89,7 +89,7 @@ function EmailView({ email, bare }: { email: EmailMaterial; bare?: boolean }) {
         {email.body}
       </div>
       {email.footnote ? (
-        <footer className={cn("text-xs leading-relaxed text-secondary", bare ? "mt-4 rounded-xl border-s-2 border-border-strong bg-surface-subtle px-3 py-2.5" : "border-t border-border px-4 py-3 sm:px-5")} dir="auto">
+        <footer className={cn("text-xs leading-relaxed text-secondary", bare ? "mt-4 rounded-tile border-s-2 border-border-strong bg-surface-subtle px-3 py-2.5" : "border-t border-border px-4 py-3 sm:px-5")} dir="auto">
           {email.footnote}
         </footer>
       ) : null}
@@ -107,7 +107,7 @@ function MemoView({ memo, bare, org }: { memo: MemoMaterial; bare?: boolean; org
           <span className="mt-2 block h-[2px] w-10 rounded-full bg-saffron" aria-hidden />
         </div>
       ) : null}
-      <p className={cn(org ? "font-display text-2xl font-extrabold uppercase tracking-[0.04em] text-text [font-stretch:125%]" : "text-[13px] font-medium text-tertiary")}>{t("memo")}</p>
+      <p className={cn(org ? "font-display text-2xl uppercase text-text" : "text-[13px] font-medium text-tertiary")}>{t("memo")}</p>
       <h3 className="mt-2 text-xl font-semibold text-text" dir="auto">
         {memo.title}
       </h3>
@@ -189,7 +189,7 @@ function TableView({ table, bare }: { table: TableMaterial; bare?: boolean }) {
                 {table.columns.map((c, ci) => (
                   <td
                     key={c.key}
-                    className={`border-b border-e border-border px-2.5 py-2 leading-snug text-text last:border-e-0 ${c.numeric ? "whitespace-nowrap text-right tabular" : `text-left ${ci === 0 ? "min-w-28" : "min-w-16"}`}`}
+                    className={`border-b border-e border-border px-2.5 py-2 leading-snug text-text last:border-e-0 ${c.numeric ? "whitespace-nowrap text-right tabular" : `text-left ${ci === 0 ? "min-w-28" : "min-w-16"} ${String(row[c.key] ?? "").length <= 14 ? "whitespace-nowrap" : ""}`}`}
                   >
                     {cell(row[c.key])}
                   </td>

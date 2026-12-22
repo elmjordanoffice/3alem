@@ -38,7 +38,7 @@ export async function LandingFooter({ signedIn, base = "", current }: { signedIn
                 ] as const
               ).map(([word, translit, key]) => (
                 <div key={key} className="flex items-baseline gap-3 rounded-full bg-surface px-4 py-2 shadow-card">
-                  <dt lang="ar" dir="rtl" className="font-display text-[1.375rem] font-bold leading-none">
+                  <dt lang="ar" dir="rtl" className="font-display text-[1.375rem] leading-none">
                     {word}
                   </dt>
                   <dd className="text-sm text-secondary">

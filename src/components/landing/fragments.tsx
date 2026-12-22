@@ -22,7 +22,7 @@ async function quotes() {
 
 /** A card in its well: rounded and lifted by light, no lines. */
 function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("rounded-[18px] bg-surface text-text shadow-card", className)}>{children}</div>;
+  return <div className={cn("rounded-tile bg-surface text-text shadow-card", className)}>{children}</div>;
 }
 
 /* ── Step 1: a scene from the week ─────────────────────────────────────── */
@@ -58,7 +58,7 @@ export async function SceneCard() {
           <span className="size-1.5 rounded-full bg-[var(--signal)]" aria-hidden />
           {t("adaptive")}
         </p>
-        <div className="mt-4 rounded-[14px] bg-surface-subtle shadow-[0_0_0_3px_var(--accent-subtle),inset_0_0_0_1px_var(--accent)]">
+        <div className="mt-4 rounded-tile bg-surface-subtle shadow-[0_0_0_3px_var(--accent-subtle),inset_0_0_0_1px_var(--accent)]">
           <p className="px-3.5 pt-3 text-xs font-medium text-tertiary rtl:text-[13px]">{t("replyLabel")}</p>
           <p className="px-3.5 pb-3 pt-1 text-sm leading-relaxed rtl:text-[15px] rtl:leading-[1.8]">
             {t("reply")}
@@ -188,7 +188,7 @@ function Marker({ letter, ink = false, className }: { letter: string; ink?: bool
     <span
       aria-hidden
       className={cn(
-        "absolute z-10 grid size-6 place-items-center rounded-full font-display text-[11px] font-extrabold leading-none rtl:text-[13px] rtl:font-bold",
+        "absolute z-10 grid size-6 place-items-center rounded-full font-display text-[11px] leading-none rtl:text-[13px] rtl:font-bold",
         ink ? "bg-white text-[#1c1b22]" : "bg-accent text-accent-foreground",
         className,
       )}
@@ -232,13 +232,13 @@ export async function ReportFragment() {
         <div className="flex items-center gap-3">
           <Initials name={t("candidate")} className="size-10 text-xs" />
           <div className="min-w-0">
-            <p className="font-display text-lg font-bold leading-tight tracking-[-0.01em]">{t("candidate")}</p>
+            <p className="font-display text-lg leading-tight">{t("candidate")}</p>
             <p className="truncate text-sm text-secondary">{t("role")}</p>
           </div>
         </div>
 
         {/* The verdict: the page's one filled object */}
-        <div className="hero-card r-on-hero relative mt-6 overflow-visible! rounded-[22px] p-5 sm:p-7">
+        <div className="hero-card r-on-hero relative mt-6 overflow-visible! rounded-card p-5 sm:p-7">
           <Marker letter={m[0]!} ink className="-top-3 start-5 sm:start-7" />
           <div className="grid gap-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-10">
             <div className="flex flex-col">
@@ -284,7 +284,7 @@ export async function ReportFragment() {
 
         {/* Under every score: her words, then what to ask */}
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="relative rounded-[18px] bg-surface-subtle p-4 sm:p-5">
+          <div className="relative rounded-tile bg-surface-subtle p-4 sm:p-5">
             <Marker letter={m[2]!} className="-top-3 start-4 sm:start-5" />
             <div className="flex items-baseline justify-between gap-3 text-xs rtl:text-[13px]">
               <span className="font-medium text-secondary">{t("wordsLabel")}</span>
@@ -297,7 +297,7 @@ export async function ReportFragment() {
             </blockquote>
             <p className="mt-3 text-xs text-tertiary rtl:text-[13px]">{t("skills.stakeholders")}</p>
           </div>
-          <div className="relative flex flex-col rounded-[18px] bg-surface-subtle p-4 sm:p-5">
+          <div className="relative flex flex-col rounded-tile bg-surface-subtle p-4 sm:p-5">
             <Marker letter={m[3]!} className="-top-3 start-4 sm:start-5" />
             <p className="text-xs font-medium text-secondary rtl:text-[13px]">{t("askLabel")}</p>
             <ol className="mb-5 mt-3 flex flex-col gap-3 text-sm leading-snug rtl:text-[15px] rtl:leading-[1.7]">
@@ -372,7 +372,7 @@ export async function GrowFragment() {
         </p>
         <p className="mt-1.5 leading-relaxed rtl:text-[15px] rtl:leading-[1.8]">{t("well")}</p>
       </Card>
-      <div className="ms-6 rounded-[18px] bg-accent-subtle p-4 text-text shadow-card">
+      <div className="ms-6 rounded-tile bg-accent-subtle p-4 text-text shadow-card">
         <p className="flex items-center gap-2 text-xs font-medium text-accent-text rtl:text-[13px]">
           <span className="size-1.5 rounded-full bg-[var(--signal)]" aria-hidden />
           {t("expertLabel")}

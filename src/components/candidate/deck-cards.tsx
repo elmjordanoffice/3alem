@@ -95,7 +95,7 @@ export function CoverCard({
       </div>
       {note ? <ColleagueNote note={note} tone="ink" className="mb-5" /> : null}
       <p className="eyebrow text-hero-secondary">{eyebrow}</p>
-      <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-[1.04] tracking-[-0.01em] text-hero-foreground [font-stretch:112%]" dir="auto">
+      <h1 className="mt-2 font-display text-[2rem] leading-[1.04] text-hero-foreground" dir="auto">
         {title}
       </h1>
       <p className="mt-4 whitespace-pre-line text-[16px] leading-[1.6] text-hero-foreground/90" dir="auto">
@@ -141,7 +141,7 @@ export function MaterialCard({ material, index, total, org }: { material: Materi
         <span className="text-xs text-tertiary tabular">{t("document", { n: index, total })}</span>
       </div>
       {material.kind !== "email" ? (
-        <h2 className="mt-4 text-[1.375rem] font-semibold leading-tight text-text" dir="auto">
+        <h2 className="mt-4 text-[1.375rem] leading-tight text-text" dir="auto">
           {material.title}
         </h2>
       ) : null}

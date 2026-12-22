@@ -53,7 +53,7 @@ export function LevelCheck({ cases, locale, areaNames, levelNames }: { cases: Ca
   if (!startedAt) {
     return (
       <div>
-        <h1 className="text-[2rem] font-extrabold leading-tight tracking-[-0.02em] text-text sm:text-[2.5rem]">{t("title")}</h1>
+        <h1 className="text-[2rem] leading-tight text-text sm:text-[2.5rem]">{t("title")}</h1>
         <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-secondary">{t("body", { n: cases.length })}</p>
         <ul className="mt-6 flex flex-col gap-3">
           {(["real", "noTrick", "private"] as const).map((k) => (
@@ -88,7 +88,7 @@ export function LevelCheck({ cases, locale, areaNames, levelNames }: { cases: Ca
   if (phase === "done") {
     return (
       <div>
-        <h1 className="text-[2rem] font-extrabold leading-tight tracking-[-0.02em] text-text sm:text-[2.5rem]">{t("doneTitle")}</h1>
+        <h1 className="text-[2rem] leading-tight text-text sm:text-[2.5rem]">{t("doneTitle")}</h1>
         <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-secondary">{t("doneNote")}</p>
         <ul className="mt-8 flex flex-col gap-3">
           {cases.map((x, i) => {

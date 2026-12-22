@@ -21,7 +21,7 @@ export async function BillingBanner({ viewer }: { viewer: Viewer }) {
   const date = banner.date ? new Intl.DateTimeFormat(`${locale === "ar" ? "ar" : "en-GB"}-u-nu-${nu}`, { day: "numeric", month: "long", timeZone: "UTC" }).format(banner.date) : "";
   const Icon = banner.kind === "trial_ending" ? Clock : CircleAlert;
   return (
-    <aside aria-label={t("label")} className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-surface px-4 py-2.5 text-sm shadow-card ring-1 ring-warning/35 sm:rounded-full sm:ps-2.5 sm:pe-5">
+    <aside aria-label={t("label")} className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-tile bg-surface px-4 py-2.5 text-sm shadow-card ring-1 ring-warning/35 sm:rounded-full sm:ps-2.5 sm:pe-5">
       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-warning-subtle text-warning" aria-hidden>
         <Icon className="size-4" strokeWidth={2} />
       </span>

@@ -26,7 +26,7 @@ export async function PhonePlan({ skills }: { skills: string[] }) {
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <h2 id="phone-plan-h" className="flex items-center gap-2 text-lg font-semibold text-text">
+            <h2 id="phone-plan-h" className="flex items-center gap-2 text-lg text-text">
               <Smartphone className="size-4 text-accent-text" aria-hidden />
               {t("title")}
             </h2>

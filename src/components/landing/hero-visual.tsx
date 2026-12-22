@@ -26,7 +26,7 @@ export async function HeroVisual() {
     <figure role="img" aria-label={t("label")} className="relative">
       <div aria-hidden className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:gap-4">
         {/* The verdict: the raised violet card. */}
-        <div className="hero-card r-on-hero r-rise col-span-2 flex flex-col rounded-[24px] p-5 sm:col-span-1 sm:row-span-2 sm:p-6" style={{ "--d": 150 } as React.CSSProperties}>
+        <div className="hero-card r-on-hero r-rise col-span-2 flex flex-col rounded-card p-5 sm:col-span-1 sm:row-span-2 sm:p-6" style={{ "--d": 150 } as React.CSSProperties}>
           <div className="flex items-center gap-3">
             <Initials name={tr("candidate")} className="size-10 bg-white/18 text-xs text-white" />
             <div className="min-w-0">
@@ -67,7 +67,7 @@ export async function HeroVisual() {
         {/* Stat tiles. White on the deep end of the blue; ink on the teal. */}
         <div className="tile-blue r-rise flex min-h-[8.75rem] flex-col justify-between gap-3 p-4 sm:p-5" style={{ "--d": 300 } as React.CSSProperties}>
           <div className="flex items-start justify-between gap-2">
-            <p className="font-display text-[2.25rem] font-extrabold leading-none tracking-[-0.03em] tabular sm:text-[2.5rem]">
+            <p className="font-display text-[2.25rem] leading-none tabular sm:text-[2.5rem]">
               <bdi dir="ltr">{LAST.est.toFixed(1)}</bdi>
             </p>
             <span className="r-orb size-8 bg-white/20">
@@ -85,7 +85,7 @@ export async function HeroVisual() {
               <Quote className="size-4" strokeWidth={2.25} />
             </span>
           </div>
-          <p className="font-display text-[2.25rem] font-extrabold leading-none tracking-[-0.03em] tabular sm:text-[2.5rem]">
+          <p className="font-display text-[2.25rem] leading-none tabular sm:text-[2.5rem]">
             <bdi dir="ltr">23</bdi>
           </p>
         </div>

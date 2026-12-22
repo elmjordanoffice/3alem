@@ -81,8 +81,12 @@ test("the candidate's start screen and AI sheet link to the privacy policy and t
   const dataUse = page.locator("section[aria-labelledby=data-use]");
   await expect(dataUse.getByRole("link", { name: /^Privacy policy/ })).toHaveAttribute("href", "/privacy");
   await expect(dataUse.getByRole("link", { name: /^How Aalim uses AI/ })).toHaveAttribute("target", "_blank");
-  await page.getByRole("button", { name: "How AI is used in this assessment" }).click();
   const sheet = page.getByRole("dialog");
+  // The button is on the page before React listens to it, so on a busy machine a first click can go unheard.
+  await expect(async () => {
+    if (!(await sheet.isVisible())) await page.getByRole("button", { name: "How AI is used in this assessment" }).click();
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await expect(sheet.getByRole("link", { name: /^How Aalim uses AI.*new tab/ })).toHaveAttribute("href", "/ai");
   await expect(sheet.getByRole("link", { name: /^Privacy policy/ })).toHaveAttribute("href", "/privacy");
 });

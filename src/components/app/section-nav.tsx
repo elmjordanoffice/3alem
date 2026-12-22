@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PAGE_EDGE } from "./page-header";
 
 export interface SectionTab {
   href: string;
@@ -12,8 +13,8 @@ export interface SectionTab {
 }
 
 /**
- * A section's own navigation (Grow, Organisation, Platform admin): a sticky
- * bar of tabs above the page, so the main sidebar stays short.
+ * A section's own navigation (Organisation, Platform admin): underlined tabs
+ * above the page, so the main menu stays short.
  */
 export function SectionNav({ title, icon: Icon, tabs, hideOn = [] }: { title: string; icon?: LucideIcon; tabs: SectionTab[]; hideOn?: string[] }) {
   const pathname = usePathname();
@@ -22,17 +23,15 @@ export function SectionNav({ title, icon: Icon, tabs, hideOn = [] }: { title: st
     .filter((t) => (t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`)))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <div className="pointer-events-none sticky top-14 z-20 px-4 py-2 sm:px-8 lg:top-0">
-      <div className="pointer-events-auto mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto [scrollbar-width:none]">
-        <span className="flex shrink-0 items-center gap-2.5 glass relative rounded-full py-1 pe-4 ps-1 text-sm font-bold text-text">
+    <div className={cn(PAGE_EDGE, "w-full max-w-6xl px-4 pt-4 sm:px-8")}>
+      <div className="flex items-center gap-5 overflow-x-auto border-b border-border [scrollbar-width:none]">
+        <span className="flex h-11 shrink-0 items-center gap-2 text-sm font-semibold text-text">
           {Icon ? (
-            <span className="grid size-8 place-items-center rounded-full bg-accent text-accent-foreground">
-              <Icon className="size-4" strokeWidth={2} aria-hidden />
-            </span>
+            <Icon className="size-4 text-tertiary" strokeWidth={2} aria-hidden />
           ) : null}
           {title}
         </span>
-        <nav aria-label={title} className="glass relative flex shrink-0 items-center gap-1 rounded-full p-1">
+        <nav aria-label={title} className="flex shrink-0 items-center gap-1">
           {tabs.map((t) => {
             const active = t.href === current;
             return (
@@ -41,8 +40,8 @@ export function SectionNav({ title, icon: Icon, tabs, hideOn = [] }: { title: st
                 href={t.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-9 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                  active ? "bg-accent font-semibold text-accent-foreground" : "text-secondary hover:bg-[var(--glass-hover)] hover:text-text",
+                  "relative flex h-11 items-center whitespace-nowrap px-3 text-sm font-medium transition-colors duration-150 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+                  active ? "font-semibold text-text after:bg-accent" : "text-secondary hover:text-text",
                 )}
               >
                 {t.label}

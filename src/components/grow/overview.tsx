@@ -51,7 +51,7 @@ const ORBS = [
 function SectionTitle({ id, children, aside }: { id: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="mb-4 flex min-h-9 items-center justify-between gap-4">
-      <h2 id={id} className="text-xl font-bold tracking-[-0.015em] text-text">{children}</h2>
+      <h2 id={id} className="text-xl text-text">{children}</h2>
       {aside}
     </div>
   );
@@ -165,7 +165,7 @@ export function WeekCard({
         {m.next && NextIcon ? (
           <Link
             href="/app/grow/progress#milestones"
-            className="group flex items-center gap-3 rounded-2xl bg-surface-subtle p-3 text-sm transition-colors hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus"
+            className="group flex items-center gap-3 rounded-tile bg-surface-subtle p-3 text-sm transition-colors hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text"><NextIcon className="size-4" aria-hidden /></span>
             <span className="min-w-0 flex-1">
@@ -330,7 +330,7 @@ export function GrowthChart({ weeks, daily = false }: { weeks: GrowthWeek[]; dai
                   const row = payload[0]?.payload as GrowthWeek | undefined;
                   if (!row) return null;
                   return (
-                    <div className="rounded-2xl bg-accent px-3.5 py-2.5 text-accent-foreground shadow-raised">
+                    <div className="rounded-tile bg-accent px-3.5 py-2.5 text-accent-foreground shadow-raised">
                       <p className="text-xs opacity-80">{label}</p>
                       <p className="text-base font-bold">{row.best ? tl(String(Math.round(row.best))) : "–"}</p>
                       <p className="text-xs opacity-90">{t("sessionsN", { n: n.number(row.sessions) })}</p>
@@ -407,12 +407,12 @@ export function StreakCollection({
       <SectionTitle id="streak-h">{t("streakCollection")}</SectionTitle>
       <div className="flex flex-1 flex-col gap-6 rounded-card bg-surface p-5 shadow-card sm:p-6">
         <div className="grid grid-cols-2 gap-4">
-          <Link href="/app/grow/progress" className="tile-blue flex flex-col items-center justify-center rounded-[20px] px-3 py-5 text-center focus-visible:outline-2 focus-visible:outline-focus">
-            <span className="text-[2.5rem] font-extrabold leading-none tracking-[-0.03em] tabular">{n.number(habit.streak)}</span>
+          <Link href="/app/grow/progress" className="tile-blue flex flex-col items-center justify-center rounded-card px-3 py-5 text-center focus-visible:outline-2 focus-visible:outline-focus">
+            <span className="stat text-[2.5rem]">{n.number(habit.streak)}</span>
             <span className="mt-2 text-sm font-medium">{t("dayStreak")}</span>
           </Link>
-          <Link href="/app/grow/progress#collection" className="tile-teal flex flex-col items-center justify-center rounded-[20px] px-3 py-5 text-center focus-visible:outline-2 focus-visible:outline-focus">
-            <span className="text-[2.5rem] font-extrabold leading-none tracking-[-0.03em] tabular" dir="ltr">{n.number(collected)}<span className="text-[0.55em] font-bold opacity-80">/{n.number(total)}</span></span>
+          <Link href="/app/grow/progress#collection" className="tile-teal flex flex-col items-center justify-center rounded-card px-3 py-5 text-center focus-visible:outline-2 focus-visible:outline-focus">
+            <span className="stat text-[2.5rem]" dir="ltr">{n.number(collected)}<span className="text-[0.55em] font-bold opacity-80">/{n.number(total)}</span></span>
             <span className="mt-2 text-sm font-medium">{t("cardsCollected")}</span>
           </Link>
         </div>
@@ -436,7 +436,7 @@ export function StreakCollection({
             </li>
           ))}
         </ol>
-        <div className="mt-auto flex flex-col gap-2 rounded-2xl bg-surface-subtle p-4">
+        <div className="mt-auto flex flex-col gap-2 rounded-tile bg-surface-subtle p-4">
           {habit.doneToday ? (
             <p className="flex items-center gap-2 text-sm font-semibold text-text"><Check className="size-4 text-teal" aria-hidden />{tr("doneToday")}</p>
           ) : (

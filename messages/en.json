@@ -2901,6 +2901,7 @@
     },
     "candidateReportFor": "Candidate report for {role}",
     "yourReportFor": "Your report for {role}",
+    "yourReportPlain": "Your report",
     "developmentReport": "Development report from a team assessment",
     "mustHaves": "Must-have skills",
     "bestEvidenced": "Best-evidenced areas",
@@ -4559,14 +4560,14 @@
     },
     "shape": {
       "title": "Shape and light",
-      "lede": "Soft and round, on warm paper. Sheets are lifted barely; nothing glows.",
+      "lede": "Crisp sheets on warm paper. Sheets are lifted barely; nothing glows.",
       "radiiTitle": "Radii",
-      "radiiBody": "Three radii do the work: 12 px for controls, 24 px for cards, and pills fully round. Pieces inside a card step down to 18 px so the corners stay concentric.",
+      "radiiBody": "Three radii do the work: 10 px for controls, 12 px for pieces inside a card, and 16 px for cards. Only avatars, dots and small labels are fully round; buttons never are.",
       "radii": {
         "control": "Controls",
         "card": "Cards",
         "inner": "Inside a card",
-        "pill": "Pills and round buttons"
+        "pill": "Avatars, dots and small labels"
       },
       "round": "Round",
       "lightTitle": "Elevation",

@@ -41,15 +41,15 @@ export async function LandingNav({ signedIn, base = "", solid = false }: { signe
           <LanguageToggle className="rounded-full px-2.5 text-text sm:px-3.5 [&>span]:hidden sm:[&>span]:inline" />
           <ThemeMenu className="hidden size-10 rounded-full text-text shadow-[inset_0_0_0_1px_var(--border-strong)] sm:inline-flex" />
           {signedIn ? (
-            <Button asChild className="rounded-full px-5">
+            <Button asChild className="px-5">
               <Link href="/app">{t("openApp")}</Link>
             </Button>
           ) : (
             <>
-              <Button asChild variant="ghost" className="hidden rounded-full text-text md:inline-flex">
+              <Button asChild variant="ghost" className="hidden text-text md:inline-flex">
                 <Link href="/sign-in">{t("signIn")}</Link>
               </Button>
-              <Button asChild className="rounded-full px-5">
+              <Button asChild className="px-5">
                 <Link href="/sign-up">{t("navCta")}</Link>
               </Button>
             </>

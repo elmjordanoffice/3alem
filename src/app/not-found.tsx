@@ -16,7 +16,7 @@ export default async function NotFound() {
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 pb-24">
         <OutOfRange className="w-56 rtl:-scale-x-100" />
         <p className="mt-10 text-sm text-tertiary">404</p>
-        <h1 className="mt-2 text-[2.5rem] font-semibold leading-tight text-text">{t("notFoundTitle")}</h1>
+        <h1 className="mt-2 text-[2.5rem] leading-tight text-text">{t("notFoundTitle")}</h1>
         <p className="mt-3 text-lg leading-relaxed text-secondary">{t("notFoundBody")}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild>

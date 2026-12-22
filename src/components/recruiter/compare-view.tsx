@@ -31,7 +31,7 @@ export function CompareView({ reports }: { reports: { sessionId: string; name: s
           <SkillRadar data={data} series={series} label={t("title")} />
         </CardContent>
       </Card>
-      <div className="overflow-x-auto rounded-card bg-surface shadow-card">
+      <div className="relative overflow-x-auto rounded-card bg-surface shadow-card">
         <table className="w-full min-w-[640px] text-sm">
           <caption className="sr-only">{t("table")}</caption>
           <thead className="bg-surface-subtle">
@@ -93,8 +93,8 @@ function Differences({ reports }: { reports: { sessionId: string; name: string; 
   const { clear, within } = differences(reports);
   const shown = clear.slice(0, 4);
   return (
-    <section aria-labelledby="diff-h" className="hero-card rounded-[20px] p-6 sm:p-8">
-      <h2 id="diff-h" className="font-display text-2xl font-semibold tracking-[-0.02em]">{t("title")}</h2>
+    <section aria-labelledby="diff-h" className="hero-card rounded-card p-6 sm:p-8">
+      <h2 id="diff-h" className="font-display text-2xl">{t("title")}</h2>
       <p className="mt-1 text-sm text-hero-secondary">{t("body")}</p>
       {shown.length ? (
         <ul className="mt-5 grid gap-3 lg:grid-cols-2">
@@ -103,7 +103,7 @@ function Differences({ reports }: { reports: { sessionId: string; name: string; 
           ))}
         </ul>
       ) : (
-        <p className="hero-tile mt-5 rounded-[12px] p-4 text-sm">{t("none")}</p>
+        <p className="hero-tile mt-5 rounded-tile p-4 text-sm">{t("none")}</p>
       )}
       {clear.length > shown.length ? <p className="mt-3 text-sm text-hero-secondary">{t("more", { n: clear.length - shown.length })}</p> : null}
       {shown.length && within.length ? (
@@ -115,7 +115,7 @@ function Differences({ reports }: { reports: { sessionId: string; name: string; 
 
 function DiffTile({ d, name, mustHave, ahead, level }: { d: Difference; name: string; mustHave: string; ahead: string; level: (n: number) => string }) {
   return (
-    <li className="hero-tile flex flex-col gap-3 rounded-[12px] p-4">
+    <li className="hero-tile flex flex-col gap-3 rounded-tile p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-semibold text-hero-foreground">
           {name}
@@ -125,7 +125,7 @@ function DiffTile({ d, name, mustHave, ahead, level }: { d: Difference; name: st
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {[d.leader, d.trailer].map((s, i) => (
-          <figure key={s.sessionId} className="flex flex-col gap-1.5 rounded-xl bg-white/5 p-3">
+          <figure key={s.sessionId} className="flex flex-col gap-1.5 rounded-tile bg-white/5 p-3">
             <figcaption className="flex items-center justify-between gap-2 text-xs">
               <span className={cn("font-semibold", i === 0 ? "text-hero-foreground" : "text-hero-secondary")}>{s.name}</span>
               <span className="tabular text-hero-secondary">{level(s.estimate)}</span>

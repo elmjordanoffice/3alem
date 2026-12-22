@@ -20,7 +20,7 @@ export default async function TeamInvitePage({ params }: { params: Promise<{ tok
       <CandidateShell>
         <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-24 text-center">
           <Link2Off className="size-8 text-tertiary" strokeWidth={1.5} aria-hidden />
-          <h1 className="text-xl font-semibold">{t("invalidTitle")}</h1>
+          <h1 className="text-xl">{t("invalidTitle")}</h1>
           <p className="text-secondary">{t("invalidBody")}</p>
         </div>
       </CandidateShell>
@@ -32,7 +32,7 @@ export default async function TeamInvitePage({ params }: { params: Promise<{ tok
     return (
       <CandidateShell branding={branding}>
         <div className="mx-auto flex max-w-[680px] flex-col gap-5 px-4 py-16">
-          <h1 className="text-2xl font-semibold text-text">{t("title", { team: inv.team.name })}</h1>
+          <h1 className="text-2xl text-text">{t("title", { team: inv.team.name })}</h1>
           <p className="text-secondary">{t("signInFirst", { manager: inv.managerName })}</p>
           <div className="flex gap-2">
             <Button asChild><Link href={`/sign-up?next=/team-invite/${token}`}>{t("createAccount")}</Link></Button>

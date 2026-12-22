@@ -783,9 +783,9 @@ export default async function BrandPage() {
               <ul className="grid grid-cols-2 gap-4 lg:col-span-8 lg:grid-cols-4">
                 {(
                   [
-                    ["control", "12 px", <span key="c" className="block h-12 w-full rounded-control bg-accent shadow-[0_12px_26px_-12px_rgb(108_92_231/0.8)]" />],
-                    ["card", "24 px", <span key="k" className="block h-24 w-full rounded-card bg-surface-sunken" />],
-                    ["inner", "18 px", <span key="i" className="block w-full rounded-card bg-surface-sunken p-2.5"><span className="block h-[4.75rem] rounded-[18px] bg-surface shadow-card" /></span>],
+                    ["control", "10 px", <span key="c" className="block h-12 w-full rounded-control bg-accent shadow-[0_12px_26px_-12px_rgb(108_92_231/0.8)]" />],
+                    ["card", "16 px", <span key="k" className="block h-24 w-full rounded-card bg-surface-sunken" />],
+                    ["inner", "12 px", <span key="i" className="block w-full rounded-card bg-surface-sunken p-2.5"><span className="block h-[4.75rem] rounded-tile bg-surface shadow-card" /></span>],
                     ["pill", t("shape.round"), <span key="p" className="flex w-full items-center gap-2"><span className="block h-10 flex-1 rounded-full bg-surface-sunken" /><span className="block size-10 rounded-full bg-accent" /></span>],
                   ] as const
                 ).map(([k, value, el]) => (

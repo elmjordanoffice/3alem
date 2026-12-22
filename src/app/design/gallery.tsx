@@ -103,7 +103,7 @@ export function Gallery({ samples, domains }: { samples: Samples; domains: { key
 
         <main className="flex min-w-0 flex-col gap-16">
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-semibold text-text">{t("title")}</h1>
+            <h1 className="text-2xl text-text">{t("title")}</h1>
             <p className="reading text-secondary">{t("intro")}</p>
           </div>
 
@@ -125,7 +125,7 @@ function Section({ id, children }: { id: (typeof SECTIONS)[number]; children: Re
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
       <div className="mb-6 flex flex-col gap-1 border-b border-border pb-3">
-        <h2 id={`${id}-title`} className="text-lg font-semibold text-text">
+        <h2 id={`${id}-title`} className="text-lg text-text">
           {t(`sections.${id}`)}
         </h2>
         <p className="text-sm text-secondary">{t(`sectionNotes.${id}`)}</p>

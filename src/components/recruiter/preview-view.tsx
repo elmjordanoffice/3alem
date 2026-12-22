@@ -20,7 +20,7 @@ export function PreviewView({ banner, orgName, world, item, minutes }: { banner:
       <article className="mx-auto flex max-w-[680px] flex-col gap-8 px-4 py-12">
         <header className="flex flex-col gap-3">
           <p className="text-sm font-medium text-accent-text">{t("eyebrow")}</p>
-          <h1 className="text-2xl font-semibold text-text">{t("title", { company: world.companyName })}</h1>
+          <h1 className="text-2xl text-text">{t("title", { company: world.companyName })}</h1>
           <p className="text-lg leading-relaxed text-secondary">{world.premise}</p>
         </header>
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -37,7 +37,7 @@ export function PreviewView({ banner, orgName, world, item, minutes }: { banner:
         <div className="mx-auto max-w-6xl border-t border-border px-4 py-10 sm:px-6">
           <div className="grid gap-10 lg:grid-cols-2">
             <section className="flex flex-col gap-5">
-              <h2 className="text-xl font-semibold text-text">{item.title}</h2>
+              <h2 className="text-xl text-text">{item.title}</h2>
               <p className="whitespace-pre-line text-[15px] leading-relaxed text-text">{item.scenario}</p>
               {item.materials.length ? <DocumentViewer materials={item.materials} label={ti("materials")} /> : null}
             </section>

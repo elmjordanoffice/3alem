@@ -53,7 +53,7 @@ export function FrameworkBrowser({ domains }: { domains: FrameworkDomainView[] }
       <section aria-labelledby="domain-title" className="min-w-0" key={domain.key}>
         <div className="mb-6 flex flex-col gap-2 animate-fade-in">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 id="domain-title" className="text-lg font-semibold text-text">
+            <h2 id="domain-title" className="text-lg text-text">
               {domain.name}
             </h2>
             {domain.generated ? (

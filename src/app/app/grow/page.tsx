@@ -53,10 +53,10 @@ export default async function GrowHome() {
   const fmtDay = new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en", { weekday: "narrow", timeZone: "UTC" });
 
   return (
-    <PageContainer className="max-w-[1080px] pb-16">
+    <PageContainer className="max-w-6xl">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-text sm:text-[2.75rem]">{t("hi", { name: viewer.user.name.split(" ")[0] ?? "" })}</h1>
+          <h1 className="text-[2.25rem] leading-[1.05] text-text sm:text-[3rem]">{t("hi", { name: viewer.user.name.split(" ")[0] ?? "" })}</h1>
           <p className="mt-2 max-w-xl text-[15px] text-secondary">{t("sub")}</p>
         </div>
         <p className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs text-secondary shadow-card">
@@ -84,21 +84,21 @@ export default async function GrowHome() {
       ))}
 
       {/* One thing to do now. */}
-      <section aria-labelledby="today-h" className="hero-card mb-10 grid gap-8 rounded-card p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center">
+      <section aria-labelledby="today-h" className="hero-card mb-12 grid gap-8 rounded-card p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center">
         <div className="min-w-0">
           {!checkedDone ? (
             <>
               <p className="eyebrow text-hero-secondary">{t("check.eyebrow")}</p>
-              <h2 id="today-h" className="mt-2 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">{t("check.title")}</h2>
+              <h2 id="today-h" className="mt-3 text-[2.25rem] leading-[1.1] sm:text-[2.75rem]">{t("check.title")}</h2>
               <p className="mt-3 max-w-lg text-hero-secondary">{t("check.body")}</p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg" variant="signal" className="rounded-full">
+                <Button asChild size="lg" variant="signal">
                   <Link href="/app/grow/check">
                     {t("check.cta")}
                     <ArrowRight className="rtl:rotate-180" aria-hidden />
                   </Link>
                 </Button>
-                <Button asChild variant="ghost" className="rounded-full text-hero-foreground hover:bg-white/10 hover:text-hero-foreground">
+                <Button asChild variant="ghost" className="text-hero-foreground hover:bg-white/10 hover:text-hero-foreground">
                   <Link href="/app/grow/today">{t("check.skip")}</Link>
                 </Button>
               </div>
@@ -106,7 +106,7 @@ export default async function GrowHome() {
           ) : today.done ? (
             <>
               <p className="eyebrow text-hero-secondary">{t("today.eyebrow")}</p>
-              <h2 id="today-h" className="mt-2 flex items-center gap-3 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">
+              <h2 id="today-h" className="mt-2 flex items-center gap-3.5 text-[2.25rem] leading-[1.1] sm:text-[2.75rem]">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15">
                   <Check className="size-5" strokeWidth={3} aria-hidden />
                 </span>
@@ -114,7 +114,7 @@ export default async function GrowHome() {
               </h2>
               <p className="mt-3 max-w-lg text-hero-secondary">{t("today.doneBody")}</p>
               <div className="mt-7">
-                <Button asChild variant="ghost" className="rounded-full bg-white/10 text-hero-foreground hover:bg-white/15 hover:text-hero-foreground">
+                <Button asChild variant="ghost" className="bg-white/10 text-hero-foreground hover:bg-white/15 hover:text-hero-foreground">
                   <Link href={`/app/grow/today?case=${encodeURIComponent(today.another)}`}>{t("today.more")}</Link>
                 </Button>
               </div>
@@ -122,10 +122,10 @@ export default async function GrowHome() {
           ) : (
             <>
               <p className="eyebrow text-hero-secondary">{t("today.eyebrow")}</p>
-              <h2 id="today-h" className="mt-2 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">{next.title[locale]}</h2>
+              <h2 id="today-h" className="mt-3 text-[2.25rem] leading-[1.1] sm:text-[2.75rem]">{next.title[locale]}</h2>
               <p className="mt-3 max-w-lg text-hero-secondary">{t("today.body", { area: areaNames[areaOfCase(next)] ?? "" })}</p>
               <div className="mt-7">
-                <Button asChild size="lg" variant="signal" className="rounded-full">
+                <Button asChild size="lg" variant="signal">
                   <Link href="/app/grow/today">
                     {t("today.cta")}
                     <ArrowRight className="rtl:rotate-180" aria-hidden />
@@ -136,7 +136,7 @@ export default async function GrowHome() {
           )}
         </div>
         {/* The week, kindly: a streak that never scolds, and an optional reminder. */}
-        <div className="min-w-0 rounded-[20px] bg-white/10 p-4">
+        <div className="min-w-0 rounded-tile bg-white/[0.07] p-5">
           <p className="text-sm font-semibold">{habit.streak > 1 ? t("streak.days", { n: habit.streak }) : habit.doneToday ? t("streak.today") : t("streak.start")}</p>
           <ol className="mt-4 flex justify-between gap-1" aria-label={t("streak.week")}>
             {habit.week.map((d) => (
@@ -159,7 +159,7 @@ export default async function GrowHome() {
       {pattern.kind === "pull" ? (
         <section aria-labelledby="pattern-h" className="mb-12 rounded-card bg-surface p-6 shadow-card sm:p-8">
           <p className="text-sm font-medium text-secondary">{t("pattern.eyebrow")}</p>
-          <h2 id="pattern-h" className="mt-1 text-xl font-bold tracking-[-0.015em] text-text">{t(`pattern.${pattern.lean}.title`)}</h2>
+          <h2 id="pattern-h" className="mt-1 text-xl text-text">{t(`pattern.${pattern.lean}.title`)}</h2>
           <p className="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-text">{t(`pattern.${pattern.lean}.body`)}</p>
           <p className="mt-3 max-w-[65ch] text-sm text-secondary">{t("pattern.evidence", { over: pattern.over, shown: pattern.shown })}</p>
         </section>
@@ -169,7 +169,7 @@ export default async function GrowHome() {
       <section aria-labelledby="stand-h" className="mb-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="stand-h" className="text-xl font-bold tracking-[-0.015em] text-text">{t("stand.title")}</h2>
+            <h2 id="stand-h" className="text-xl text-text">{t("stand.title")}</h2>
             <p className="mt-1 text-sm text-secondary">{checkedDone ? t("stand.body") : t("stand.bodyUnchecked")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -197,7 +197,7 @@ export default async function GrowHome() {
                   <p className="text-[15px] font-semibold text-text">{areaNames[a] ?? a}</p>
                   <span className="shrink-0 rounded-full bg-surface-sunken px-2 py-0.5 text-[11px] font-medium text-secondary">{profile.focus.includes(a) ? t("stand.working") : t("stand.strength")}</span>
                 </div>
-                <p className={cn("mt-3 text-lg font-bold", known ? "text-text" : "text-tertiary")}>{known ? levelName(lv) : t("stand.unknown")}</p>
+                <p className={cn("mt-3 text-lg font-semibold", known ? "text-text" : "text-tertiary")}>{known ? levelName(lv) : t("stand.unknown")}</p>
                 <LevelBar level={known ? lv : 0} className="mt-2" />
                 {known && casesDone(a, answers) < FIRM_CASES ? <p className="mt-2 text-[13px] text-secondary">{t("stand.early")}</p> : null}
               </li>
@@ -209,7 +209,7 @@ export default async function GrowHome() {
 
       {/* Go deeper, when there's time. */}
       <section aria-labelledby="deeper-h">
-        <h2 id="deeper-h" className="text-xl font-bold tracking-[-0.015em] text-text">{t("deeper.title")}</h2>
+        <h2 id="deeper-h" className="text-xl text-text">{t("deeper.title")}</h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           <DeeperLink href="/app/grow/ideas" icon={Lightbulb} tile="tile-blue" title={t("deeper.ideas.title")} body={t("deeper.ideas.body")} />
           <DeeperLink href="/app/grow/coach" icon={MessagesSquare} tile="tile-violet" title={t("deeper.coach.title")} body={t("deeper.coach.body")} />
@@ -221,8 +221,8 @@ export default async function GrowHome() {
           ) : (
             <li>
               <form action={startBaselineAction} className="h-full">
-                <button type="submit" className="group flex h-full w-full items-center gap-4 rounded-card bg-surface p-4 text-start shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus">
-                  <span className="tile-coral grid size-11 shrink-0 place-items-center rounded-2xl">
+                <button type="submit" className="group flex h-full w-full items-center gap-4 rounded-card bg-surface p-4 text-start shadow-card transition-shadow duration-200 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus">
+                  <span className="tile-coral grid size-10 shrink-0 place-items-center rounded-control">
                     <ClipboardList className="size-5" aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -244,8 +244,8 @@ export default async function GrowHome() {
 function DeeperLink({ href, icon: Icon, tile, title, body }: { href: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>; tile: string; title: string; body: string }) {
   return (
     <li>
-      <Link href={href} className="group flex h-full items-center gap-4 rounded-card bg-surface p-4 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus">
-        <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", tile)}>
+      <Link href={href} className="group flex h-full items-center gap-4 rounded-card bg-surface p-4 shadow-card transition-shadow duration-200 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus">
+        <span className={cn("grid size-10 shrink-0 place-items-center rounded-control", tile)}>
           <Icon className="size-5" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">

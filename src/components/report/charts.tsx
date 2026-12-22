@@ -50,9 +50,9 @@ export function SkillRadar({
           ))}
         </ul>
       ) : null}
-      <div className="aspect-square w-full max-w-[420px] self-center" aria-hidden>
+      <div className="aspect-square w-full max-w-[420px] self-center [&_.recharts-surface]:overflow-visible" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <RadarChart data={rows} outerRadius="72%" accessibilityLayer={false}>
+          <RadarChart data={rows} outerRadius="66%" accessibilityLayer={false}>
             <defs>
               {SERIES.map((c, i) => (
                 <radialGradient key={c} id={`radar-fill-${i}`}>
@@ -68,7 +68,7 @@ export function SkillRadar({
               contentStyle={{
                 background: "var(--surface)",
                 border: "1px solid var(--border)",
-                borderRadius: 14,
+                borderRadius: 10,
                 boxShadow: "var(--shadow-popover)",
                 fontSize: 12,
                 color: "var(--text)",
@@ -188,7 +188,7 @@ export function SkillHeatmap({
   const anyThin = rows.some((r) => r.thin?.length);
   const n = useNumbers();
   return (
-    <div className={cn("overflow-x-auto", className)}>
+    <div className={cn("relative overflow-x-auto", className)}>
       <table className="w-full border-separate border-spacing-1 text-sm">
         <caption className="sr-only">{label}</caption>
         <thead>
@@ -219,7 +219,7 @@ export function SkillHeatmap({
                     key={c.key}
                     title={thin ? tc("thin") : undefined}
                     className={cn(
-                      "h-10 rounded-xl text-center text-xs font-semibold tabular",
+                      "h-10 rounded-tile text-center text-xs font-semibold tabular",
                       v == null ? "bg-surface-subtle text-tertiary" : levelClasses(v),
                       // Thin evidence: lighter, with a dashed outline, so nobody over-reads it.
                       thin && "opacity-60 outline-[1.5px] outline-dashed -outline-offset-[3px] outline-current",

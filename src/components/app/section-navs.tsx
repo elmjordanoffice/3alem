@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, Building2, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PAGE_EDGE } from "./page-header";
 import { SectionNav, type SectionTab } from "./section-nav";
 
 const WIDE = ["/app/grow/profile", "/app/grow/practice"];
@@ -18,8 +19,8 @@ export function GrowBackLink({ label }: { label: string }) {
   // Lines up with the column of the page under it.
   const width = WIDE.some((p) => path.startsWith(p)) ? "max-w-6xl" : MEDIUM.includes(path) ? "max-w-5xl" : "max-w-3xl";
   return (
-    <div className={cn("mx-auto w-full px-4 pt-4 sm:px-8 lg:pt-0", width)}>
-      <Link href="/app/grow" className="-ms-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-secondary hover:bg-surface-subtle hover:text-text">
+    <div className={cn(PAGE_EDGE, "-mb-2 w-full px-4 pt-4 sm:px-8", width)}>
+      <Link href="/app/grow" className="-ms-2 inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-sm font-medium text-secondary hover:bg-surface-subtle hover:text-text">
         <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         {label}
       </Link>

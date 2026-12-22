@@ -31,7 +31,7 @@ export function Initials({ name, className }: { name: string; className?: string
   const b = parts.length > 1 ? (Array.from(parts[parts.length - 1] ?? "")[0] ?? "") : "";
   const joiner = /[؀-ۿ]/.test(a + b) ? "‌" : "";
   return (
-    <span aria-hidden className={cn("inline-grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle font-display text-[11px] font-bold uppercase text-accent-text", className)}>
+    <span aria-hidden className={cn("inline-grid size-8 shrink-0 place-items-center rounded-full bg-accent-subtle font-display text-[11px] uppercase text-accent-text", className)}>
       {a + joiner + b}
     </span>
   );

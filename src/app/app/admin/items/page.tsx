@@ -30,10 +30,10 @@ export default async function ItemReviewPage({ searchParams }: { searchParams: P
         actions={<QuerySelect param="show" value={show === "flagged" || show === "retired" ? show : "all"} label={t("filterLabel")} className="w-48" options={[{ value: "all", label: t("showAll") }, { value: "flagged", label: t("showFlagged") }, { value: "retired", label: t("showRetired") }]} />}
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-4">
-        <Card><CardContent><p className="text-sm text-secondary">{t("curated")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={stats.length} /></p></CardContent></Card>
-        <Card><CardContent><p className="text-sm text-secondary">{t("flagged")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={flagged} /></p></CardContent></Card>
-        <Card><CardContent><p className="text-sm text-secondary">{t("generated30")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={health.generated} /></p></CardContent></Card>
-        <Card><CardContent><p className="text-sm text-secondary">{t("guessable30")}</p><p className="mt-1 text-2xl font-semibold tabular"><FormattedNumber value={health.failed} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("curated")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={stats.length} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("flagged")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={flagged} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("generated30")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={health.generated} /></p></CardContent></Card>
+        <Card><CardContent><p className="text-sm text-secondary">{t("guessable30")}</p><p className="stat mt-2.5 text-[2rem]"><FormattedNumber value={health.failed} /></p></CardContent></Card>
       </div>
       <ItemReviewTable items={filtered} />
     </PageContainer>

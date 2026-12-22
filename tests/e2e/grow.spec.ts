@@ -68,7 +68,8 @@ test("a newcomer is up and running in a few minutes: quick start, starting check
   await expect(page.getByText("Early estimate")).toHaveCount(3);
   await page.getByRole("link", { name: "Open the case" }).click();
   await expect(page).toHaveURL(/\/app\/grow\/today/);
-  const title = (await page.locator("h1").textContent())!;
+  // Some titles are a quote themselves; shown inside a sentence they keep one pair of marks.
+  const title = (await page.locator("h1").textContent())!.replace(/^“|”$/g, "");
   await rateCase(page, ["Helps"]);
   // The case stays put after rating, so the reasons can be read. Then one thing to try.
   await expect(page.getByRole("heading", { name: "How to do it" })).toBeVisible();

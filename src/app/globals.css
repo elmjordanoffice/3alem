@@ -100,8 +100,11 @@
   --text-5xl: 4.25rem;
   --text-5xl--line-height: 1.02;
 
-  --radius-control: 12px;
-  --radius-card: 24px;
+  /* Three corners, nothing in between: controls, tiles inside a card, cards. Round is for
+     avatars, dots and small labels only. */
+  --radius-control: 10px;
+  --radius-tile: 12px;
+  --radius-card: 16px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   /* Easing grammar: enter fast and settle; leave quicker; move evenly; one overshoot for the hero. */
@@ -167,18 +170,27 @@
     letter-spacing: -0.006em;
     text-wrap: balance;
   }
-  /* Page and section titles: the serif at one weight, as on the phone. */
+  /* Page and section titles: the serif at one weight. Weight and spacing live here, never on
+     the heading itself: a page title uses the fine display cut, a section title a sturdier one. */
   h1, h2 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.012em;
-    font-optical-sizing: auto;
+    word-spacing: 0.04em;
+    font-variation-settings: "opsz" 72;
+  }
+  h2 {
+    font-weight: 540;
+    letter-spacing: -0.01em;
+    font-variation-settings: "opsz" 36;
   }
   /* Small titles (a card's own heading) stay in the reading face, bold, like the phone's headline. */
   h2:where(.text-xs, .text-sm, .text-base, .text-\[13px\], .text-\[15px\], .text-\[17px\]) {
     font-family: var(--font-sans);
-    font-weight: 700;
+    font-weight: 650;
     letter-spacing: -0.006em;
+    word-spacing: normal;
+    font-variation-settings: normal;
   }
   :lang(ar) h1, :lang(ar) h2 {
     font-weight: 700;
@@ -206,14 +218,30 @@
 @layer utilities {
   .tabular { font-variant-numeric: tabular-nums; }
   .reading { max-width: var(--container-reading); }
-  .font-display { font-family: var(--font-display); }
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 540;
+    letter-spacing: -0.01em;
+    font-variation-settings: "opsz" 36;
+  }
+  /* A number worth reading first (a count, a total): the serif, figures aligned. */
+  .stat {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-variation-settings: "opsz" 72;
+  }
+  .font-display:where(:lang(ar), :lang(ar) *) { font-weight: 700; letter-spacing: 0; }
   /* Display: the serif at one weight, a little tight, sentence case. Arabic keeps its own shapes. */
   .display-x {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.018em;
-    line-height: 1.06;
-    font-optical-sizing: auto;
+    font-weight: 500;
+    letter-spacing: -0.016em;
+    word-spacing: 0.04em;
+    line-height: 1.05;
+    font-variation-settings: "opsz" 96;
   }
   .display-x:where(:lang(ar), :lang(ar) *) {
     text-transform: none;
@@ -229,6 +257,11 @@
     -webkit-box-decoration-break: clone;
     padding-inline: 0.15em;
     border-radius: 2px;
+  }
+  /* On ink the text is white, so a half-height band would run through it: a full marker, ink words. */
+  .hero-card .evidence-mark, .r-on-hero .evidence-mark {
+    background: var(--highlight);
+    color: var(--highlight-foreground);
   }
   .flip-rtl:where([dir="rtl"], [dir="rtl"] *) { transform: scaleX(-1); }
 
@@ -362,10 +395,7 @@
   backdrop-filter: blur(18px) saturate(1.7);
   box-shadow:
     inset 0 1px 0 var(--glass-e1),
-    inset 1px 0 0 var(--glass-e4),
-    inset 0 -1px 0 var(--glass-e4),
-    inset 0 12px 16px -14px var(--glass-e2),
-    inset 0 -14px 22px -16px var(--glass-e3),
+    0 0 0 1px var(--glass-line),
     var(--glass-drop);
 }
 .lg-on .glass::before {
@@ -400,50 +430,42 @@
   backdrop-filter: blur(22px) saturate(1.7);
   box-shadow:
     inset 0 1px 0 var(--glass-e1),
-    inset 0 0 0 1px var(--glass-e4),
-    inset 0 12px 16px -14px var(--glass-e2),
-    inset 0 -14px 22px -16px var(--glass-e3),
+    0 0 0 1px var(--glass-line),
     var(--glass-drop);
 }
 .lg-on .glass-box {
   -webkit-backdrop-filter: blur(22px) var(--lg,) saturate(1.7);
   backdrop-filter: blur(22px) var(--lg,) saturate(1.7);
 }
-/* A sticky header: no box, just a blur that fades out downwards, so content slides under softly. */
+/* The menu: a full-height frosted pane, flush with the window, one hairline beside the page. */
+.rail {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-inline-end: 1px solid var(--glass-line);
+}
+/* The top bar: clear at the top of the page; frosted, with a hairline, once something scrolls
+   beneath it (the shell sets data-scrolled). It meets the menu edge to edge. */
 .glass-header { isolation: isolate; }
 .glass-header::before {
   content: "";
   position: absolute;
-  inset: 0 0 -16px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 82%, transparent) 55%, transparent);
+  background: color-mix(in srgb, var(--background) 80%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  border-bottom: 1px solid var(--glass-line);
   opacity: 0;
   transition: opacity 200ms ease;
 }
-/* Frosted only once something scrolls beneath it (the shell sets data-scrolled). */
 .glass-header[data-scrolled]::before { opacity: 1; }
-/* Beside the sidebar, the frost fades in over 48px instead of starting at a hard edge. */
-@media (min-width: 1024px) {
-  .glass-header::before {
-    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to right, transparent, #000 48px);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to right, transparent, #000 48px);
-    mask-composite: intersect;
-  }
-  [dir="rtl"] .glass-header::before {
-    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to left, transparent, #000 48px);
-    mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to left, transparent, #000 48px);
-  }
-}
 @media (prefers-reduced-transparency: reduce) {
   .glass::before, .lg-on .glass::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
   .glass-box, .lg-on .glass-box { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
-  .glass-header::before, [dir="rtl"] .glass-header::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--background); -webkit-mask-image: none; mask-image: none; }
+  .glass-header::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--background); }
+  .rail { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
   .app-canvas::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -471,17 +493,23 @@
 }
 /* Tiles inside a hero (numbers, must-haves): a hairline on ink. */
 .hero-tile {
-  border-radius: 16px;
-  background: rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  border-radius: var(--radius-tile);
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
+/* Numbers along the foot of a hero: columns split by hairlines, no boxes. */
+.hero-stats {
+  display: grid;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+.hero-stats > * + * { border-inline-start: 1px solid rgb(255 255 255 / 0.14); }
 /* Stat tiles: flat blocks of the content colours, as on the phone. */
 .tile-blue, .tile-teal, .tile-violet, .tile-coral {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   color: var(--tile-foreground);
-  border-radius: 20px;
+  border-radius: var(--radius-tile);
 }
 .tile-blue { background: var(--tile-blue); }
 .tile-teal { background: var(--tile-teal); }
@@ -526,13 +554,13 @@
 }
 
 /* Display sizes: the serif, sentence case. Weight and family come from .display-x. */
-.r-h1 { font-size: clamp(2.75rem, 5.5vw, 5.375rem); line-height: 1.04; letter-spacing: -0.024em; }
+.r-h1 { font-size: clamp(2.75rem, 5.5vw, 5.375rem); line-height: 1.04; letter-spacing: -0.02em; }
 .r-h2 { font-size: clamp(2rem, 3.9vw, 3.625rem); line-height: 1.08; letter-spacing: -0.02em; }
 .r-h2-xl { font-size: clamp(2.25rem, 4.8vw, 4.5rem); line-height: 1.05; letter-spacing: -0.022em; }
 .r-word { font-size: clamp(2.25rem, 3.2vw, 3rem); line-height: 1.04; letter-spacing: -0.02em; }
 .r-h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 540;
   font-size: clamp(1.25rem, 1.55vw, 1.5rem);
   line-height: 1.24;
   letter-spacing: -0.01em;
@@ -592,7 +620,7 @@
 .r-lift:hover { box-shadow: var(--shadow-card-hover); translate: 0 -2px; }
 /* A recessed well a product fragment sits in. */
 .r-well {
-  border-radius: 20px;
+  border-radius: var(--radius-tile);
   background: var(--surface-sunken);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
 }

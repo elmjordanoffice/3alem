@@ -17,11 +17,13 @@ export function ProgressCharts({
 }) {
   const t = useTranslations("grow.progress");
   const n = useNumbers();
-  const { dir } = useLocaleSettings();
+  const { dir, locale } = useLocaleSettings();
+  const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const day = (iso: string) => fmt.format(new Date(`${iso}T00:00:00Z`));
   const first = assessments[0];
   const last = assessments.at(-1);
   const tooltip = {
-    contentStyle: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, fontSize: 12, color: "var(--text)", boxShadow: "var(--shadow-popover)" },
+    contentStyle: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10, fontSize: 12, color: "var(--text)", boxShadow: "var(--shadow-popover)" },
     cursor: { stroke: "var(--accent)", strokeOpacity: 0.35, strokeDasharray: "4 4" },
   };
   return (
@@ -37,7 +39,7 @@ export function ProgressCharts({
             {assessments.length >= 2 ? (
               <div className="h-72" dir="ltr">
                 <ResponsiveContainer>
-                  <AreaChart data={assessments.map((a) => ({ date: a.date, ...Object.fromEntries(a.domains.map((d) => [d.key, d.estimate])) }))}>
+                  <AreaChart data={assessments.map((a) => ({ date: day(a.date), ...Object.fromEntries(a.domains.map((d) => [d.key, d.estimate])) }))}>
                     <defs>
                       {COLORS.map((c, i) => (
                         <linearGradient key={c} id={`grow-area-${i}`} x1="0" y1="0" x2="0" y2="1">
@@ -46,7 +48,7 @@ export function ProgressCharts({
                         </linearGradient>
                       ))}
                     </defs>
-                    <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="4 6" vertical={false} />
+                    <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                     <XAxis dataKey="date" tick={{ fill: "var(--text-tertiary)", fontSize: 12 }} axisLine={false} tickLine={false} reversed={dir === "rtl"} />
                     <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fill: "var(--text-tertiary)", fontSize: 12 }} axisLine={false} tickLine={false} width={28} orientation={dir === "rtl" ? "right" : "left"} />
                     <Tooltip {...tooltip} />
@@ -92,7 +94,7 @@ export function ProgressCharts({
                 );
               })}
             </ul>
-            {assessments.length > 1 ? <p className="mt-5 text-xs text-tertiary">{t("compareNote", { date: first!.date })}</p> : null}
+            {assessments.length > 1 ? <p className="mt-5 text-xs text-tertiary">{t("compareNote", { date: day(first!.date) })}</p> : null}
           </CardContent>
         </Card>
       ) : null}
@@ -105,18 +107,12 @@ export function ProgressCharts({
           <CardContent>
             <div className="h-48" dir="ltr">
               <ResponsiveContainer>
-                <BarChart data={practiceWeeks}>
-                  <defs>
-                    <linearGradient id="grow-bar" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={1} />
-                      <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.75} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="4 6" vertical={false} />
+                <BarChart data={practiceWeeks.map((w) => ({ ...w, week: day(w.week) }))}>
+                  <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                   <XAxis dataKey="week" tick={{ fill: "var(--text-tertiary)", fontSize: 12 }} axisLine={false} tickLine={false} reversed={dir === "rtl"} />
                   <YAxis allowDecimals={false} tick={{ fill: "var(--text-tertiary)", fontSize: 12 }} axisLine={false} tickLine={false} width={28} orientation={dir === "rtl" ? "right" : "left"} />
                   <Tooltip {...tooltip} cursor={{ fill: "var(--accent)", fillOpacity: 0.08 }} />
-                  <Bar dataKey="n" name={t("sessions")} fill="url(#grow-bar)" radius={[10, 10, 10, 10]} maxBarSize={28} isAnimationActive={false} />
+                  <Bar dataKey="n" name={t("sessions")} fill="var(--chart-1)" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

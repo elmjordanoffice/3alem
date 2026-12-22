@@ -104,7 +104,7 @@ export function WeekRing({ done, target, size = 128, from = 0, label, tone = "pa
         ) : null}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden>
-        <span className={cn("font-display text-[1.75rem] font-extrabold leading-none tabular [font-stretch:112%]", ink ? "text-hero-foreground" : "text-text")}>
+        <span className={cn("font-display text-[1.75rem] leading-none tabular", ink ? "text-hero-foreground" : "text-text")}>
           {n.number(done)}
           {done < target ? <span className={cn("text-[0.55em] font-semibold", ink ? "text-hero-secondary" : "text-tertiary")}>/{n.number(target)}</span> : null}
         </span>
@@ -157,7 +157,7 @@ export function MomentumCard({ m }: { m: MomentumView }) {
   const NextIcon = m.next ? MILESTONE_ICON[m.next] : null;
   return (
     <section aria-labelledby="momentum-h" className="rounded-card bg-surface p-5 shadow-card">
-      <h2 id="momentum-h" className="text-lg font-semibold text-text">{t("title")}</h2>
+      <h2 id="momentum-h" className="text-lg text-text">{t("title")}</h2>
       <div className="mt-4 flex items-center gap-5">
         <WeekRing done={m.week.done} target={m.week.target} label={weekText(m.week)} />
         <div className="flex min-w-0 flex-col gap-3">
@@ -170,7 +170,7 @@ export function MomentumCard({ m }: { m: MomentumView }) {
         </div>
       </div>
       {m.next && NextIcon ? (
-        <Link href="/app/grow/progress#milestones" className="mt-5 flex items-center gap-3 rounded-[12px] border border-dashed border-border-strong p-3 text-sm transition-colors hover:bg-surface-subtle">
+        <Link href="/app/grow/progress#milestones" className="mt-5 flex items-center gap-3 rounded-tile border border-dashed border-border-strong p-3 text-sm transition-colors hover:bg-surface-subtle">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-sunken text-tertiary"><NextIcon className="size-4" aria-hidden /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-xs text-tertiary">{t("nextUp", { unlocked, total: m.milestones.length })}</span>
@@ -191,7 +191,7 @@ export function MilestoneShelf({ m }: { m: MomentumView }) {
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
   return (
     <section id="milestones" aria-labelledby="milestones-h" className="scroll-mt-24">
-      <h2 id="milestones-h" className="text-xl font-semibold text-text">{t("milestonesTitle")}</h2>
+      <h2 id="milestones-h" className="text-xl text-text">{t("milestonesTitle")}</h2>
       <p className="mt-1 text-sm text-secondary">{t("milestonesBody")}</p>
       <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {m.milestones.map((x, i) => {
@@ -236,7 +236,7 @@ export function PracticeCelebration({ c }: { c: CelebrationView }) {
       <section aria-labelledby="celebrate-h" className="joy-rise flex items-center gap-5 rounded-card bg-surface p-5 shadow-card">
         <WeekRing done={c.week.done} target={c.week.target} from={c.week.done - 1} size={84} label={weekText(c.week)} />
         <div className="min-w-0">
-          <h2 id="celebrate-h" className="text-lg font-semibold text-text">{t("celebrate.done")}</h2>
+          <h2 id="celebrate-h" className="text-lg text-text">{t("celebrate.done")}</h2>
           <p className="text-sm text-secondary">{weekText(c.week)}</p>
           {c.streakWeeks > 1 ? <p className="mt-1 text-sm font-medium text-text">{t("streak", { n: c.streakWeeks })}</p> : null}
         </div>
@@ -244,14 +244,14 @@ export function PracticeCelebration({ c }: { c: CelebrationView }) {
     );
   }
   return (
-    <section aria-labelledby="celebrate-h" className="hero-card joy-pop relative overflow-hidden rounded-[20px] p-6 sm:p-7">
+    <section aria-labelledby="celebrate-h" className="hero-card joy-pop relative overflow-hidden rounded-card p-6 sm:p-7">
       <div className="flex flex-wrap items-center gap-6">
         <div className="relative">
           <WeekRing tone="ink" done={c.week.done} target={c.week.target} from={c.week.done - 1} size={112} label={weekText(c.week)} />
           <Burst />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 id="celebrate-h" className="font-display text-[1.75rem] font-extrabold leading-tight [font-stretch:112%]">
+          <h2 id="celebrate-h" className="font-display text-[1.75rem] leading-tight">
             {c.improved ? t("celebrate.levelUp") : goalJustMet ? t("goalMet") : c.unlocked.length ? t("celebrate.unlocked") : t("celebrate.newCard")}
           </h2>
           {c.repStreak && c.firstToday ? <p className="text-sm font-semibold text-hero-foreground">{t("celebrate.repStreak", { n: c.repStreak })}</p> : null}
@@ -320,7 +320,7 @@ export function SceneCardFace({ card, size = "md" }: { card: SceneCardView; size
   const { locale } = useLocaleSettings();
   const skill = DOMAINS.flatMap((d) => d.subSkills).find((x) => x.key === card.skillKey)?.name[locale] ?? "";
   return (
-    <article className={cn("hero-card flex flex-col overflow-hidden rounded-[14px] ring-1 ring-white/10", size === "sm" ? "w-36" : "w-full")}>
+    <article className={cn("hero-card flex flex-col overflow-hidden rounded-tile ring-1 ring-white/10", size === "sm" ? "w-36" : "h-full w-full")}>
       <div className={cn("relative", size === "sm" ? "h-20" : "h-28")}>
         <SceneArt seed={card.title} className="absolute inset-0 size-full" />
       </div>
@@ -347,7 +347,7 @@ export function RepCard({ habit, skillKey, skillName, reminderHour = null }: { h
     <section aria-labelledby="rep-h" className="flex flex-col gap-4 rounded-card bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-4">
         <span className="relative grid size-14 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-          <span className="font-display text-xl font-extrabold tabular [font-stretch:112%]">{habit.streak}</span>
+          <span className="font-display text-xl tabular">{habit.streak}</span>
           {habit.doneToday ? <span className="absolute -end-0.5 -top-0.5 size-3 rounded-full bg-saffron ring-2 ring-surface" aria-hidden /> : null}
         </span>
         <div className="min-w-0">
@@ -433,7 +433,7 @@ export function CollectionShelf({ cards, total }: { cards: SceneCardView[]; tota
   return (
     <section aria-labelledby="collection-h">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="collection-h" className="text-xl font-semibold text-text">{t("title")}</h2>
+        <h2 id="collection-h" className="text-xl text-text">{t("title")}</h2>
         <p className="text-sm text-secondary tabular">{t("count", { n: cards.length, total })}</p>
       </div>
       <p className="mt-1 text-sm text-secondary">{t("body")}</p>
@@ -444,8 +444,8 @@ export function CollectionShelf({ cards, total }: { cards: SceneCardView[]; tota
           </li>
         ))}
         {Array.from({ length: hidden }, (_, i) => (
-          <li key={`h${i}`} className="grid min-h-48 place-items-center rounded-[14px] border border-dashed border-border-strong text-tertiary" aria-hidden>
-            <span className="font-display text-2xl font-extrabold [font-stretch:112%]">?</span>
+          <li key={`h${i}`} className="grid min-h-48 place-items-center rounded-tile border border-dashed border-border-strong text-tertiary" aria-hidden>
+            <span className="font-display text-2xl">?</span>
           </li>
         ))}
       </ul>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ShortlistEntry, ShortlistGroup, Reason } from "@/lib/hire/shortlist";
 import { FitPill } from "@/components/report/fit";
 import { Badge } from "@/components/ui/badge";
@@ -43,20 +43,19 @@ export function Shortlist({ entries }: { entries: ShortlistEntry[] }) {
     <section aria-labelledby="shortlist-h" className="mb-8 overflow-hidden rounded-card bg-surface shadow-card">
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
         <div>
-          <h2 id="shortlist-h" className="flex items-center gap-2 text-lg">
-            <Sparkles className="size-4 text-accent-text" aria-hidden />
+          <h2 id="shortlist-h" className="flex items-center gap-2 text-xl">
             {t("title")}
           </h2>
           <p className="mt-0.5 text-sm text-secondary">{t("body")}</p>
         </div>
         {notNow ? <p className="text-xs text-tertiary">{t("notNow", { n: n.number(notNow) })}</p> : null}
       </header>
-      <div className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse">
+      <div className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
         {groups.map(({ g, items }) => (
           <div key={g} className="flex flex-col gap-3 p-5 sm:p-6">
             <h3 className="flex items-center justify-between gap-2">
               <span className="eyebrow text-text">{t(`group.${g}`)}</span>
-              <span className={cn("tabular font-display text-2xl font-extrabold [font-stretch:125%]", g === "interview" ? "text-text" : "text-tertiary")}>{n.number(items.length)}</span>
+              <span className={cn("stat text-2xl", g === "interview" ? "text-text" : "text-tertiary")}>{n.number(items.length)}</span>
             </h3>
             <p className="-mt-2 text-xs text-tertiary">{t(`groupHint.${g}`)}</p>
             {items.length === 0 ? (

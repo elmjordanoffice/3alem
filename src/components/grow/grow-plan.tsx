@@ -12,7 +12,7 @@ export function GrowPlan({ plan }: { plan: NonNullable<ReportContent["narrative"
   const nameOf = (k: string) => DOMAINS.flatMap((d) => d.subSkills).find((s) => s.key === k)?.name[locale] ?? k;
   return (
     <section aria-labelledby="plan-h" className="flex flex-col gap-4">
-      <h2 id="plan-h" className="flex items-center gap-2 text-lg font-semibold text-text">
+      <h2 id="plan-h" className="flex items-center gap-2 text-lg text-text">
         <CalendarDays className="size-4 text-accent-text" aria-hidden />
         {t("title")}
       </h2>

@@ -53,7 +53,7 @@ export function CaseCard({
   return (
     <article aria-labelledby="case-title">
       <p className="text-sm font-medium text-secondary">{c.skillName[locale]}</p>
-      <h1 id="case-title" ref={top} tabIndex={-1} className="mt-1 text-[2rem] font-extrabold leading-tight tracking-[-0.02em] text-text outline-none sm:text-[2.5rem]">
+      <h1 id="case-title" ref={top} tabIndex={-1} className="mt-1 text-[2rem] leading-tight text-text outline-none sm:text-[2.5rem]">
         {c.title[locale]}
       </h1>
       <div className="mt-5 flex max-w-[65ch] flex-col gap-4 text-[17px] leading-relaxed text-text">
@@ -100,7 +100,7 @@ export function CaseCard({
             if (!left) onSubmit(ratings);
           }}
         >
-          <h2 className="text-xl font-bold text-text">{c.ask[locale]}</h2>
+          <h2 className="text-xl text-text">{c.ask[locale]}</h2>
           <p className="mt-1.5 text-[15px] text-secondary">{t("how")}</p>
           <ol className="mt-6 flex flex-col gap-3">
             {c.responses.map((r) => (
@@ -138,7 +138,7 @@ export function CaseCard({
         </form>
       ) : (
         <div className="mt-12">
-          <h2 ref={compare} tabIndex={-1} className="scroll-mt-24 text-[1.625rem] font-bold leading-tight text-text outline-none">
+          <h2 ref={compare} tabIndex={-1} className="scroll-mt-24 text-[1.625rem] leading-tight text-text outline-none">
             {t(result.score >= SAME ? "result.same" : result.score >= GOOD ? "result.close" : "result.apart")}
           </h2>
           <p className="mt-2 max-w-[65ch] text-[15px] text-secondary">{t("matched", { n: matched, total: c.responses.length })}</p>
@@ -170,7 +170,7 @@ export function CaseCard({
           </ol>
 
           <section aria-labelledby="idea-h" className="mt-12">
-            <h2 id="idea-h" className="text-[1.625rem] font-bold leading-tight text-text">
+            <h2 id="idea-h" className="text-[1.625rem] leading-tight text-text">
               {t("idea")}
             </h2>
             <dl className="mt-5 grid gap-6 sm:grid-cols-2">
@@ -188,7 +188,7 @@ export function CaseCard({
 
           {short ? null : (
             <section aria-labelledby="steps-h" className="mt-10">
-              <h2 id="steps-h" className="text-xl font-bold text-text">
+              <h2 id="steps-h" className="text-xl text-text">
                 {t("steps")}
               </h2>
               <ol className="mt-4 flex flex-col gap-3">

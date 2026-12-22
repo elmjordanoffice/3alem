@@ -75,24 +75,24 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
     <PageContainer className="max-w-6xl">
       <BillingBanner viewer={viewer} />
       {/* The brief: what changed and what to do next, before any list (docs/design-references.md). */}
-      <section aria-labelledby="brief-h" className="hero-card mb-10 rounded-card p-6 sm:p-8 lg:p-9">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+      <section aria-labelledby="brief-h" className="hero-card mb-12 rounded-card">
+        <div className="flex flex-wrap items-end justify-between gap-6 p-6 sm:p-8 lg:px-10 lg:pb-9 lg:pt-10">
           <div className="min-w-0 max-w-2xl">
-            <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs text-hero-foreground">{org ? t("dateAt", { date: fmt.date, org: org.name }) : fmt.date}</p>
-            <h1 id="brief-h" className="mt-4 text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[2.75rem]">{t("greeting", { name: firstName })}</h1>
+            <p className="text-sm text-hero-secondary">{org ? t("dateAt", { date: fmt.date, org: org.name }) : fmt.date}</p>
+            <h1 id="brief-h" className="mt-3 text-[2.5rem] leading-[1.05] sm:text-[3.25rem]">{t("greeting", { name: firstName })}</h1>
             <p className="mt-3 text-[15px] leading-relaxed text-hero-secondary">
               {hiring ? (summary.length ? summary.join(" ") : t("summary.clear")) : org ? t("orgSubtitle", { org: org.name }) : t("personalSubtitle")}
             </p>
           </div>
           {org && viewerCan(viewer, "assessment.create") ? (
-            <Button asChild size="lg" className={`rounded-full px-6 ${INK_PRIMARY}`}>
+            <Button asChild size="lg" className={INK_PRIMARY}>
               <Link href="/app/assessments/new">
                 <Plus aria-hidden />
                 {t("newAssessment")}
               </Link>
             </Button>
           ) : !hiring ? (
-            <Button asChild size="lg" className={`rounded-full ${INK_PRIMARY}`}>
+            <Button asChild size="lg" className={INK_PRIMARY}>
               <Link href="/app/grow">
                 <Sprout aria-hidden />
                 {grow ? t("grow.ctaActive") : t("grow.ctaNew")}
@@ -101,20 +101,20 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
           ) : null}
         </div>
         {overview ? (
-          <dl className="mt-7 grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3">
+          <dl className="hero-stats grid-cols-3 max-sm:[&>*:nth-child(2)]:border-s-0 sm:grid-cols-[1.6fr_1fr_1fr_1fr]">
             {([
               ["unopened", overview.unviewed, "/app/assessments"],
               ["inProgress", overview.totals.inProgress, "/app/assessments"],
               ["completed", overview.totals.completed, "/app/assessments"],
               ["decide", overview.awaitingDecision, "/app/assessments"],
             ] as const).map(([k, v, href]) => (
-              <div key={k} className={cn("hero-tile relative px-4 py-3.5 transition-colors hover:bg-white/20 sm:px-5 sm:py-4", k === "unopened" && "col-span-3 bg-white/20 sm:col-span-2")}>
-                <dt className="text-xs text-hero-secondary">{t(`brief.${k}`)}</dt>
-                <dd className="mt-1.5 flex items-baseline gap-3">
-                  <Link href={href} className={cn("font-extrabold leading-none tracking-[-0.02em] tabular after:absolute after:inset-0 after:rounded-[14px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-white", k === "unopened" ? "text-[2.5rem]" : "text-[1.6rem] sm:text-[1.85rem]")}>
+              <div key={k} className={cn("relative px-6 py-5 transition-colors hover:bg-white/5 sm:py-6 lg:first:ps-10", k === "unopened" && "col-span-3 max-sm:border-b max-sm:border-white/15 sm:col-span-1")}>
+                <dt className="text-[13px] text-hero-secondary">{t(`brief.${k}`)}</dt>
+                <dd className="mt-2.5 flex items-baseline gap-3">
+                  <Link href={href} className={"stat text-[2.25rem] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-white sm:text-[2.5rem]"}>
                     {fmt.n(v)}
                   </Link>
-                  {k === "unopened" && v > 0 ? <span className="text-sm text-hero-foreground">{t("brief.reviewCta")} →</span> : null}
+                  {k === "unopened" && v > 0 ? <span className="text-sm text-hero-foreground">{t("brief.reviewCta")} <span className="flip-rtl inline-block" aria-hidden>→</span></span> : null}
                 </dd>
               </div>
             ))}
@@ -208,7 +208,7 @@ type T = Awaited<ReturnType<typeof getTranslations<"home">>>;
 function SectionTitle({ id, title, count, href, linkLabel }: { id: string; title: string; count?: string; href?: string; linkLabel?: string }) {
   return (
     <div className="mb-4 flex items-baseline justify-between gap-4">
-      <h2 id={id} className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 text-lg font-semibold text-text">
+      <h2 id={id} className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 text-xl text-text">
         <span className="whitespace-nowrap">{title}</span>
         {count ? <span className="whitespace-nowrap font-sans text-sm font-normal text-tertiary tabular">{count}</span> : null}
       </h2>
@@ -228,7 +228,7 @@ function CaughtUp({ t }: { t: T }) {
     <section aria-labelledby="caught-h" className="flex items-center gap-5 rounded-card bg-surface p-5 shadow-card">
       <LogoMark animated className="size-14 shrink-0 text-accent" />
       <div>
-        <h2 id="caught-h" className="text-lg font-semibold text-text">{t("caughtUp.title")}</h2>
+        <h2 id="caught-h" className="text-lg text-text">{t("caughtUp.title")}</h2>
         <p className="text-sm text-secondary">{t("caughtUp.body")}</p>
       </div>
     </section>
@@ -256,7 +256,7 @@ function NextActions({ actions, fmt, t }: { actions: NextAction[]; fmt: Fmt; t: 
         {actions.map((a, i) => (
           <li key={a.kind} className="border-b border-border last:border-b-0">
             <Link href={a.href} className="group grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5">
-              <span className={cn("font-display text-lg font-extrabold tabular [font-stretch:125%]", i === 0 ? "text-text" : "text-tertiary")} aria-hidden>
+              <span className={cn("font-display text-lg tabular", i === 0 ? "text-text" : "text-tertiary")} aria-hidden>
                 {fmt.n(i + 1)}
               </span>
               <span className="min-w-0">
@@ -378,11 +378,11 @@ function GrowCard({ t, hasProfile, large = false }: { t: T; hasProfile: boolean;
         large && "p-7",
       )}
     >
-      <span className="inline-flex size-9 items-center justify-center rounded-xl bg-accent-subtle text-accent-text">
+      <span className="inline-flex size-9 items-center justify-center rounded-tile bg-accent-subtle text-accent-text">
         <Sprout className="size-[18px]" strokeWidth={1.75} aria-hidden />
       </span>
       <span>
-        <span className={cn("block font-display font-semibold text-text", large ? "text-2xl" : "text-lg")}>{t("grow.title")}</span>
+        <span className={cn("block font-display text-text", large ? "text-2xl" : "text-xl")}>{t("grow.title")}</span>
         <span className="mt-1.5 block text-sm leading-relaxed text-secondary">{hasProfile ? t("grow.bodyActive") : t("grow.bodyNew")}</span>
       </span>
       <span className="text-sm font-medium text-accent-text underline-offset-4 group-hover:underline">{hasProfile ? t("grow.ctaActive") : t("grow.ctaNew")}</span>

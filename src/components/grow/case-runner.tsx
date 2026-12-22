@@ -44,7 +44,7 @@ export function CaseRunner({ c, locale, areaNames, levelNames, openExperiment, a
   return (
     <CaseCard c={c} locale={locale} result={result} onSubmit={submit}>
       <section aria-labelledby="try-h" className="hero-card mt-10 rounded-card p-6 sm:p-8">
-        <h2 id="try-h" className="text-xl font-bold">
+        <h2 id="try-h" className="text-xl">
           {t("try.title")}
         </h2>
         <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed">{c.experiment[locale]}</p>

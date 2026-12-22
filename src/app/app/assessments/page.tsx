@@ -42,7 +42,7 @@ export default async function AssessmentsPage() {
           ) : null
         }
       />
-      <dl className="mb-10 grid grid-cols-2 gap-4 sm:grid-cols-5">
+      <dl className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {([
           ["open", totals.open],
           ["invited", totals.invited],
@@ -50,9 +50,9 @@ export default async function AssessmentsPage() {
           ["completed", totals.completed],
           ["review", totals.review],
         ] as const).map(([k, v], i) => (
-          <div key={k} className={i === 4 ? "tile-violet flex flex-col gap-1 p-4" : i === 3 ? "tile-teal flex flex-col gap-1 p-4" : "flex flex-col gap-1 rounded-[20px] bg-surface p-4 shadow-card"}>
-            <dt className={i >= 3 ? "text-xs font-medium text-white/85" : "text-xs text-secondary"}>{t(`stats.${k}`)}</dt>
-            <dd className={i >= 3 ? "text-[1.75rem] font-extrabold tracking-[-0.02em] text-white tabular" : "text-[1.75rem] font-extrabold tracking-[-0.02em] text-text tabular"}>
+          <div key={k} className={i === 4 ? "tile-violet col-span-2 flex flex-col gap-2.5 p-4 sm:col-span-1 sm:p-5" : i === 3 ? "tile-teal flex flex-col gap-2.5 p-4 sm:p-5" : "flex flex-col gap-2.5 rounded-tile bg-surface p-4 shadow-card sm:p-5"}>
+            <dt className={i >= 3 ? "text-[13px] text-white/85" : "text-[13px] text-secondary"}>{t(`stats.${k}`)}</dt>
+            <dd className={i >= 3 ? "stat text-[2.25rem] text-white" : "stat text-[2.25rem] text-text"}>
               <FormattedNumber value={v} />
             </dd>
           </div>

@@ -44,7 +44,7 @@ export function Button({ className, variant, size, asChild, loading, disabled, c
   const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(buttonVariants({ variant, size }), loading && "relative", className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
@@ -53,8 +53,15 @@ export function Button({ className, variant, size, asChild, loading, disabled, c
         children
       ) : (
         <>
-          {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
-          {children}
+          {loading ? (
+            <>
+              <span className="absolute inset-0 grid place-items-center" aria-hidden><Loader2 className="animate-spin" /></span>
+              {/* Still there for its width and for screen readers. */}
+              <span className="inline-flex items-center gap-[inherit] opacity-0">{children}</span>
+            </>
+          ) : (
+            children
+          )}
         </>
       )}
     </Comp>

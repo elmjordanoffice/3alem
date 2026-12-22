@@ -125,10 +125,8 @@ export function AppShell({ user, organizations, activeOrganizationId, nav, comma
       >
         {t("skipToContent")}
       </a>
-      {/* The rail: a floating rounded panel; the current page is a glowing violet pill. */}
-      <aside className="sticky top-0 hidden h-dvh w-[17.5rem] shrink-0 p-4 pe-0 lg:block">
-        <div className="glass relative h-full overflow-hidden rounded-[28px] text-sidebar-foreground">{sidebar}</div>
-      </aside>
+      {/* The menu: a frosted pane, flush with the window. */}
+      <aside className="rail sticky top-0 hidden h-dvh w-[15.5rem] shrink-0 text-sidebar-foreground lg:block">{sidebar}</aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header data-scrolled={scrolled || undefined} className="glass-header sticky top-0 z-30 flex h-16 items-center gap-2 px-3 text-text lg:hidden">
@@ -161,27 +159,25 @@ export function AppShell({ user, organizations, activeOrganizationId, nav, comma
             <ThemeMenu />
           </div>
         </header>
-        {/* Desktop top bar: the search pill and round controls. */}
-        <header data-scrolled={scrolled || undefined} className="glass-header sticky top-0 z-30 hidden h-24 items-center gap-4 px-8 lg:flex">
+        {/* Desktop top bar, on the same edges as the page under it. */}
+        <header data-scrolled={scrolled || undefined} className="glass-header sticky top-0 z-30 hidden h-16 lg:block">
+          <div className="mx-auto flex h-full max-w-6xl items-center gap-4 px-8">
           <button
             type="button"
             onClick={openCommandMenu}
-            className="glass relative flex h-12 w-full max-w-[30rem] items-center gap-3 rounded-[16px] px-5 text-sm text-secondary transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+            className="flex h-10 w-full max-w-[22rem] items-center gap-2.5 rounded-control bg-surface px-3.5 text-sm text-tertiary shadow-card transition-[color,box-shadow] hover:text-text hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus"
           >
-            <Search className="size-[18px]" strokeWidth={2} aria-hidden />
+            <Search className="size-4" strokeWidth={2} aria-hidden />
             <span className="flex-1 text-start">{t("search")}</span>
-            <kbd className="rounded-[7px] bg-[var(--glass-fill)] px-1.5 py-0.5 font-sans text-[11px] text-tertiary shadow-[inset_0_0_0_1px_var(--border)]" dir="ltr">⌘K</kbd>
+            <kbd className="rounded-[5px] bg-surface-subtle px-1.5 py-px font-sans text-[11px] text-tertiary shadow-[inset_0_0_0_1px_var(--border)]" dir="ltr">⌘K</kbd>
           </button>
-          <div className="ms-auto flex items-center gap-3">
-            <LanguageToggle className="glass relative h-11 rounded-full px-4" />
-            <ThemeMenu className="glass relative size-11 rounded-full" />
+          <div className="ms-auto flex items-center gap-1">
+            <LanguageToggle className="h-10 rounded-control px-3 hover:bg-[var(--glass-hover)]" />
+            <ThemeMenu className="size-10 rounded-control hover:bg-[var(--glass-hover)]" />
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full p-1 pe-1 transition-colors hover:bg-[var(--glass-fill)] focus-visible:outline-2 focus-visible:outline-focus xl:pe-4">
-                <Avatar name={user.name} className="size-11 text-sm" />
-                <span className="hidden min-w-0 max-w-40 text-start xl:block">
-                  <span className="block truncate text-sm font-semibold text-text">{user.name}</span>
-                  <span className="block truncate text-xs text-tertiary">{user.email}</span>
-                </span>
+              <DropdownMenuTrigger className="ms-1 flex h-10 items-center gap-2.5 rounded-control px-1.5 transition-colors hover:bg-[var(--glass-hover)] focus-visible:outline-2 focus-visible:outline-focus xl:pe-3">
+                <Avatar name={user.name} />
+                <span className="hidden min-w-0 max-w-40 truncate text-sm font-medium text-text xl:block">{user.name}</span>
                 <span className="sr-only xl:hidden">{user.name}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
@@ -207,6 +203,7 @@ export function AppShell({ user, organizations, activeOrganizationId, nav, comma
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+          </div>
         </header>
         <main id="main" className="flex-1">
           {children}
@@ -229,17 +226,17 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-20 items-center px-5">
-        <Link href="/app" className="flex items-center gap-3 rounded-full focus-visible:outline-2 focus-visible:outline-focus">
-          <LogoTile className="size-11" />
-          <Wordmark className="h-[22px] text-sidebar-foreground" />
+      <div className="flex h-16 items-center px-4">
+        <Link href="/app" className="flex items-center gap-2.5 rounded-control focus-visible:outline-2 focus-visible:outline-focus">
+          <LogoTile className="size-9" />
+          <Wordmark className="h-[19px] text-sidebar-foreground" />
         </Link>
       </div>
 
-      <div className="px-3 pb-2 pt-3">
+      <div className="px-3 pb-3 pt-2">
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-[18px] bg-[var(--glass-fill)] px-2.5 py-2.5 text-start text-sm transition-colors hover:bg-[var(--glass-hover)] focus-visible:outline-2 focus-visible:outline-focus">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent font-sans text-[13px] font-bold text-accent-foreground" aria-hidden>
+          <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-control bg-[var(--glass-fill)] px-2 py-2 text-start text-sm shadow-[0_0_0_1px_var(--glass-line)] transition-colors hover:bg-[var(--glass-hover)] focus-visible:outline-2 focus-visible:outline-focus">
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-accent font-sans text-[13px] font-semibold text-accent-foreground" aria-hidden>
               {active ? active.name.trim().charAt(0).toUpperCase() : <Building2 className="size-3.5" />}
             </span>
             <span className="min-w-0 flex-1">
@@ -279,7 +276,7 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
         <button
           type="button"
           onClick={openCommandMenu}
-          className="flex h-11 w-full items-center gap-2.5 rounded-[16px] bg-[var(--glass-fill)] px-4 text-sm text-sidebar-secondary transition-colors hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-focus"
+          className="flex h-11 w-full items-center gap-2.5 rounded-tile bg-[var(--glass-fill)] px-4 text-sm text-sidebar-secondary transition-colors hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-focus"
         >
           <Search className="size-4" strokeWidth={1.75} aria-hidden />
           <span className="flex-1 text-start">{t("search")}</span>
@@ -303,15 +300,13 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
                       href={item.href}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "relative flex h-12 items-center gap-3 rounded-full ps-1.5 pe-4 text-[14px] font-medium transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-focus",
+                        "relative flex h-10 items-center gap-3 rounded-control px-3 text-[14px] font-medium transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-focus",
                         current
                           ? "bg-sidebar-active font-semibold text-sidebar-accent"
                           : "text-sidebar-secondary hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground",
                       )}
                     >
-                      <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", current ? "bg-white/15" : "")}>
-                        <Icon className={cn("size-[18px]", current ? "text-sidebar-accent" : "text-sidebar-tertiary")} strokeWidth={current ? 2.25 : 1.85} aria-hidden />
-                      </span>
+                      <Icon className={cn("size-[18px] shrink-0", current ? "text-sidebar-accent" : "text-sidebar-tertiary")} strokeWidth={current ? 2.1 : 1.85} aria-hidden />
                       <span className="truncate">{t(`nav.${item.labelKey}`)}</span>
                     </Link>
                   </li>
@@ -324,7 +319,7 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
 
       <div className="flex items-center gap-1 p-3 lg:hidden">
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1.5 text-start transition-colors hover:bg-[var(--glass-hover)] focus-visible:outline-2 focus-visible:outline-focus">
+          <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-2.5 rounded-tile p-1.5 text-start transition-colors hover:bg-[var(--glass-hover)] focus-visible:outline-2 focus-visible:outline-focus">
             <Avatar name={user.name} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium text-sidebar-foreground">{user.name}</span>
@@ -363,9 +358,9 @@ function SidebarContent({ user, organizations, activeOrganizationId, nav }: Pick
             router.replace("/sign-in");
             router.refresh();
           }}
-          className="flex h-12 w-full items-center gap-3 rounded-full ps-1.5 pe-4 text-[14px] font-medium text-sidebar-secondary transition-colors hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-focus"
+          className="flex h-10 w-full items-center gap-3 rounded-control px-3 text-[14px] font-medium text-sidebar-secondary transition-colors hover:bg-[var(--glass-hover)] hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-focus"
         >
-          <span className="grid size-9 place-items-center rounded-full"><LogOut className="size-[18px] flip-rtl" aria-hidden /></span>
+          <LogOut className="size-[18px] shrink-0 text-sidebar-tertiary flip-rtl" strokeWidth={1.85} aria-hidden />
           {t("signOut")}
         </button>
       </div>

@@ -74,8 +74,8 @@ export function InterviewKitView({ kit }: { kit: InterviewKit }) {
 
       {kit.cvChecks.length ? <CvChecks checks={kit.cvChecks} /> : null}
 
-      <section aria-labelledby="overall" className="rounded-[16px] bg-surface p-5 shadow-card sm:p-6 print:shadow-none">
-        <h2 id="overall" className="font-display text-lg font-semibold">{t("overallTitle")}</h2>
+      <section aria-labelledby="overall" className="rounded-tile bg-surface p-5 shadow-card sm:p-6 print:shadow-none">
+        <h2 id="overall" className="font-display text-lg">{t("overallTitle")}</h2>
         <p className="mt-1 text-sm text-secondary">{t("overallBody")}</p>
         {editing ? (
           <div className="mt-4 flex flex-col gap-4">
@@ -86,7 +86,7 @@ export function InterviewKitView({ kit }: { kit: InterviewKit }) {
                   <label
                     key={r}
                     className={cn(
-                      "flex cursor-pointer items-center justify-center rounded-[12px] px-3 py-2.5 text-sm font-medium shadow-[inset_0_0_0_1px_var(--border)] has-focus-visible:outline-2 has-focus-visible:outline-focus",
+                      "flex cursor-pointer items-center justify-center rounded-tile px-3 py-2.5 text-sm font-medium shadow-[inset_0_0_0_1px_var(--border)] has-focus-visible:outline-2 has-focus-visible:outline-focus",
                       rec === r ? "bg-accent text-accent-foreground shadow-none" : "hover:bg-surface-subtle",
                     )}
                   >
@@ -165,12 +165,12 @@ function FocusCard({
   const num = useNumbers();
   const id = `focus-${n}`;
   return (
-    <article aria-labelledby={id} className="rounded-[16px] bg-surface p-5 shadow-card sm:p-6 print:break-inside-avoid print:shadow-none">
+    <article aria-labelledby={id} className="rounded-tile bg-surface p-5 shadow-card sm:p-6 print:break-inside-avoid print:shadow-none">
       <header className="flex flex-wrap items-center gap-2">
         <span className="tabular grid size-7 place-items-center rounded-full bg-accent-subtle text-xs font-semibold text-accent-text" aria-hidden>
           {num.number(n)}
         </span>
-        <h2 id={id} className="font-display text-lg font-semibold">{f.name}</h2>
+        <h2 id={id} className="font-display text-lg">{f.name}</h2>
         <Badge tone={REASON_TONE[f.reason]}>{t(`reason.${f.reason}`)}</Badge>
         {f.importance === "MUST_HAVE" ? <Badge tone="accent">{t("mustHave")}</Badge> : null}
       </header>
@@ -201,7 +201,7 @@ function FocusCard({
       ) : null}
 
       {f.anchors.length ? (
-        <details className="group mt-4 rounded-xl bg-surface-subtle p-3 text-sm shadow-[inset_0_0_0_1px_var(--border)]">
+        <details className="group mt-4 rounded-tile bg-surface-subtle p-3 text-sm shadow-[inset_0_0_0_1px_var(--border)]">
           <summary className="cursor-pointer font-medium marker:text-mark-muted">{t("levels")}</summary>
           <dl className="mt-2 flex flex-col gap-2">
             {f.anchors.map((a) => (
@@ -228,7 +228,7 @@ function FocusCard({
                 aria-checked={value.rating === l}
                 onClick={() => onChange({ ...value, rating: value.rating === l ? null : l })}
                 className={cn(
-                  "flex h-11 min-w-11 flex-col items-center justify-center rounded-[12px] px-3 text-sm shadow-[inset_0_0_0_1px_var(--border)] focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-default",
+                  "flex h-11 min-w-11 flex-col items-center justify-center rounded-tile px-3 text-sm shadow-[inset_0_0_0_1px_var(--border)] focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-default",
                   value.rating === l ? "bg-accent font-semibold text-accent-foreground shadow-none" : "enabled:hover:bg-surface-subtle",
                 )}
               >
@@ -254,7 +254,7 @@ function FocusCard({
       </div>
 
       {revealed ? (
-        <div className="mt-4 rounded-xl bg-surface-subtle p-3 shadow-[inset_0_0_0_1px_var(--border)]">
+        <div className="mt-4 rounded-tile bg-surface-subtle p-3 shadow-[inset_0_0_0_1px_var(--border)]">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
             <span className="font-medium">{t("assessmentSaid")}</span>
             <LevelLabel estimate={f.assessment.estimate} confidence={f.assessment.confidence} range={f.assessment.range} />
@@ -286,7 +286,7 @@ function FocusCard({
 function SignalList({ title, items, tone }: { title: string; items: string[]; tone: "good" | "watch" }) {
   if (!items.length) return null;
   return (
-    <div className={cn("rounded-xl p-3", tone === "good" ? "bg-success-subtle" : "bg-warning-subtle")}>
+    <div className={cn("rounded-tile p-3", tone === "good" ? "bg-success-subtle" : "bg-warning-subtle")}>
       <h3 className={cn("text-xs font-semibold uppercase tracking-wide", tone === "good" ? "text-success" : "text-warning")}>{title}</h3>
       <ul className="mt-1.5 flex flex-col gap-1 text-sm">
         {items.map((x) => (
@@ -305,12 +305,12 @@ function SignalList({ title, items, tone }: { title: string; items: string[]; to
 function Debrief({ kit, disagreements, others }: { kit: InterviewKit; disagreements: KitFocus[]; others: number }) {
   const t = useTranslations("interview");
   return (
-    <section aria-labelledby="debrief" className="hero-card rounded-[18px] p-5 sm:p-6">
-      <h2 id="debrief" className="font-display text-lg font-semibold">{t("debriefTitle")}</h2>
+    <section aria-labelledby="debrief" className="hero-card rounded-tile p-5 sm:p-6">
+      <h2 id="debrief" className="font-display text-lg">{t("debriefTitle")}</h2>
       <p className="mt-1 text-sm text-hero-secondary">{others ? t("debriefBody", { n: kit.scorecards.length }) : t("debriefSolo")}</p>
       <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {RECS.map((r) => (
-          <div key={r} className="hero-tile rounded-xl p-3">
+          <div key={r} className="hero-tile rounded-tile p-3">
             <dt className="text-xs text-hero-secondary">{t(`rec.${r}`)}</dt>
             <dd className="tabular mt-1 text-xl font-semibold">{kit.scorecards.filter((s) => s.recommendation === r).length}</dd>
           </div>
@@ -326,7 +326,7 @@ function Debrief({ kit, disagreements, others }: { kit: InterviewKit; disagreeme
       {kit.scorecards.length > 1 ? (
         <ul className="mt-4 flex flex-col gap-2">
           {kit.scorecards.map((s) => (
-            <li key={s.interviewerName + s.submittedAt} className="hero-tile rounded-xl p-3 text-sm">
+            <li key={s.interviewerName + s.submittedAt} className="hero-tile rounded-tile p-3 text-sm">
               <span className="font-medium">{s.mine ? t("you") : s.interviewerName}</span> · {t(`rec.${s.recommendation}`)}
               <p className="mt-1 text-hero-secondary" dir="auto">{s.summary}</p>
             </li>
@@ -343,8 +343,8 @@ function CvChecks({ checks }: { checks: ReportClaim[] }) {
   const tc = useTranslations("report.cv");
   const { locale } = useLocaleSettings();
   return (
-    <section aria-labelledby="cv-checks" className="rounded-[16px] bg-surface p-5 shadow-card sm:p-6 print:shadow-none">
-      <h2 id="cv-checks" className="font-display text-lg font-semibold">{t("cvTitle")}</h2>
+    <section aria-labelledby="cv-checks" className="rounded-tile bg-surface p-5 shadow-card sm:p-6 print:shadow-none">
+      <h2 id="cv-checks" className="font-display text-lg">{t("cvTitle")}</h2>
       <p className="mt-1 text-sm text-secondary">{t("cvBody")}</p>
       <ol className="mt-4 flex flex-col gap-4">
         {checks.map((c) => (

@@ -50,7 +50,7 @@ export function UsageRing({ used, allowance }: { used: number; allowance: number
         ) : null}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-hero-foreground" aria-hidden>
-        <span className="text-[2.25rem] font-extrabold leading-none tracking-[-0.03em] tabular sm:text-[2.6rem]">{n.number(used)}</span>
+        <span className="stat text-[2.25rem] sm:text-[2.6rem]">{n.number(used)}</span>
         <span className="mt-1.5 text-xs font-medium text-hero-secondary">{allowance === null ? t("sent") : t("of", { allowance: n.number(allowance) })}</span>
       </div>
     </div>

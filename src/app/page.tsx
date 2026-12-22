@@ -122,7 +122,7 @@ export default async function Home() {
               <ol className="order-last flex flex-col gap-3 lg:order-none lg:col-span-4 lg:self-center">
                 {legend.map((k, i) => (
                   <li key={k} data-reveal style={vars({ "--i": i })} className="r-card flex items-center gap-4 p-4 sm:p-5">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-display text-[13px] font-extrabold text-accent-foreground rtl:text-[15px] rtl:font-bold" aria-hidden>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-display text-[13px] text-accent-foreground rtl:text-[15px] rtl:font-bold" aria-hidden>
                       {markers[i]}
                     </span>
                     <span className="r-body">{t(`report.legend.${k}`)}</span>
@@ -196,20 +196,20 @@ export default async function Home() {
         {/* ── Closing: the ink card, the page's last coral button ── */}
         <section aria-labelledby="cta-h" className="pb-[clamp(4rem,8vw,7rem)]">
           <div className="r-wrap">
-            <div data-reveal className="hero-card r-on-hero rounded-[28px] px-6 py-12 sm:rounded-[36px] sm:px-12 sm:py-20 lg:px-16">
+            <div data-reveal className="hero-card r-on-hero rounded-card px-6 py-12 sm:rounded-card sm:px-12 sm:py-20 lg:px-16">
               <LogoMark className="pointer-events-none absolute -bottom-8 -end-6 -z-10 size-[clamp(11rem,22vw,19rem)] text-white/[0.09]" />
               <div className="max-w-4xl">
                 <h2 id="cta-h" className="display-x r-h2-xl">{t("cta.title")}</h2>
                 <p className="r-lead mt-6 max-w-xl text-hero-secondary">{t("cta.body")}</p>
                 <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                  <Button asChild variant="signal" size="lg" className="h-14 rounded-full px-7 text-base">
+                  <Button asChild variant="signal" size="lg" className="h-14 px-7 text-base">
                     <Link href={primaryHref}>
                       {primaryLabel}
                       <ArrowRight className="flip-rtl" aria-hidden />
                     </Link>
                   </Button>
                   {!viewer ? (
-                    <Button asChild variant="ghost" size="lg" className="h-14 rounded-full bg-white/12 px-7 text-base text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.3)] hover:bg-white/20 hover:text-white">
+                    <Button asChild variant="ghost" size="lg" className="h-14 bg-white/12 px-7 text-base text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.3)] hover:bg-white/20 hover:text-white">
                       <Link href="/sign-in">{t("signIn")}</Link>
                     </Button>
                   ) : null}

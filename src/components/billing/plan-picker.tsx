@@ -104,7 +104,7 @@ export function PlanPicker({
               <h3 className="mt-5 text-xl font-extrabold tracking-[-0.02em] text-text">{t(`plans.${key}`)}</h3>
               <p className="mt-1 min-h-10 text-sm text-secondary">{t(`blurbs.${key}`)}</p>
               <p className="mt-5 flex items-baseline gap-2">
-                <span className="text-[2.25rem] font-extrabold leading-none tracking-[-0.03em] text-text tabular">{usd(price)}</span>
+                <span className="stat text-[2.25rem] text-text">{usd(price)}</span>
                 <span className="text-sm text-secondary">{t(interval === "month" ? "choose.perMonth" : "choose.perYear")}</span>
               </p>
               <ul className="mt-5 flex flex-col gap-2.5 text-sm text-text">
@@ -140,7 +140,7 @@ export function PlanPicker({
           </div>
           <h3 className="mt-5 text-xl font-extrabold tracking-[-0.02em] text-text">{t("plans.enterprise")}</h3>
           <p className="mt-1 min-h-10 text-sm text-secondary">{t("blurbs.enterprise")}</p>
-          <p className="mt-5 text-[2.25rem] font-extrabold leading-none tracking-[-0.03em] text-text">{t("choose.custom")}</p>
+          <p className="mt-5 stat text-[2.25rem] text-text">{t("choose.custom")}</p>
           <ul className="mt-5 flex flex-col gap-2.5 text-sm text-text">
             {[t("choose.customInvitations"), t("choose.customBudget"), t("choose.invoicing")].map((line) => (
               <li key={line} className="flex gap-2.5">

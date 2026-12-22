@@ -120,16 +120,16 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 {t(`status.${row.status}`)}
               </p>
             </div>
-            <h2 id="plan-h" className="mt-4 text-[2.25rem] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[2.75rem]">{t(`plans.${plan}`)}</h2>
+            <h2 id="plan-h" className="mt-4 text-[2.25rem] leading-[1.1] sm:text-[2.75rem]">{t(`plans.${plan}`)}</h2>
             {statusLine ? <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-hero-secondary">{statusLine}</p> : null}
             {row.interval && !trialRules && row.status !== "CANCELED" ? <p className="mt-1 text-sm text-hero-secondary">{t(row.interval === "YEAR" ? "current.yearly" : "current.monthly")}</p> : null}
             <div className="mt-6 flex flex-wrap gap-3">
               {trialRules || row.status === "CANCELED" ? (
-                <Button asChild variant="signal" className="rounded-full px-5">
+                <Button asChild variant="signal" className="px-5">
                   <a href="#plans">{t("current.choose")}</a>
                 </Button>
               ) : null}
-              {row.stripeCustomerId ? <PortalButton label={t("current.manage")} variant="ghost" className="rounded-full bg-white/12 px-5 text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.3)] hover:bg-white/20 hover:text-white" /> : null}
+              {row.stripeCustomerId ? <PortalButton label={t("current.manage")} variant="ghost" className="bg-white/12 px-5 text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.3)] hover:bg-white/20 hover:text-white" /> : null}
             </div>
           </div>
           <div className="flex flex-col items-center gap-2 self-center sm:pe-2">
@@ -185,7 +185,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
       <section id="plans" aria-labelledby="plans-h" className="mt-12 scroll-mt-24">
         <div className="mb-6 flex flex-col gap-2">
-          <h2 id="plans-h" className="text-xl font-extrabold tracking-[-0.02em] text-text">{t("choose.title")}</h2>
+          <h2 id="plans-h" className="text-xl text-text">{t("choose.title")}</h2>
           <p className="max-w-2xl text-[15px] leading-relaxed text-secondary">{t("choose.description")}</p>
         </div>
         <PlanPicker yearly={yearlyAvailable()} currentPlan={hasSubscription || plan === "enterprise" ? plan : null} currentInterval={row.interval === "YEAR" ? "year" : row.interval === "MONTH" ? "month" : null} hasSubscription={hasSubscription} salesHref={salesHref} />

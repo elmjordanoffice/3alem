@@ -39,11 +39,11 @@ export default async function TeamsPage() {
                   href={`/app/teams/${team.id}`}
                   className="group flex items-center gap-4 rounded-card bg-surface p-5 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-focus"
                 >
-                  <span className={["tile-violet", "tile-blue", "tile-teal", "tile-coral"][i % 4] + " grid size-14 shrink-0 place-items-center rounded-2xl"} aria-hidden>
-                    <UsersRound className="size-6" strokeWidth={1.75} />
+                  <span className={["tile-violet", "tile-blue", "tile-teal", "tile-coral"][i % 4] + " grid size-12 shrink-0 place-items-center rounded-tile"} aria-hidden>
+                    <UsersRound className="size-5" strokeWidth={1.75} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[17px] font-bold text-text">{team.name}</span>
+                    <span className="block text-[17px] font-semibold text-text">{team.name}</span>
                     <span className="mt-0.5 block text-sm text-secondary">{t("assessedOf", { assessed, total: active })}</span>
                   </span>
                   <svg viewBox="0 0 56 56" className="size-14 shrink-0" aria-hidden>

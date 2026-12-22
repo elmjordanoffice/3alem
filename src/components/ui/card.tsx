@@ -11,7 +11,7 @@ export function CardHeader({ className, ...props }: React.ComponentProps<"div">)
 }
 
 export function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
-  return <h3 className={cn("text-[17px] font-bold tracking-[-0.01em] text-text", className)} {...props} />;
+  return <h3 className={cn("text-[17px] font-semibold tracking-[-0.01em] text-text rtl:tracking-normal", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: React.ComponentProps<"p">) {

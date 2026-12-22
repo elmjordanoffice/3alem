@@ -20,7 +20,7 @@ export function ExperimentCard({ id, title, text }: { id: string; title: string;
     });
   return (
     <section aria-labelledby="exp-h" className="mb-12 rounded-card bg-surface p-6 shadow-card sm:p-8">
-      <h2 id="exp-h" className="text-xl font-bold tracking-[-0.015em] text-text">
+      <h2 id="exp-h" className="text-xl text-text">
         {t("title")}
       </h2>
       <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-text">{text}</p>

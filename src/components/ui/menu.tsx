@@ -8,7 +8,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const floating =
-  "glass glass-strong relative z-50 rounded-2xl data-[state=open]:animate-fade-in";
+  "glass glass-strong relative z-50 rounded-tile data-[state=open]:animate-fade-in";
 
 export const DropdownMenu = DropdownPrimitive.Root;
 export const DropdownMenuTrigger = DropdownPrimitive.Trigger;
@@ -27,7 +27,7 @@ export function DropdownMenuItem({ className, destructive, ...props }: React.Com
   return (
     <DropdownPrimitive.Item
       className={cn(
-        "flex cursor-default select-none items-center gap-2 rounded-xl px-2.5 py-2 text-sm text-text outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-[var(--glass-hover)] [&_svg]:size-4 [&_svg]:text-secondary",
+        "flex cursor-default select-none items-center gap-2 rounded-tile px-2.5 py-2 text-sm text-text outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-[var(--glass-hover)] [&_svg]:size-4 [&_svg]:text-secondary",
         destructive && "text-critical [&_svg]:text-critical",
         className,
       )}
@@ -40,7 +40,7 @@ export function DropdownMenuRadioItem({ className, children, ...props }: React.C
   return (
     <DropdownPrimitive.RadioItem
       className={cn(
-        "relative flex cursor-default select-none items-center rounded-xl py-2 pe-2.5 ps-7 text-sm text-text outline-none data-[highlighted]:bg-[var(--glass-hover)]",
+        "relative flex cursor-default select-none items-center rounded-tile py-2 pe-2.5 ps-7 text-sm text-text outline-none data-[highlighted]:bg-[var(--glass-hover)]",
         className,
       )}
       {...props}
