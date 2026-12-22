@@ -221,6 +221,18 @@ describe("statuses", () => {
     expect(said.detail.unmentioned).toBeUndefined();
   });
 
+  it("checks a team's size even when the CV words it as \"12 warehouse staff\"", () => {
+    const line = (l: string) => read(`Experience\nOperations Supervisor, Amman Logistics | 2019 - 2024\n- ${l}`).find((c) => c.quote.includes("12"))!;
+    const about = (claim: ReturnType<typeof line>, size: string) =>
+      accountStatus(claim, analyseAccountOffline(`When I started an order took about 5 days. I mapped the picking route myself. My manager approved the change. ${size}`), true);
+    const en = line("Led a team of 12 warehouse staff across two shifts.");
+    expect(about(en, "").status).toBe("ACCOUNT_LITTLE_DETAIL");
+    expect(statusText(about(en, ""), "employer", "en")).toMatch(/didn't mention “12/);
+    expect(about(en, "I ran a team of 12 on two shifts.").status).toBe("ACCOUNT_CONSISTENT");
+    expect(about(en, "There were 4 people in my team.").status).toBe("WORTH_CLARIFYING");
+    expect(about(line("قدت فريقًا من 12 موظفًا في المستودع على ورديتين."), "").status).toBe("ACCOUNT_LITTLE_DETAIL");
+  });
+
   it("lists differences in figures without judging them", () => {
     const r = accountStatus(team, analyseAccountOffline("I ran the pack with 12 people in the team, and I set the timetable."), true);
     expect(r.status).toBe("WORTH_CLARIFYING");

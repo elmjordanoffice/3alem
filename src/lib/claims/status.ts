@@ -47,6 +47,13 @@ export function sameFigure(a: number, b: number): boolean {
 /** Checkable details needed for an account to count as specific. */
 export const SPECIFIC_DETAIL_KINDS = 3;
 
+/** "A team of 12 warehouse staff": the size of a team, when the number was not read as people. */
+function teamFigure(claim: Pick<Claim, "metrics" | "quote" | "teamSize">): Metric | null {
+  if (!claim.teamSize || claim.metrics.some((m) => m.unit === "people") || !/\bteams?\b|فريق|فرق/iu.test(claim.quote)) return null;
+  const read = claim.metrics.find((m) => m.unit === "count" && m.value === claim.teamSize);
+  return { value: claim.teamSize, unit: "people", currency: null, raw: read?.raw ?? String(claim.teamSize) };
+}
+
 /**
  * A scope or outcome claim against the person's own account of it, given
  * before they see the CV's figures. Differences are listed, never judged;
@@ -58,7 +65,9 @@ export function accountStatus(claim: Pick<Claim, "metrics" | "roleInClaim" | "qu
 
   // The same kind of figure, clearly different: "12 people" against "about 4".
   const comparable = (m: Metric) => m.unit === "percent" || m.unit === "currency" || m.unit === "people" || m.unit === "time";
-  for (const cv of claim.metrics.filter(comparable)) {
+  const team = teamFigure(claim);
+  const figures = [...claim.metrics.filter(comparable), ...(team ? [team] : [])];
+  for (const cv of figures) {
     const same = account.numbers.filter((n) => n.unit === cv.unit && (cv.unit !== "currency" || !cv.currency || !n.currency || n.currency === cv.currency));
     if (same.length === 0) continue;
     if (same.some((n) => sameFigure(n.value, cv.value))) continue;
@@ -86,8 +95,9 @@ export function accountStatus(claim: Pick<Claim, "metrics" | "roleInClaim" | "qu
 
   // The CV's figures the account never gave: a detailed answer about something
   // else must not read as support for "a JOD 400,000 budget".
-  const figures = claim.metrics.filter(comparable);
   const given = (cv: Metric) =>
+    // "I ran a team of 12": a bare number is enough when it is the same one.
+    (cv.unit === "people" && account.numbers.some((n) => n.unit === "count" && n.value === cv.value)) ||
     account.numbers.some((n) => n.unit === cv.unit && (cv.unit !== "currency" || !cv.currency || !n.currency || n.currency === cv.currency) && sameFigure(n.value, cv.value)) ||
     (cv.unit === "percent" && impliedChange(account.numbers) !== null) ||
     // "From 8 to 5 days": either end is enough.

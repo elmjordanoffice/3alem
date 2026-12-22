@@ -104,8 +104,9 @@ test("a candidate who adds a CV is first asked about their own work, and the rep
   // Whose CV it was (D-093).
   await expect(section).toContainText("Compared with the CV the candidate added.");
   await expect(section).toContainText("Reduced order fulfilment time by 30%");
-  // The same answer went to every question, so it backs the 30% line and says nothing about the budget.
+  // The same answer went to every question, so it backs the 30% line and says nothing about the team or the budget.
   await expect(section.getByRole("listitem").filter({ hasText: "Reduced order fulfilment time by 30%" }).first()).toContainText("consistent with the CV");
+  await expect(section.getByRole("listitem").filter({ hasText: "Led a team of 12" }).first()).toContainText(/The answer didn't mention “12/);
   await expect(section.getByRole("listitem").filter({ hasText: "annual operations budget" }).first()).toContainText(/The answer didn't mention “.*400,000.*”, so nothing supports this line yet/);
   await expect(section).toContainText(/Can be confirmed with a document/);
   await expect(section).not.toContainText(/\b(lied|false|dishonest|fabricat)/i);
