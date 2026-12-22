@@ -73,7 +73,7 @@ type ProfileRow = { currentRole: string; experienceYears: number; goal: string; 
 export function growContext(p: ProfileRow, locale: "en" | "ar") {
   const career = (p.career ?? {}) as Partial<Career>;
   const picked = career.worldId ? WORLDS.find((w) => w.id === career.worldId) : undefined;
-  const base = picked ? { id: picked.id, world: picked[locale] } : curatedWorld(`${p.currentRole} ${p.goal}`, locale);
+  const base = picked ? { id: picked.id, world: picked[locale] } : curatedWorld(`${p.currentRole} ${p.goal}`, locale, p.targetFamily);
   const target = targetTitle(p.goal, p.currentRole);
   const years = Math.max(p.experienceYears, career.years ?? 0);
   // Before any assessment: a starting level from experience (entry 2.5 … lead 4).

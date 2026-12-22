@@ -2,7 +2,7 @@ import "server-only";
 import { itemContentSchema, itemHiddenSchema, type BankItem, type ItemContent, type ItemHidden, type ItemType } from "@/lib/assessment/item-schema";
 import type { World } from "@/lib/assessment/world-schema";
 import type { Target } from "@/lib/engine";
-import { bankContent, resolveBankItem, fillTokens } from "@/lib/itembank/resolve";
+import { bankContent, resolveBankItem, fillTokens, stageFor } from "@/lib/itembank/resolve";
 import { BANK } from "@/lib/itembank";
 import { itemGenerator } from "@/lib/ai/prompts/item-generator";
 import { guessabilityChecker, GUESSABILITY_REJECT_AT } from "@/lib/ai/prompts/guessability";
@@ -28,12 +28,16 @@ export interface ItemMeta {
   timed: boolean;
   minutes: number;
   bankId?: string;
+  /** Set when a curated case can't happen in the session's company: the company it is set in instead. */
+  guest?: { company: string; cast: { name: string; role: string }[] };
   reason: string;
   requested: { skills: string[]; itemType: ItemType; difficulty: number };
 }
 
 export interface PrepareContext {
   world: World;
+  /** The curated company closest to the session's world, so curated cases stay in one place (D-086). */
+  worldId?: string | null;
   locale: "en" | "ar";
   roleFamily: string | null;
   roleSummary: string;
@@ -46,14 +50,15 @@ export interface PrepareContext {
 
 /** A curated item for the target, with the world's names filled in. */
 export function prepareFromBank(target: Target, pc: PrepareContext): PreparedItem | null {
-  const item = resolveBankItem(target, { usedIds: pc.usedBankIds, roleFamily: pc.roleFamily });
+  const item = resolveBankItem(target, { usedIds: pc.usedBankIds, roleFamily: pc.roleFamily, worldId: pc.worldId });
   if (!item) return null;
   return fromBank(item, target, pc);
 }
 
 export function fromBank(item: BankItem, target: Target, pc: PrepareContext): PreparedItem {
-  const content = bankContent(item, pc.world, pc.locale);
-  const hidden = fillTokens(item.hidden[pc.locale] ?? item.hidden.en, pc.world, pc.locale);
+  const { world, guest } = stageFor(item, pc.world, pc.worldId, pc.locale);
+  const content = bankContent(item, world, pc.locale);
+  const hidden = fillTokens(item.hidden[pc.locale] ?? item.hidden.en, world, pc.locale);
   return {
     type: item.type,
     difficulty: item.difficulty,
@@ -69,6 +74,7 @@ export function fromBank(item: BankItem, target: Target, pc: PrepareContext): Pr
       timed: target.timed || item.dials.timePressure >= 4 || Boolean(content.timeLimitSeconds),
       minutes: item.minutes,
       bankId: item.id,
+      ...(guest ? { guest: { company: guest, cast: world.cast.map((c) => ({ name: c.name, role: c.role })) } } : {}),
       reason: target.reason,
       requested: { skills: target.skills, itemType: target.itemType, difficulty: target.difficulty },
     },

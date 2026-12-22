@@ -182,6 +182,8 @@ function ItemStage({ v, token, submit, sendTurn }: ItemScreenProps) {
         </p>
       ) : v.item.aboutYou ? (
         <p className="eyebrow -mb-3 text-accent-text">{t("aboutYou")}</p>
+      ) : v.item.guest ? (
+        <p className="eyebrow -mb-3 text-tertiary">{t("guest", { company: v.item.guest.company })}</p>
       ) : null}
       <h1 id="scenario-title" tabIndex={-1} className="text-[1.75rem] font-semibold leading-tight text-text outline-none" dir="auto">
         {content.title}
@@ -189,7 +191,7 @@ function ItemStage({ v, token, submit, sendTurn }: ItemScreenProps) {
       <div className="reading whitespace-pre-line text-[15px] leading-relaxed text-text" dir="auto">
         {content.scenario}
       </div>
-      {content.materials.length ? <DocumentViewer materials={content.materials} label={t("materials")} org={v.world.companyName} /> : null}
+      {content.materials.length ? <DocumentViewer materials={content.materials} label={t("materials")} org={v.item.guest?.company ?? v.world.companyName} /> : null}
     </section>
   );
 

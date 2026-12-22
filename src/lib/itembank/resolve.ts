@@ -1,16 +1,20 @@
 import type { BankItem, ItemContent, CastSlot } from "@/lib/assessment/item-schema";
 import type { World } from "@/lib/assessment/world-schema";
 import type { Target } from "@/lib/engine/types";
-import { BANK } from "./index";
+import { BANK, WORLDS } from "./index";
+import { SETTINGS, fitsWorld, jobFit } from "./settings";
 
 /**
  * Find the curated item that best matches a target: shared sub-skills
- * (primary counts double), the requested format, the requested difficulty and,
- * for technical tasks, the role family. Items already used are excluded.
+ * (primary counts double), the requested format, the requested difficulty,
+ * the session's company, and the role. Items already used are excluded.
+ *
+ * The skill still decides: a case from another company is a last resort, not
+ * forbidden, so a skill never goes unmeasured because of the story.
  */
 export function resolveBankItem(
   target: Pick<Target, "skills" | "itemType" | "difficulty" | "timed">,
-  opts: { usedIds: Set<string>; roleFamily?: string | null; bank?: BankItem[] },
+  opts: { usedIds: Set<string>; roleFamily?: string | null; worldId?: string | null; bank?: BankItem[] },
 ): BankItem | null {
   const bank = opts.bank ?? BANK;
   const [primary, ...rest] = target.skills;
@@ -25,7 +29,7 @@ export function resolveBankItem(
     }
     const targets = new Set(item.targets);
     let score = 0;
-    if (primary && targets.has(primary)) score += 6;
+    if (primary && targets.has(primary)) score += 8;
     else if (primary && item.targets.some((t) => t.split(".")[0] === primary.split(".")[0])) score += 2;
     for (const k of rest) if (targets.has(k)) score += 3;
     if (item.type === target.itemType) score += 4;
@@ -34,6 +38,12 @@ export function resolveBankItem(
     if (opts.roleFamily && item.roleFamilies.includes(opts.roleFamily)) score += 2;
     // Another profession's setting is a last resort: usable, but generic items come first.
     else if (opts.roleFamily && item.roleFamilies.length) score -= 5;
+    // One company, one job: cases set elsewhere, or that put the person in a different job, come later.
+    // (Weights chosen by simulating whole assessments for every role and company: see tests/unit/settings.test.ts.)
+    const job = jobFit(item.id, opts.roleFamily);
+    if (!fitsWorld(item.id, opts.worldId)) score -= 5;
+    else if (opts.worldId && SETTINGS[item.id]?.worlds && job >= 0) score += 0.5;
+    score += job * 2.5;
     if (!best || score > best.score || (score === best.score && item.id < best.item.id)) best = { item, score };
   }
   return best?.item ?? null;
@@ -60,6 +70,27 @@ export function fillTokens<T>(value: T, world: World, locale: "en" | "ar"): T {
     return v;
   };
   return walk(value) as T;
+}
+
+/**
+ * The company a case is played in. Normally the session's own. A case that
+ * can't happen there keeps its own company and its own people, and `guest`
+ * names it, so the screen can say "this one is set somewhere else" instead of
+ * turning the logistics company into a hospital for ten minutes.
+ */
+export function stageFor(item: Pick<BankItem, "id">, session: World, worldId: string | null | undefined, locale: "en" | "ar"): { world: World; guest: string | null } {
+  const setting = SETTINGS[item.id];
+  if (!setting || fitsWorld(item.id, worldId)) return { world: session, guest: null };
+  if (setting.own) {
+    // People from a company this session isn't using, in the jobs the case needs.
+    const at = WORLDS.findIndex((w) => w.id === worldId);
+    const base = WORLDS[(Math.max(0, at) + 3) % WORLDS.length]![locale];
+    const { company, roles } = setting.own;
+    const cast = base.cast.map((c) => ({ ...c, role: roles[c.slot]?.[locale] ?? c.role }));
+    return { world: { ...base, companyName: company[locale], cast }, guest: company[locale] };
+  }
+  const world = WORLDS.find((w) => w.id === setting.worlds![0])![locale];
+  return { world, guest: world.companyName };
 }
 
 /** The candidate-visible content of a bank item, in the session's language, with names filled in. */

@@ -5,7 +5,10 @@ import { WORLDS } from "@/lib/itembank";
 import type { RoleKey } from "@/lib/learn/types";
 import { readCv } from "./cv";
 import { detectFamily, getGrowProfile } from "./profile";
-import { currentLevels, isArea, isCorrect, levelFromCheck, parseItemId, type AnswerLog } from "./situations";
+import { caseOf } from "@/lib/learn/cases";
+import { closeness, levelsNow } from "./cases";
+import { GOOD } from "./closeness";
+import { isArea, type AnswerLog } from "./situations";
 
 /** Kinds of work offered at the quick start (the phone app's roles). */
 export const WORK_KINDS: RoleKey[] = ["manager", "engineer", "sales", "founder", "hr", "freelancer", "student", "other"];
@@ -56,12 +59,12 @@ export async function saveQuickStart(userId: string, input: QuickStartInput) {
   );
 }
 
-/** The person's short-situation answers, newest last. */
+/** The person's answers, newest last. */
 export async function growAnswers(userId: string, take = 600): Promise<AnswerLog[]> {
   const rows = await withTenant({ userId }, (tx) =>
-    tx.growAnswer.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take, select: { itemId: true, areaKey: true, level: true, correct: true, createdAt: true, source: true } }),
+    tx.growAnswer.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take, select: { itemId: true, areaKey: true, level: true, correct: true, createdAt: true, source: true, ratings: true, score: true } }),
   );
-  return rows.reverse().map((r) => ({ itemId: r.itemId, areaKey: r.areaKey, level: r.level, correct: r.correct, createdAt: r.createdAt, source: r.source }));
+  return rows.reverse();
 }
 
 /** Areas shown on My growth: what they're working on, then strengths. */
@@ -74,46 +77,79 @@ export async function growState(userId: string) {
   const answers = await growAnswers(userId);
   const checked = (profile.levels ?? {}) as Record<string, number>;
   const areas = shownAreas(profile);
-  const levels = currentLevels(areas, checked, answers, profile.checkedAt);
+  const levels = levelsNow(areas, checked, answers, profile.checkedAt);
   return { profile, answers, checked, areas, levels };
 }
 
 export type AnswerSource = "check" | "daily";
 
 /**
- * Store one answer. Correctness is worked out here from the item, never taken
- * from the browser. Returns whether it was right and, for daily practice,
- * whether it moved the person up a level in that area.
+ * Store someone's ratings for a case. How close they were is worked out here,
+ * never taken from the browser. Returns the score and, for practice, whether
+ * it moved them up a level in that area.
  */
-export async function recordAnswer(userId: string, id: string, choice: number, source: AnswerSource) {
-  const parsed = parseItemId(id);
-  const correct = isCorrect(id, choice);
-  if (!parsed || correct === null) return null;
-  const areaKey = parsed.skill.split(".")[0]!;
+export async function recordCase(userId: string, id: string, ratings: number[], source: AnswerSource) {
+  const c = caseOf(id);
+  const score = closeness(id, ratings);
+  if (!c || score === null) return null;
+  const areaKey = c.skill.split(".")[0]!;
+  const correct = score >= GOOD;
   const before = source === "daily" ? await growState(userId) : null;
-  await withTenant({ userId }, (tx) =>
-    tx.growAnswer.create({ data: { userId, itemId: id, skillKey: parsed.skill, areaKey, level: parsed.level, choice, correct, source } }),
-  );
+  await withTenant({ userId }, (tx) => tx.growAnswer.create({ data: { userId, itemId: id, skillKey: c.skill, areaKey, level: c.level, ratings, score, correct, source } }));
   let levelUp: { area: string; level: number } | null = null;
-  if (before && before.levels[areaKey] !== undefined) {
-    const after = currentLevels([areaKey], before.checked, [...before.answers, { itemId: id, areaKey, level: parsed.level, correct, createdAt: new Date() }], before.profile.checkedAt);
-    if (after[areaKey]! > before.levels[areaKey]!) levelUp = { area: areaKey, level: after[areaKey]! };
+  // Only a move from a level already shown counts as moving up.
+  if (before && before.areas.includes(areaKey) && (before.checked[areaKey] !== undefined || before.answers.some((a) => a.areaKey === areaKey))) {
+    const row: AnswerLog = { itemId: id, areaKey, level: c.level, correct, createdAt: new Date(), source, ratings, score };
+    const after = levelsNow([areaKey], before.checked, [...before.answers, row], before.profile.checkedAt)[areaKey]!;
+    if (after > before.levels[areaKey]!) levelUp = { area: areaKey, level: after };
   }
-  return { correct, levelUp };
+  return { score, levelUp };
 }
 
-/** Finish the quick check: a level per area from the answers given since it started. */
+/** Finish the starting check: save the level each area shows now. */
 export async function finishCheck(userId: string, startedAt: Date) {
-  const profile = await getGrowProfile(userId);
-  if (!profile) return null;
-  const rows = await withTenant({ userId }, (tx) =>
-    tx.growAnswer.findMany({ where: { userId, source: "check", createdAt: { gte: startedAt } }, orderBy: { createdAt: "asc" }, select: { areaKey: true, level: true, correct: true } }),
-  );
-  if (!rows.length) return null;
-  const byArea = new Map<string, { level: number; correct: boolean }[]>();
-  for (const r of rows) byArea.set(r.areaKey, [...(byArea.get(r.areaKey) ?? []), r]);
-  const found = Object.fromEntries([...byArea].map(([area, list]) => [area, levelFromCheck(list)]));
-  const levels = { ...((profile.levels ?? {}) as Record<string, number>), ...found };
-  await withTenant({ userId }, (tx) => tx.growProfile.update({ where: { userId }, data: { levels, checkedAt: new Date() } }));
+  const state = await growState(userId);
+  if (!state) return null;
+  const areas = [...new Set(state.answers.filter((a) => a.source === "check" && a.createdAt >= startedAt && a.score != null).map((a) => a.areaKey))];
+  if (!areas.length) return null;
+  const found = levelsNow(areas, state.checked, state.answers, state.profile.checkedAt);
+  await withTenant({ userId }, (tx) => tx.growProfile.update({ where: { userId }, data: { levels: { ...state.checked, ...found }, checkedAt: new Date() } }));
   return found;
+}
+
+// ---------------------------------------------------------------------------
+// One thing to try at work
+
+export interface Experiment {
+  id: string;
+  caseId: string;
+  status: string;
+  note: string | null;
+  startedAt: Date;
+}
+
+const EXPERIMENT = { id: true, caseId: true, status: true, note: true, startedAt: true } as const;
+
+export async function experiments(userId: string): Promise<Experiment[]> {
+  return withTenant({ userId }, (tx) => tx.growExperiment.findMany({ where: { userId }, orderBy: { startedAt: "desc" }, take: 100, select: EXPERIMENT }));
+}
+
+/** Take on the experiment from a case. One at a time: a new one takes the place of the one that was open. */
+export async function startExperiment(userId: string, caseId: string): Promise<boolean> {
+  if (!caseOf(caseId)) return false;
+  await withTenant({ userId }, async (tx) => {
+    const open = await tx.growExperiment.findFirst({ where: { userId, status: "OPEN", caseId } });
+    if (open) return;
+    await tx.growExperiment.updateMany({ where: { userId, status: "OPEN" }, data: { status: "DROPPED", closedAt: new Date() } });
+    await tx.growExperiment.create({ data: { userId, caseId } });
+  });
+  return true;
+}
+
+/** Close it: tried, with what happened if they want to say, or let go. */
+export async function closeExperiment(userId: string, id: string, tried: boolean, note: string): Promise<boolean> {
+  const { count } = await withTenant({ userId }, (tx) =>
+    tx.growExperiment.updateMany({ where: { id, userId, status: "OPEN" }, data: { status: tried ? "DONE" : "DROPPED", note: note.trim() || null, closedAt: new Date() } }),
+  );
+  return count > 0;
 }

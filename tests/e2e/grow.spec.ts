@@ -1,11 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { withDb } from "./db";
 import { runSession, ANSWER } from "./answer";
 import { setPrefs, trackErrors } from "./helpers";
 
 test.describe.configure({ timeout: 300_000 });
 
-test("a newcomer is up and running in a few minutes: quick start, level check, today's three", async ({ page, context, baseURL }) => {
+/** Rate every response of the case on screen, cycling through the given ratings, and compare. */
+async function rateCase(page: Page, ratings: string[]) {
+  const responses = page.locator("article fieldset");
+  await expect(responses).toHaveCount(5);
+  const compare = page.getByRole("button", { name: "Compare with ours" });
+  await expect(compare).toBeDisabled();
+  for (let i = 0; i < 5; i++) await responses.nth(i).getByText(ratings[i % ratings.length]!, { exact: true }).click();
+  await compare.click();
+}
+
+test("a newcomer is up and running in a few minutes: quick start, starting check, today's case", async ({ page, context, baseURL }) => {
   await setPrefs(context, baseURL!, { locale: "en" });
   const errors = trackErrors(page);
   const email = `quick-${Date.now()}@test.aalim`;
@@ -38,40 +48,51 @@ test("a newcomer is up and running in a few minutes: quick start, level check, t
   await expect(page.getByRole("heading", { name: "What do you want to work on?" })).toBeVisible();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(2);
   await page.getByRole("checkbox", { name: /Adaptability/ }).click();
-  await page.getByRole("button", { name: "Find my level" }).click();
+  await page.getByRole("button", { name: "Find my starting point" }).click();
 
-  // The quick check: six situations, a reason after each.
+  // The starting check: one case per area, every response rated, a reason for each.
   await expect(page).toHaveURL(/\/app\/grow\/check/);
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  for (let i = 0; i < 6; i++) {
-    const card = page.locator("article");
-    await expect(page.getByText(`${i + 1} of 6`, { exact: true })).toBeVisible();
-    await card.locator("ul button").nth(i % 3).click();
-    await expect(card.getByText("The idea:")).toBeVisible();
-    await card.getByRole("button", { name: i === 5 ? "See my levels" : "Next", exact: true }).click();
-  }
-  await expect(page.getByRole("heading", { name: "Here's where you stand" })).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator("li").filter({ hasText: /Emerging|Developing|Proficient|Advanced/ })).toHaveCount(3);
-
-  // Today's three, then a clear place to stop.
-  await page.getByRole("link", { name: "Start today's practice" }).click();
-  await expect(page).toHaveURL(/\/app\/grow\/today/);
   for (let i = 0; i < 3; i++) {
-    const card = page.locator("article");
-    await card.locator("ul button").first().click();
-    // The card stays put after answering, so the reasons can be read.
-    await expect(card.getByText("The idea:")).toBeVisible();
-    await card.getByRole("button", { name: i === 2 ? "Finish" : "Next", exact: true }).click();
+    await expect(page.getByText(`${i + 1} of 3`, { exact: true })).toBeVisible();
+    await rateCase(page, i % 2 ? ["Weak", "Strong"] : ["Strong", "Makes it worse", "Helps"]);
+    await expect(page.getByRole("heading", { name: "The idea behind it" })).toBeVisible();
+    await expect(page.getByText(/From research|From practice/)).toBeVisible();
+    await page.getByRole("button", { name: i === 2 ? "See my levels" : "Next case", exact: true }).click();
   }
-  await expect(page.getByRole("heading", { name: "That's today done" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A first look at where you stand" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("main li").filter({ hasText: /Emerging|Developing|Proficient|Advanced/ })).toHaveCount(3);
+
+  // Home: today's case by name, and levels marked as early.
+  await page.getByRole("link", { name: "Go to My growth" }).click();
+  await expect(page.getByText("Early estimate")).toHaveCount(3);
+  await page.getByRole("link", { name: "Open the case" }).click();
+  await expect(page).toHaveURL(/\/app\/grow\/today/);
+  const title = (await page.locator("h1").textContent())!;
+  await rateCase(page, ["Helps"]);
+  // The case stays put after rating, so the reasons can be read. Then one thing to try.
+  await expect(page.getByRole("heading", { name: "How to do it" })).toBeVisible();
+  await page.getByRole("button", { name: "I'll try this" }).click();
+  await expect(page.getByText(/It's on your My growth page/)).toBeVisible();
   await page.getByRole("link", { name: "Back to My growth" }).click();
   await expect(page.getByRole("heading", { name: "Done for today" })).toBeVisible();
   await expect(page.getByText("You practised today")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Where you stand" })).toBeVisible();
 
+  // Back from work: say what happened, and it's kept with the idea.
+  await expect(page.getByText(`From “${title}”`)).toBeVisible();
+  await page.getByRole("button", { name: "I tried it" }).click();
+  await page.getByLabel("What happened?").fill("I stayed quiet and they had the answer already.");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "You're trying this at work" })).toHaveCount(0);
+  await page.getByRole("link", { name: /Your ideas/ }).click();
+  await expect(page.locator("main details")).toHaveCount(4);
+  await page.locator("summary").filter({ hasText: title }).click();
+  await expect(page.getByText("I stayed quiet and they had the answer already.")).toBeVisible();
+
   // Answers are scored on the server, and stay private.
   const rows = await withDb(async (c) => (await c.query(`SELECT a.source, count(*)::int AS n FROM grow_answer a JOIN "user" u ON u.id = a."userId" WHERE u.email = $1 GROUP BY a.source ORDER BY a.source`, [email])).rows);
-  expect(rows).toEqual([{ source: "check", n: 6 }, { source: "daily", n: 3 }]);
+  expect(rows).toEqual([{ source: "check", n: 3 }, { source: "daily", n: 1 }]);
   const leaked = await withDb(async (c) => (await c.query(`SELECT count(*)::int AS n FROM assessment_session s JOIN "user" u ON u.id = s."subjectUserId" WHERE u.email = $1 AND s."organizationId" IS NOT NULL`, [email])).rows[0].n);
   expect(leaked).toBe(0);
   expect(errors).toEqual([]);
@@ -96,9 +117,9 @@ test("going deeper: a full assessment, a longer case with feedback, and the coac
   await page.getByRole("radio", { name: "Become a team lead" }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Skip" }).click();
-  await page.getByRole("button", { name: "Find my level" }).click();
-  // Skipping the check is fine: practice starts in the middle.
-  await page.getByRole("link", { name: "Skip, just practise" }).click();
+  await page.getByRole("button", { name: "Find my starting point" }).click();
+  // Skipping the check is fine: today's case is ready either way.
+  await page.getByRole("link", { name: "Skip to today's case" }).click();
   await page.goto("/app/grow");
   await expect(page.getByRole("heading", { name: /Hi, Layla/ })).toBeVisible();
   await expect(page.getByText("Private to you")).toBeVisible();

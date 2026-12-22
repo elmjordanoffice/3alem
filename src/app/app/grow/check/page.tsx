@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireViewer } from "@/lib/auth/session";
-import { getGrowProfile } from "@/lib/grow/profile";
-import { checkAreas, checkPlan } from "@/lib/grow/situations";
-import { WORK_KINDS } from "@/lib/grow/quick";
+import { WORK_KINDS, growState } from "@/lib/grow/quick";
+import { caseView, checkCases } from "@/lib/grow/cases";
+import { checkAreas } from "@/lib/grow/situations";
 import { LEVEL_NAMES } from "@/lib/framework/data";
 import { PageContainer } from "@/components/app/page-header";
 import { LevelCheck } from "@/components/grow/level-check";
@@ -17,16 +17,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GrowCheck() {
   const viewer = await requireViewer();
-  const p = await getGrowProfile(viewer.user.id);
-  if (!p?.focus.length) redirect("/app/grow/start");
+  const userId = viewer.user.id;
+  const state = await growState(userId);
+  if (!state?.profile.focus.length) redirect("/app/grow/start");
+  const p = state.profile;
   const locale = await growLocale();
-  const role = WORK_KINDS.find((w) => w === p.work) ?? null;
-  const areas = checkAreas({ focus: p.focus, strengths: p.strengths, role });
-  // A retake gets different situations: the seed moves on with each finished check.
-  const plan = checkPlan(areas, `${viewer.user.id}:${p.checkedAt?.getTime() ?? 0}`);
+  const areas = checkAreas({ focus: p.focus, strengths: p.strengths, role: WORK_KINDS.find((w) => w === p.work) ?? null });
+  // Cases already done come last, so a retake starts with new ones.
+  const cases = checkCases(areas, userId, new Date(), state.answers).map((id) => caseView(id, userId)!);
   return (
     <PageContainer className="max-w-3xl pb-16">
-      <LevelCheck plan={plan} locale={locale} areaNames={await areaNamesFor()} levelNames={Object.fromEntries(LEVEL_NAMES.map((l) => [l.level, l.name[locale]]))} />
+      <LevelCheck cases={cases} locale={locale} areaNames={await areaNamesFor()} levelNames={Object.fromEntries(LEVEL_NAMES.map((l) => [l.level, l.name[locale]]))} />
     </PageContainer>
   );
 }

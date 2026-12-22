@@ -64,7 +64,7 @@ export function LevelMeter({
     <div className={cn("flex flex-col gap-1.5", className)}>
       {showLabel ? (
         <div className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-sm text-text">{label}</span>
+          <span className="text-balance text-sm leading-snug text-text">{label}</span>
           <LevelLabel estimate={estimate} confidence={confidence} range={[lo, hi]} className="shrink-0" />
         </div>
       ) : null}
@@ -131,7 +131,7 @@ export function SkillChip({
           <span aria-hidden className="tabular">{n.number(levelBand(estimate))}</span>
         </span>
       ) : null}
-      <span className="truncate">{name}</span>
+      <span className="text-balance leading-snug">{name}</span>
       {importance ? (
         <span className={cn("text-[10px] font-medium", importance === "mustHave" ? "text-accent-text" : "text-tertiary")}>
           {tc(importance)}

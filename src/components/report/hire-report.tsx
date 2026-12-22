@@ -156,7 +156,7 @@ function Verdict({ content }: { content: ReportContent }) {
             {shown.map((d) => (
               <li key={d.key}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="truncate text-[15px] font-medium">{d.name}</span>
+                  <span className="text-balance text-[15px] font-medium leading-snug">{d.name}</span>
                   <span className="shrink-0 text-sm text-hero-secondary">
                     {tl(String(levelBand(d.estimate)))} <bdi dir="ltr" className="tabular">{n.range(d.range[0], d.range[1])}</bdi>
                   </span>

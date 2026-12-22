@@ -151,7 +151,7 @@ export function SkillBars({
           const [lo, hi] = d.range ?? levelRange(d.estimate, d.confidence);
           return (
             <li key={d.key} className="grid grid-cols-[minmax(7rem,12rem)_1fr] items-center gap-3 py-1.5 sm:grid-cols-[12rem_1fr]">
-              <span className="truncate text-sm text-text">{d.label}</span>
+              <span className="text-balance text-sm leading-snug text-text">{d.label}</span>
               <span className="relative h-6" role="img" aria-label={`${d.label}: ${t(String(levelBand(d.estimate)))} (${n.range(lo, hi)})`}>
                 <span className="absolute inset-y-[8px] inset-x-0 rounded-full bg-level-empty" />
                 <span

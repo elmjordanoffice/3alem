@@ -6,7 +6,7 @@ import { candidateContext, currentItem, currentStage, minutesLeft, roleplayTrans
 import { templateAccommodations, templateAnalysis, type TemplateRow } from "./templates";
 import type { ItemMeta } from "./items";
 import { recapFrom, type Recap } from "./recap";
-import { clockFor, noteFor, type StoryClock, type StoryNote } from "./story";
+import { clockFor, noteFor, withOwnTime, type StoryClock, type StoryNote } from "./story";
 import { claimQuestionCount } from "./claims";
 
 export interface PublicWorld {
@@ -63,6 +63,8 @@ export type CandidateView =
         roleplay?: { transcript: { from: "candidate" | "stakeholder"; text: string }[] };
         /** A question about the person's own CV, outside the story (D-084). */
         aboutYou?: boolean;
+        /** The case is set in another company, with its own people (D-086). */
+        guest?: { company: string; cast: { name: string; role: string }[] };
       };
       /** Where the scene sits in the in-story week, and a colleague's note about the last one (see story.ts). */
       story?: { clock: StoryClock; note: StoryNote | null };
@@ -158,13 +160,15 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
   // The week, alive: the scene's moment, and a note about the previous scene when this one is new.
   const sceneInChapter = await systemDb.item.count({ where: { sessionId: session.id, chapter: item.chapter, sequence: { lte: item.sequence }, status: { in: ["PRESENTED", "ANSWERED"] } } });
   const storyStage = stage === "DONE" ? "TWIST" : stage;
-  const clock = clockFor(world.chapters[chapterIndex]?.title ?? "", chapterIndex, sceneInChapter, storyStage);
+  const lang = session.locale === "ar" ? "ar" : "en";
+  const clock = withOwnTime(clockFor(world.chapters[chapterIndex]?.title ?? "", chapterIndex, sceneInChapter, storyStage), content.scenario, lang, storyStage);
   let note: StoryNote | null = null;
-  if (storyStage === "MAIN") {
+  if (storyStage === "MAIN" && item.type !== "FORCED_CHOICE_WORK_STYLE") {
     const prev = await systemDb.item.findFirst({ where: { sessionId: session.id, sequence: { lt: item.sequence }, status: "ANSWERED" }, orderBy: { sequence: "desc" }, select: { content: true, meta: true } });
+    const colleagues = worldSchema.parse(worldRow.summary).cast.filter((c) => c.slot !== "client" && c.slot !== "exec");
     // Colleagues only comment on story scenes, never on the questions about the person's own CV.
     const pc = prev && (prev.meta as { purpose?: string } | null)?.purpose !== "claim" ? itemContentSchema.safeParse(prev.content) : null;
-    note = pc?.success ? noteFor({ title: pc.data.title, scenario: pc.data.scenario }, world.cast, session.locale === "ar" ? "ar" : "en", clock.minutes) : null;
+    note = pc?.success ? noteFor({ title: pc.data.title, scenario: pc.data.scenario, next: content.title }, colleagues, lang, clock.minutes) : null;
   }
 
   return {
@@ -173,7 +177,8 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
     world,
     chapterIndex,
     minutesLeft: Math.round(left),
-    story: aboutYou ? undefined : { clock, note },
+    // A case set in another company steps outside the week: no clock and no colleague's note.
+    story: aboutYou || meta?.guest ? undefined : { clock, note },
     untimed: Boolean(acc.untimed),
     item: {
       id: item.id,
@@ -184,6 +189,7 @@ export async function viewForSession(session: SessionLike, brand: Branding, role
       presentedAt: (item.presentedAt ?? item.createdAt).toISOString(),
       roleplay: item.type === "ROLE_PLAY" && content.task.roleplay ? { transcript: await roleplayTranscript(item.id, content.task.roleplay.openingLine) } : undefined,
       ...(aboutYou ? { aboutYou: true } : {}),
+      ...(meta?.guest ? { guest: meta.guest } : {}),
     },
   };
 }

@@ -11,7 +11,7 @@ import { generateToken, hashToken } from "@/lib/hire/tokens";
 import { appUrl } from "@/lib/hire/invitations";
 import { audit } from "@/lib/audit";
 import { trackByKey } from "@/lib/grow/tracks";
-import { GOALS, WORK_KINDS, YEAR_BUCKETS, finishCheck, recordAnswer, saveQuickStart, type YearBucket } from "@/lib/grow/quick";
+import { GOALS, WORK_KINDS, YEAR_BUCKETS, closeExperiment, finishCheck, recordCase, saveQuickStart, startExperiment, type YearBucket } from "@/lib/grow/quick";
 import type { RoleKey } from "@/lib/learn/types";
 
 function localeOf(v: { user: { locale: string } }): "en" | "ar" {
@@ -58,20 +58,37 @@ export async function saveStartAction(input: z.input<typeof startSchema>) {
   return { ok: true as const };
 }
 
-const answerSchema = z.object({ id: z.string().min(3).max(80), choice: z.number().int().min(0).max(5), source: z.enum(["check", "daily"]) });
+const caseSchema = z.object({ id: z.string().min(3).max(80), ratings: z.array(z.number().int().min(1).max(4)).min(3).max(6), source: z.enum(["check", "daily"]) });
 
-/** One answer to a short situation. Whether it was right is decided on the server. */
-export async function recordAnswerAction(input: z.input<typeof answerSchema>) {
+/** Someone's ratings for a case. How close they were is decided on the server. */
+export async function recordCaseAction(input: z.input<typeof caseSchema>) {
   const viewer = await requireViewer();
-  const p = answerSchema.safeParse(input);
+  const p = caseSchema.safeParse(input);
   if (!p.success) return { ok: false as const };
-  const r = await recordAnswer(viewer.user.id, p.data.id, p.data.choice, p.data.source);
+  const r = await recordCase(viewer.user.id, p.data.id, p.data.ratings, p.data.source);
   if (!r) return { ok: false as const };
-  // No revalidation: refreshing the page mid-run would swap the card before the person reads why.
+  // No revalidation: refreshing the page would swap the case before the person reads why.
   return { ok: true as const, ...r };
 }
 
-/** Finish the quick check and save a level per area. */
+/** Take on the one thing to try at work from a case. */
+export async function startExperimentAction(caseId: string) {
+  const viewer = await requireViewer();
+  const ok = await startExperiment(viewer.user.id, z.string().max(80).parse(caseId));
+  return { ok };
+}
+
+/** Tried it (with what happened, if they want to say) or let it go. */
+export async function closeExperimentAction(input: { id: string; tried: boolean; note?: string }) {
+  const viewer = await requireViewer();
+  const p = z.object({ id: z.string().max(40), tried: z.boolean(), note: z.string().max(1000).optional() }).safeParse(input);
+  if (!p.success) return { ok: false };
+  const ok = await closeExperiment(viewer.user.id, p.data.id, p.data.tried, p.data.note ?? "");
+  revalidatePath("/app/grow");
+  return { ok };
+}
+
+/** Finish the starting check and save a level per area. */
 export async function finishCheckAction(startedAt: string) {
   const viewer = await requireViewer();
   const at = new Date(startedAt);

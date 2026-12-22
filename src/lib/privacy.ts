@@ -9,18 +9,19 @@ export async function exportUserData(userId: string) {
     where: { subjectUserId: userId },
     include: { responses: { select: { stage: true, content: true, submittedAt: true, itemId: true } }, report: { select: { kind: true, content: true, createdAt: true } }, items: { select: { id: true, content: true, chapter: true } } },
   });
-  const [practice, coach, growProfile, growAnswers, plans, consents, memberships, teamMemberships] = await Promise.all([
+  const [practice, coach, growProfile, growAnswers, growExperiments, plans, consents, memberships, teamMemberships] = await Promise.all([
     systemDb.practiceSession.findMany({ where: { userId } }),
     systemDb.coachMessage.findMany({ where: { userId } }),
     systemDb.growProfile.findUnique({ where: { userId } }),
     systemDb.growAnswer.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+    systemDb.growExperiment.findMany({ where: { userId }, orderBy: { startedAt: "asc" } }),
     systemDb.developmentPlan.findMany({ where: { userId } }),
     systemDb.consent.findMany({ where: { userId } }),
     systemDb.membership.findMany({ where: { userId }, select: { organizationId: true, roles: true } }),
     systemDb.teamMember.findMany({ where: { userId }, select: { teamId: true, status: true, shareRawAnswers: true } }),
   ]);
   await audit({ actorUserId: userId, action: "privacy.data_exported", targetType: "user", targetId: userId });
-  return { exportedAt: new Date().toISOString(), user, sessions, practice, coach, growProfile, growAnswers, plans, consents, memberships, teamMemberships };
+  return { exportedAt: new Date().toISOString(), user, sessions, practice, coach, growProfile, growAnswers, growExperiments, plans, consents, memberships, teamMemberships };
 }
 
 /**
@@ -41,6 +42,7 @@ export async function deleteUserData(userId: string) {
     await tx.coachMessage.deleteMany({ where: { userId } });
     await tx.growProfile.deleteMany({ where: { userId } });
     await tx.growAnswer.deleteMany({ where: { userId } });
+    await tx.growExperiment.deleteMany({ where: { userId } });
     await tx.teamMember.updateMany({ where: { userId }, data: { status: "REMOVED", userId: null, sessionId: null } });
     await tx.user.delete({ where: { id: userId } });
   });

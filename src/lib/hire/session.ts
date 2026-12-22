@@ -21,7 +21,7 @@ import { roleplayActor, type ActorOutput } from "@/lib/ai/prompts/roleplay-actor
 import { offlineActor } from "@/lib/ai/offline/actor";
 import { getProvider, runAgent } from "@/lib/ai/run";
 import { invitationForToken } from "./invitations";
-import { buildWorld } from "./world";
+import { buildWorld, worldIdOf } from "./world";
 import { prepareItem, prepareFromBank, usedBankIds, type ItemMeta, type PrepareContext, type PreparedItem } from "./items";
 import { loadRoleProfileForSession, latestModel, saveModel } from "./model-store";
 import { roleProfileFor, templateAnalysis, technicalSkills, type TemplateRow } from "./templates";
@@ -110,6 +110,7 @@ export async function startSession(
       industryKeywords: analysis?.industryKeywords ?? [],
       roleTitle: analysis?.roleTitle ?? template.title,
       roleSummary: analysis?.summary ?? "",
+      roleFamily: analysis?.roleFamily,
       roleLanguage: analysis?.language ?? "en",
       locale: opts.locale,
       ctx: { organizationId: inv.organizationId, sessionId: session.id },
@@ -141,14 +142,14 @@ export async function startSession(
   return session;
 }
 
-async function loadWorld(sessionId: string): Promise<{ world: World; decisions: string[] }> {
+async function loadWorld(sessionId: string): Promise<{ world: World; source: string; decisions: string[] }> {
   const w = await systemDb.scenarioWorld.findUniqueOrThrow({ where: { sessionId } });
-  return { world: worldSchema.parse(w.summary), decisions: ((w.hooks as { decisions?: string[] }).decisions ?? []).slice(-12) };
+  return { world: worldSchema.parse(w.summary), source: w.promptVersion, decisions: ((w.hooks as { decisions?: string[] }).decisions ?? []).slice(-12) };
 }
 
 async function prepareContext(sessionId: string): Promise<PrepareContext> {
   const { session, template, locale } = await loadRoleProfileForSession(sessionId);
-  const { world, decisions } = await loadWorld(sessionId);
+  const { world, source, decisions } = await loadWorld(sessionId);
   const items = await systemDb.item.findMany({ where: { sessionId }, select: { promptVersion: true } });
   // Items retired in platform review are never selected again.
   const retired = await systemDb.bankItemReview.findMany({ where: { status: "retired" }, select: { itemKey: true } });
@@ -159,10 +160,12 @@ async function prepareContext(sessionId: string): Promise<PrepareContext> {
   // Grow: the person's own context (goal's role family, CV, experience) instead of a job description.
   const grow = session.mode === "GROW" && session.subjectUserId ? await getGrowProfile(session.subjectUserId) : null;
   const gctx = grow ? growContext(grow, locale) : null;
+  const roleFamily = analysis?.roleFamily ?? grow?.targetFamily ?? null;
   return {
     world,
+    worldId: worldIdOf(source, `${world.industry} ${world.premise}`, roleFamily),
     locale,
-    roleFamily: analysis?.roleFamily ?? grow?.targetFamily ?? null,
+    roleFamily,
     roleSummary: analysis ? `${analysis.roleTitle}: ${analysis.summary}` : (gctx?.summary ?? ""),
     chapter: { number: chapterNo, title: ch.title, summary: ch.summary },
     history: decisions,
@@ -449,7 +452,7 @@ export async function roleplayTurn(sessionId: string, input: { itemId: string; c
     softensWhen: brief.softensWhen,
     hardensWhen: brief.hardensWhen,
     resolution: brief.resolution,
-    companyName: world.companyName,
+    companyName: (item.meta as unknown as ItemMeta | null)?.guest?.company ?? world.companyName,
     candidateRole: world.yourRole,
     maxTurns: rp.maxTurns,
     conversation,

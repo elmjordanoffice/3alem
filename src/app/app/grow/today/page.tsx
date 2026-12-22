@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireViewer } from "@/lib/auth/session";
-import { growState } from "@/lib/grow/quick";
-import { DAILY_COUNT, dailySet, situationFor, todayProgress } from "@/lib/grow/situations";
+import { experiments, growState } from "@/lib/grow/quick";
+import { caseView, rankCases, todaysCase } from "@/lib/grow/cases";
+import { caseOf } from "@/lib/learn/cases";
 import { LEVEL_NAMES } from "@/lib/framework/data";
 import { PageContainer } from "@/components/app/page-header";
-import { DailyRunner } from "@/components/grow/daily-runner";
+import { CaseRunner } from "@/components/grow/case-runner";
 import { areaNamesFor, growLocale } from "../names";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,24 +15,31 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle") };
 }
 
-export default async function GrowToday({ searchParams }: { searchParams: Promise<{ more?: string }> }) {
+export default async function GrowToday({ searchParams }: { searchParams: Promise<{ case?: string }> }) {
   const viewer = await requireViewer();
-  const state = await growState(viewer.user.id);
-  if (!state || !state.profile.focus.length) redirect("/app/grow/start");
-  const { more } = await searchParams;
-  const locale = await growLocale();
-  const now = new Date();
   const userId = viewer.user.id;
-  const base = { userId, now, areas: state.profile.focus, levels: state.levels, history: state.answers };
-  const set = dailySet(base);
-  const progress = todayProgress(set, state.answers, now);
-  // "Three more" after the day's set: fresh items, nothing already answered today.
-  const bonus = Boolean(more) && progress.done;
-  const picks = bonus ? dailySet({ ...base, round: Math.max(1, Math.floor(progress.answeredToday / DAILY_COUNT)) }) : progress.remaining;
-  const items = picks.map((p) => ({ s: situationFor(p.id, userId)!, kind: p.kind })).filter((x) => x.s);
+  const [state, tries] = await Promise.all([growState(userId), experiments(userId)]);
+  if (!state || !state.profile.focus.length) redirect("/app/grow/start");
+  const { case: asked } = await searchParams;
+  const locale = await growLocale();
+  const input = { userId, now: new Date(), areas: state.profile.focus, history: state.answers };
+  const today = todaysCase(input);
+  const id = asked && caseOf(asked) ? asked : today.done ? today.another : today.id;
+  // What to offer next: the best case that isn't this one and wasn't done today.
+  const done = new Set(state.answers.filter((a) => a.createdAt.toDateString() === input.now.toDateString()).map((a) => a.itemId));
+  const another = rankCases(input).find((c) => c.id !== id && !done.has(c.id)) ?? rankCases(input).find((c) => c.id !== id)!;
+  const open = tries.find((x) => x.status === "OPEN");
   return (
     <PageContainer className="max-w-3xl pb-16">
-      <DailyRunner key={items.map((i) => i.s.id).join()} items={items} locale={locale} areaNames={await areaNamesFor()} levelNames={Object.fromEntries(LEVEL_NAMES.map((l) => [l.level, l.name[locale]]))} bonus={bonus} />
+      <CaseRunner
+        key={id}
+        c={caseView(id, userId)!}
+        locale={locale}
+        areaNames={await areaNamesFor()}
+        levelNames={Object.fromEntries(LEVEL_NAMES.map((l) => [l.level, l.name[locale]]))}
+        openExperiment={open ? { caseId: open.caseId, title: caseOf(open.caseId)?.title[locale] ?? "" } : null}
+        another={another.id}
+      />
     </PageContainer>
   );
 }

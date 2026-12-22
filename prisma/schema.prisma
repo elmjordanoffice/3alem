@@ -41,6 +41,7 @@ model User {
   developmentPlans   DevelopmentPlan[]
   practiceSessions   PracticeSession[]
   growAnswers        GrowAnswer[]
+  growExperiments    GrowExperiment[]
   trackEnrollments   TrackEnrollment[]
   teamMemberships    TeamMember[]
   consents           Consent[]
@@ -819,26 +820,49 @@ model GrowProfile {
   @@map("grow_profile")
 }
 
-/// One answer to a short practice situation (the quick check or daily practice). Private to the person.
+/// One answered item in My growth: a deep case (since D-085), or a short situation before that. Private to the person.
 model GrowAnswer {
   id        String   @id @default(cuid())
   userId    String
-  /// The situation's id: a sub-skill key for level 2, or `${skill}@3` / `${skill}@4` (src/lib/learn/skills).
+  /// `case:<slug>` (src/lib/learn/cases). Older rows: a sub-skill key, or `${skill}@3` / `${skill}@4`.
   itemId    String
   skillKey  String
   /// Domain key of the skill, for per-area levels.
   areaKey   String
   level     Int
-  /// The option chosen, by its position in the content.
-  choice    Int
+  /// Short situations only: the option chosen, by its position in the content.
+  choice    Int?
+  /// Deep cases only: the rating (1–4) given to each response, in content order.
+  ratings   Int[]    @default([])
+  /// Deep cases only: how close those ratings were to ours, 0 to 1.
+  score     Float?
+  /// Right (short situations), or close enough to ours (deep cases).
   correct   Boolean
-  /// "check" (the quick level check) or "daily" (today's practice).
+  /// "check" (the starting check) or "daily" (practice).
   source    String
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@map("grow_answer")
+}
+
+/// The one thing from a case someone chose to try at work, and what happened. Private to the person.
+model GrowExperiment {
+  id        String    @id @default(cuid())
+  userId    String
+  /// `case:<slug>` the experiment came from.
+  caseId    String
+  /// "OPEN", "DONE" or "DROPPED".
+  status    String    @default("OPEN")
+  /// What happened, in the person's own words.
+  note      String?
+  startedAt DateTime  @default(now())
+  closedAt  DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+  @@map("grow_experiment")
 }
 
 /// Conversation with the Grow coach. Private to the person.

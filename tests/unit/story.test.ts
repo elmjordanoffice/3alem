@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockFor, dayOf, noteFor } from "@/lib/hire/story";
+import { clockFor, dayOf, noteFor, withOwnTime } from "@/lib/hire/story";
 
 const cast = [{ name: "Leila Haddad", role: "Head of Operations" }, { name: "Tomás Rivera", role: "Coordinator" }];
 
@@ -20,10 +20,24 @@ describe("the week, alive", () => {
     expect(clockFor("Day 1", 0, 20, "TWIST").minutes).toBeLessThanOrEqual(17 * 60 + 40);
   });
 
+  it("follows the time a case states for itself", () => {
+    const clock = { day: 4, minutes: 645 };
+    expect(withOwnTime(clock, "You lead a team. It is 08:40 on Tuesday. At 08:55 you leave.", "en", "MAIN")).toEqual({ day: 2, minutes: 520 });
+    expect(withOwnTime(clock, "It is 13:30. The supplier called.", "en", "PROBE")).toEqual({ day: 4, minutes: 825 });
+    expect(withOwnTime(clock, "A data error. It is Monday morning.", "en", "MAIN")).toEqual({ day: 1, minutes: 645 });
+    expect(withOwnTime(clock, "تدير فريقًا. الساعة الآن 08:40 من يوم الثلاثاء.", "ar", "MAIN")).toEqual({ day: 3, minutes: 520 });
+    expect(withOwnTime(clock, "الساعة الآن 13:30. اتصل المورّد.", "ar", "MAIN")).toEqual({ day: 4, minutes: 810 });
+    expect(withOwnTime(clock, "خطأ في البيانات. نحن صباح الاثنين، والمطلوب", "ar", "MAIN")).toEqual({ day: 2, minutes: 645 });
+    // A deadline is not the time now.
+    expect(withOwnTime(clock, "The warehouse misses the 17:00 cut-off.", "en", "MAIN")).toEqual(clock);
+    expect(withOwnTime(clock, "على الفريق تقديم مناقصة قبل الساعة 12:00 يوم الخميس.", "ar", "MAIN")).toEqual(clock);
+  });
+
   it("sends a neutral note from someone the previous scene involved", () => {
-    const n = noteFor({ title: "The afternoon queue", scenario: "Leila Haddad wants your recommendation." }, cast, "en", 600)!;
+    const n = noteFor({ title: "The afternoon queue", scenario: "Leila Haddad wants your recommendation.", next: "The drive belt" }, cast, "en", 600)!;
     expect(n.from.name).toBe("Leila Haddad");
     expect(n.text).toContain("“The afternoon queue”");
+    expect(n.text).toContain("“The drive belt”");
     expect(n.minutes).toBeLessThan(600);
     expect(noteFor(null, cast, "en", 600)).toBeNull();
   });
@@ -31,8 +45,9 @@ describe("the week, alive", () => {
   it("never evaluates, in either language", () => {
     for (let i = 0; i < 40; i++) {
       for (const locale of ["en", "ar"] as const) {
-        const n = noteFor({ title: `Scene ${i}`, scenario: "" }, cast, locale, 700)!;
+        const n = noteFor({ title: `Scene ${i}`, scenario: "", next: "“Six weeks”" }, cast, locale, 700)!;
         expect(n.text).not.toMatch(/great|good|excellent|well done|wrong|mistake|ممتاز|رائع|جيد|خطأ/i);
+        expect(n.text).not.toMatch(/““|««/);
       }
     }
   });

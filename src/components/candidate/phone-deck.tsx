@@ -139,13 +139,13 @@ export function PhoneDeck({
         className={cn("deck animate-deck-in relative flex-1 overflow-y-auto overscroll-contain outline-none", typing ? "snap-none" : "snap-y snap-mandatory")}
       >
         <Slide index={0} tone="ink" nudge={hint}>
-          <CoverCard title={content.title} scenario={content.scenario} eyebrow={item.aboutYou ? ti("aboutYou") : moment ? `${chapter} · ${moment.long} ${moment.time}` : chapter} materials={content.materials} cast={v.world.cast} note={v.story?.note ?? null} />
+          <CoverCard title={content.title} scenario={content.scenario} eyebrow={item.aboutYou ? ti("aboutYou") : item.guest ? ti("guest", { company: item.guest.company }) : moment ? `${chapter} · ${moment.long} ${moment.time}` : chapter} materials={content.materials} cast={item.guest?.cast ?? v.world.cast} note={v.story?.note ?? null} />
           <NextHint onClick={() => go(1)} label={content.materials.length ? t("toMaterials", { count: content.materials.length }) : t("toTask")} tone="ink" />
         </Slide>
 
         {content.materials.map((m, i) => (
           <Slide key={m.id} index={i + 1}>
-            <MaterialCard material={m} index={i + 1} total={content.materials.length} org={v.world.companyName} />
+            <MaterialCard material={m} index={i + 1} total={content.materials.length} org={item.guest?.company ?? v.world.companyName} />
             <NextHint onClick={() => go(i + 2)} label={i + 2 === taskIndex ? t("toTask") : t("next")} />
           </Slide>
         ))}

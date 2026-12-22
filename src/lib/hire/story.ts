@@ -1,13 +1,14 @@
 import { castIn, hash } from "@/lib/brand/scene-art";
+import { unquote } from "@/lib/text/quotes";
 
 /**
  * The week, alive: every scene happens at a moment (a day of the week and a
  * time that moves on as you work), and between scenes a colleague sends a
- * short note about what you just decided.
+ * short note that hands you from the last one to this one.
  *
  * Fairness: a note never evaluates. Every template says the same thing
- * whatever was chosen (noted, passed on, on to the next thing), and names
- * only the scene, never the choice, so it can't hint that an answer was good
+ * whatever was chosen (it's with the team, here is the next thing), and names
+ * only the scenes, never the choice, so it can't hint that an answer was good
  * or bad. Pure functions; candidate-state.ts feeds them.
  */
 
@@ -40,28 +41,49 @@ export function clockFor(chapterTitle: string, chapterIndex: number, sceneInChap
   return { day: dayOf(chapterTitle, chapterIndex), minutes };
 }
 
-const NOTES: Record<"en" | "ar", ((title: string) => string)[]> = {
+const DAYS: Record<"en" | "ar", string[]> = {
+  en: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  ar: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"],
+};
+const OWN_TIME = {
+  en: /\bIt is (?:(\d{1,2}):(\d{2})|(Monday|Tuesday|Wednesday|Thursday|Friday)\b)(?: on (Monday|Tuesday|Wednesday|Thursday|Friday))?/,
+  ar: /(?:^|[.؟!\s])الساعة (?:الآن )?(\d{1,2}):(\d{2})(?: من يوم (الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس))/,
+} as const;
+const OWN_TIME_AR_NOW = /(?:^|[.؟!]\s)الساعة (?:الآن )?(\d{1,2}):(\d{2})/;
+
+/** Some cases open with their own time ("It is 08:40 on Tuesday"). The story's clock then shows that, never a different one. */
+export function withOwnTime(clock: StoryClock, scenario: string, locale: "en" | "ar", stage: "MAIN" | "PROBE" | "TWIST"): StoryClock {
+  const m = scenario.match(OWN_TIME[locale]) ?? (locale === "ar" ? scenario.match(OWN_TIME_AR_NOW) : null);
+  const morning = locale === "ar" ? scenario.match(/نحن صباح (الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس)/) : null;
+  if (!m) return morning ? { ...clock, day: DAYS.ar.indexOf(morning[1]!) + 1 } : clock;
+  const weekday = locale === "en" ? (m[3] ?? m[4]) : m[3];
+  const day = weekday ? DAYS[locale].indexOf(weekday) + 1 : clock.day;
+  return { day: day || clock.day, minutes: m[1] ? Number(m[1]) * 60 + Number(m[2]) + STAGE_OFFSET[stage] : clock.minutes };
+}
+
+const NOTES: Record<"en" | "ar", ((done: string, next: string) => string)[]> = {
   en: [
-    (t) => `Thanks for the update on “${t}”. Noted, and we'll take it from here.`,
-    (t) => `Saw your call on “${t}”. I'll pass it on to the team.`,
-    (t) => `Got it on “${t}”. Let's see how it plays out.`,
-    (t) => `Logged your decision on “${t}”. On to the next thing.`,
+    (t, n) => `Thanks, I have what I need on “${t}”. “${n}” has just come in. Can you take it now?`,
+    (t, n) => `I've shared your answer on “${t}” with the others. Next on your desk: “${n}”.`,
+    (t, n) => `“${t}” is with the team now. Could you look at “${n}” before anything else?`,
+    (t, n) => `I'll follow up on “${t}” from here. People are waiting for you on “${n}”.`,
   ],
   ar: [
-    (t) => `شكرًا على التحديث بشأن «${t}». سجّلنا ذلك، وسنكمل من هنا.`,
-    (t) => `اطّلعت على قرارك بشأن «${t}». سأبلغ الفريق.`,
-    (t) => `وصلني قرارك بشأن «${t}». لنرَ كيف ستسير الأمور.`,
-    (t) => `سجّلت قرارك بشأن «${t}». ننتقل إلى ما بعده.`,
+    (t, n) => `شكرًا، لديّ الآن ما أحتاج إليه بشأن «${t}». وصلنا للتو موضوع «${n}»، فهل يمكنك تولّيه الآن؟`,
+    (t, n) => `أطلعت الآخرين على ردك بشأن «${t}». التالي على مكتبك: «${n}».`,
+    (t, n) => `موضوع «${t}» لدى الفريق الآن. هل يمكنك النظر في «${n}» قبل أي شيء آخر؟`,
+    (t, n) => `سأتابع موضوع «${t}» من هنا. وهناك من ينتظرك بشأن «${n}».`,
   ],
 };
 
 /**
- * A note from a colleague about the previous scene: from someone that scene
+ * A note from a colleague about the previous scene (pass colleagues only: a
+ * client doesn't hand out your work): from someone that scene
  * involved (or, failing that, someone from the cast), a few minutes before
  * this scene begins.
  */
 export function noteFor(
-  previous: { title: string; scenario: string } | null,
+  previous: { title: string; scenario: string; next: string } | null,
   cast: { name: string; role: string }[],
   locale: "en" | "ar",
   at: number,
@@ -70,5 +92,5 @@ export function noteFor(
   const seed = hash(previous.title);
   const from = castIn(previous.scenario, cast, 1)[0] ?? cast[seed % cast.length]!;
   const templates = NOTES[locale];
-  return { from: { name: from.name, role: from.role }, text: templates[seed % templates.length]!(previous.title), minutes: Math.max(START - 20, at - 6 - (seed % 9)) };
+  return { from: { name: from.name, role: from.role }, text: templates[seed % templates.length]!(unquote(previous.title), unquote(previous.next)), minutes: Math.max(at < START ? 0 : START - 20, at - 6 - (seed % 9)) };
 }

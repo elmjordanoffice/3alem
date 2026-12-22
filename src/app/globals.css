@@ -763,12 +763,12 @@ html[data-r-motion] [data-narrow]:not([data-in]) .r-fade { opacity: 0; }
 @keyframes note-in { from { opacity: 0; transform: translateX(-18px); } }
 @keyframes note-in-rtl { from { opacity: 0; transform: translateX(18px); } }
 @keyframes note-fade { from { opacity: 0; } }
-.note-in { animation: note-in 520ms var(--ease-hero) 650ms both; }
+.note-in { animation: note-in 420ms var(--ease-hero) 80ms both; }
 [dir="rtl"] .note-in { animation-name: note-in-rtl; }
 @keyframes loading-band { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(1.25); opacity: 0.55; } }
 @keyframes loading-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
 @media (prefers-reduced-motion: reduce) {
-  .clock-tick,   .note-in { animation: note-fade 300ms linear 300ms both; }
+  .clock-tick,   .note-in { animation: note-fade 200ms linear both; }
 }
 
 /* A new card turns over once (src/components/grow/momentum.tsx). */

@@ -6,7 +6,7 @@ import { withTenant } from "@/lib/db";
 import { DOMAINS } from "@/lib/framework/data";
 import { ITEM_TYPES } from "@/lib/assessment/item-schema";
 import { TYPE_AFFINITY, dialsFor, estimateSkill, type CandidateModel } from "@/lib/engine";
-import { resolveBankItem, bankContent, fillTokens } from "@/lib/itembank/resolve";
+import { resolveBankItem, bankContent, fillTokens, stageFor } from "@/lib/itembank/resolve";
 import { curatedWorld } from "@/lib/hire/world";
 import { prepareItem } from "@/lib/hire/items";
 import { offlineScore } from "@/lib/ai/offline/scorer";
@@ -148,6 +148,7 @@ export async function startPractice(userId: string, locale: "en" | "ar", opts: {
       { ...target, purpose: "explore", estMinutes: 6, dials: dialsFor(difficulty, false), avoidTypes: [], reason: "practice" },
       {
         world,
+        worldId: ctx?.worldId ?? null,
         locale,
         roleFamily: profile?.targetFamily ?? null,
         roleSummary: ctx ? `${ctx.summary}${plan.length ? ` Roadmap focus: ${plan.join(", ")}.` : ""}` : "",
@@ -161,11 +162,12 @@ export async function startPractice(userId: string, locale: "en" | "ar", opts: {
     if (prepared) item = { content: prepared.content, hidden: prepared.hidden, type: prepared.type, difficulty: prepared.difficulty, targets: prepared.targets, source: prepared.promptVersion };
   }
   if (!item) {
-    const bank = resolveBankItem(target, { usedIds: used, roleFamily: profile?.targetFamily }) ?? resolveBankItem(target, { usedIds: new Set(), roleFamily: profile?.targetFamily });
+    const bank = resolveBankItem(target, { usedIds: used, roleFamily: profile?.targetFamily, worldId: ctx?.worldId }) ?? resolveBankItem(target, { usedIds: new Set(), roleFamily: profile?.targetFamily, worldId: ctx?.worldId });
     if (!bank) throw new Error("No practice item available");
+    const stage = stageFor(bank, world, ctx?.worldId, locale).world;
     item = {
-      content: bankContent(bank, world, locale),
-      hidden: fillTokens(bank.hidden.en, world, locale),
+      content: bankContent(bank, stage, locale),
+      hidden: fillTokens(bank.hidden.en, stage, locale),
       type: bank.type,
       difficulty: bank.difficulty,
       targets: bank.targets,

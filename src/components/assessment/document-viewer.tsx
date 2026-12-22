@@ -16,13 +16,13 @@ export function DocumentViewer({ materials, label, org }: { materials: Material[
   if (materials.length === 0) return null;
   return (
     <Tabs defaultValue={materials[0]!.id} className="flex min-w-0 flex-col">
-      <TabsList aria-label={label}>
+      <TabsList aria-label={label} className="h-auto flex-wrap rounded-[22px]">
         {materials.map((m) => {
           const Icon = ICONS[m.kind];
           return (
             <TabsTrigger key={m.id} value={m.id}>
               <Icon strokeWidth={1.75} aria-hidden />
-              <span className="max-w-40 truncate">{m.title}</span>
+              <span>{m.title}</span>
             </TabsTrigger>
           );
         })}
@@ -139,17 +139,17 @@ function TableView({ table, bare }: { table: TableMaterial; bare?: boolean }) {
   const n = useNumbers();
   const t = useTranslations("components.documents");
   const cell = (v: string | number | null | undefined) => (typeof v === "number" ? n.number(v) : (v ?? ""));
-  // In a deck card, say so when the table is wider than the card.
+  // Words wrap so most tables fit; when one is still wider than its card, say so.
   const scroller = React.useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = React.useState(false);
   React.useEffect(() => {
     const el = scroller.current;
-    if (!el || !bare) return;
+    if (!el) return;
     const check = () => setOverflows(el.scrollWidth > el.clientWidth + 4);
     const ro = new ResizeObserver(check);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [bare]);
+  }, []);
   const stick = bare ? "sticky left-0 z-[1]" : "";
   return (
     <figure className="flex flex-col gap-2">
@@ -173,7 +173,7 @@ function TableView({ table, bare }: { table: TableMaterial; bare?: boolean }) {
                 <th
                   key={c.key}
                   scope="col"
-                  className={`whitespace-nowrap border-b border-e border-border px-3 py-2 font-semibold text-text last:border-e-0 ${c.numeric ? "text-right" : "text-left"}`}
+                  className={`border-b border-e border-border px-2.5 py-2 align-bottom font-semibold leading-snug text-text last:border-e-0 ${c.numeric ? "text-right" : "text-left"}`}
                 >
                   {c.label}
                 </th>
@@ -186,10 +186,10 @@ function TableView({ table, bare }: { table: TableMaterial; bare?: boolean }) {
                 <td className={cn("border-b border-e border-border bg-surface-subtle px-2 py-2 text-center text-[11px] text-tertiary tabular", stick)} aria-hidden>
                   {ri + 2}
                 </td>
-                {table.columns.map((c) => (
+                {table.columns.map((c, ci) => (
                   <td
                     key={c.key}
-                    className={`whitespace-nowrap border-b border-e border-border px-3 py-2 text-text last:border-e-0 ${c.numeric ? "text-right tabular" : "text-left"}`}
+                    className={`border-b border-e border-border px-2.5 py-2 leading-snug text-text last:border-e-0 ${c.numeric ? "whitespace-nowrap text-right tabular" : `text-left ${ci === 0 ? "min-w-28" : "min-w-16"}`}`}
                   >
                     {cell(row[c.key])}
                   </td>

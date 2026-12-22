@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, BookOpenText, Check, ClipboardList, LineChart, Lock, MessagesSquare, Moon, Pencil, RotateCcw } from "lucide-react";
+import { ArrowRight, BookOpenText, Check, ClipboardList, Lightbulb, LineChart, Lock, MessagesSquare, Moon, Pencil, RotateCcw } from "lucide-react";
 import { requireViewer } from "@/lib/auth/session";
 import { growSessions } from "@/lib/grow/profile";
-import { growState } from "@/lib/grow/quick";
-import { dailySet, todayProgress } from "@/lib/grow/situations";
+import { experiments, growState } from "@/lib/grow/quick";
+import { FIRM_CASES, casesDone, patternIn, todaysCase } from "@/lib/grow/cases";
+import { areaOfCase, caseOf } from "@/lib/learn/cases";
 import { habitFor } from "@/lib/grow/momentum-data";
 import { myTeamCards } from "@/lib/team";
 import { LEVEL_NAMES } from "@/lib/framework/data";
@@ -15,6 +16,7 @@ import { PageContainer } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { LevelBar } from "@/components/grow/level-bar";
+import { ExperimentCard } from "@/components/grow/experiment-card";
 import { ReminderPicker } from "@/components/grow/momentum";
 import { cn } from "@/lib/utils";
 import { areaNamesFor, growLocale } from "./names";
@@ -39,10 +41,12 @@ export default async function GrowHome() {
   const locale = await growLocale();
   const areaNames = await areaNamesFor();
   const levelName = (n: number) => LEVEL_NAMES.find((l) => l.level === n)?.name[locale] ?? String(n);
-  const now = new Date();
-  const set = dailySet({ userId, now, areas: profile.focus, levels, history: answers });
-  const today = todayProgress(set, answers, now);
-  const [habit, sessions, teamMemberships] = await Promise.all([habitFor(userId, locale), growSessions(userId), myTeamCards(userId)]);
+  const today = todaysCase({ userId, now: new Date(), areas: profile.focus, history: answers });
+  const next = caseOf(today.id)!;
+  const pattern = patternIn(answers);
+  const [habit, sessions, teamMemberships, tries] = await Promise.all([habitFor(userId, locale), growSessions(userId), myTeamCards(userId), experiments(userId)]);
+  const trying = tries.find((x) => x.status === "OPEN");
+  const tryingCase = trying ? caseOf(trying.caseId) : undefined;
   const inProgress = sessions.find((s) => ["STARTED", "IN_PROGRESS", "PAUSED"].includes(s.status));
   const report = sessions.find((s) => s.report?.status === "READY");
   const checkedDone = Boolean(profile.checkedAt);
@@ -111,19 +115,19 @@ export default async function GrowHome() {
               <p className="mt-3 max-w-lg text-hero-secondary">{t("today.doneBody")}</p>
               <div className="mt-7">
                 <Button asChild variant="ghost" className="rounded-full bg-white/10 text-hero-foreground hover:bg-white/15 hover:text-hero-foreground">
-                  <Link href="/app/grow/today?more=1">{t("today.more")}</Link>
+                  <Link href={`/app/grow/today?case=${encodeURIComponent(today.another)}`}>{t("today.more")}</Link>
                 </Button>
               </div>
             </>
           ) : (
             <>
               <p className="eyebrow text-hero-secondary">{t("today.eyebrow")}</p>
-              <h2 id="today-h" className="mt-2 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">{today.remaining.length < set.length ? t("today.leftTitle", { n: today.remaining.length }) : t("today.title", { n: set.length })}</h2>
-              <p className="mt-3 max-w-lg text-hero-secondary">{t("today.body", { areas: new Intl.ListFormat(locale, { type: "conjunction" }).format(profile.focus.map((a) => areaNames[a] ?? a)) })}</p>
+              <h2 id="today-h" className="mt-2 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">{next.title[locale]}</h2>
+              <p className="mt-3 max-w-lg text-hero-secondary">{t("today.body", { area: areaNames[areaOfCase(next)] ?? "" })}</p>
               <div className="mt-7">
                 <Button asChild size="lg" variant="signal" className="rounded-full">
                   <Link href="/app/grow/today">
-                    {today.remaining.length < set.length ? t("today.continue") : t("today.cta")}
+                    {t("today.cta")}
                     <ArrowRight className="rtl:rotate-180" aria-hidden />
                   </Link>
                 </Button>
@@ -132,12 +136,12 @@ export default async function GrowHome() {
           )}
         </div>
         {/* The week, kindly: a streak that never scolds, and an optional reminder. */}
-        <div className="rounded-[20px] bg-white/10 p-5">
+        <div className="min-w-0 rounded-[20px] bg-white/10 p-4">
           <p className="text-sm font-semibold">{habit.streak > 1 ? t("streak.days", { n: habit.streak }) : habit.doneToday ? t("streak.today") : t("streak.start")}</p>
           <ol className="mt-4 flex justify-between gap-1" aria-label={t("streak.week")}>
             {habit.week.map((d) => (
               <li key={d.date} className="flex flex-col items-center gap-1.5">
-                <span className={cn("grid size-8 place-items-center rounded-full", d.state === "done" ? "bg-white text-[#1c1b22]" : d.state === "today" ? "ring-2 ring-inset ring-white/70" : d.state === "rest" ? "bg-white/15" : "bg-white/5")}>
+                <span className={cn("grid size-7 place-items-center rounded-full", d.state === "done" ? "bg-white text-[#1c1b22]" : d.state === "today" ? "ring-2 ring-inset ring-white/70" : d.state === "rest" ? "bg-white/15" : "bg-white/5")}>
                   {d.state === "done" ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : d.state === "rest" ? <Moon className="size-3" aria-hidden /> : null}
                 </span>
                 <span className="text-[11px] text-hero-secondary">{fmtDay.format(new Date(d.date))}</span>
@@ -148,6 +152,18 @@ export default async function GrowHome() {
           <ReminderPicker hourUtc={profile.reminderHour ?? null} className="mt-4 text-hero-secondary" />
         </div>
       </section>
+
+      {trying && tryingCase ? <ExperimentCard id={trying.id} title={tryingCase.title[locale]} text={tryingCase.experiment[locale]} /> : null}
+
+      {/* What someone's own ratings keep showing. Quiet until there's enough to go on. */}
+      {pattern.kind === "pull" ? (
+        <section aria-labelledby="pattern-h" className="mb-12 rounded-card bg-surface p-6 shadow-card sm:p-8">
+          <p className="text-sm font-medium text-secondary">{t("pattern.eyebrow")}</p>
+          <h2 id="pattern-h" className="mt-1 text-xl font-bold tracking-[-0.015em] text-text">{t(`pattern.${pattern.lean}.title`)}</h2>
+          <p className="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-text">{t(`pattern.${pattern.lean}.body`)}</p>
+          <p className="mt-3 max-w-[65ch] text-sm text-secondary">{t("pattern.evidence", { over: pattern.over, shown: pattern.shown })}</p>
+        </section>
+      ) : null}
 
       {/* Where you stand. */}
       <section aria-labelledby="stand-h" className="mb-12">
@@ -183,6 +199,7 @@ export default async function GrowHome() {
                 </div>
                 <p className={cn("mt-3 text-lg font-bold", known ? "text-text" : "text-tertiary")}>{known ? levelName(lv) : t("stand.unknown")}</p>
                 <LevelBar level={known ? lv : 0} className="mt-2" />
+                {known && casesDone(a, answers) < FIRM_CASES ? <p className="mt-2 text-[13px] text-secondary">{t("stand.early")}</p> : null}
               </li>
             );
           })}
@@ -194,6 +211,7 @@ export default async function GrowHome() {
       <section aria-labelledby="deeper-h">
         <h2 id="deeper-h" className="text-xl font-bold tracking-[-0.015em] text-text">{t("deeper.title")}</h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          <DeeperLink href="/app/grow/ideas" icon={Lightbulb} tile="tile-blue" title={t("deeper.ideas.title")} body={t("deeper.ideas.body")} />
           <DeeperLink href="/app/grow/coach" icon={MessagesSquare} tile="tile-violet" title={t("deeper.coach.title")} body={t("deeper.coach.body")} />
           <DeeperLink href="/app/grow/practice" icon={BookOpenText} tile="tile-teal" title={t("deeper.case.title")} body={t("deeper.case.body")} />
           {inProgress ? (

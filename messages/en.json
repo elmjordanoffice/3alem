@@ -1438,8 +1438,8 @@
     },
     "grow": {
       "title": "Your own development",
-      "bodyNew": "Find your level in about three minutes, then answer three short situations a day. Private to you.",
-      "bodyActive": "Answer today’s three situations or see where you stand. Private to you.",
+      "bodyNew": "Find your starting point in about ten minutes, then do one real work case a day. Private to you.",
+      "bodyActive": "Open today’s case or see where you stand. Private to you.",
       "ctaNew": "Find my level",
       "ctaActive": "Open My growth"
     },
@@ -2222,7 +2222,8 @@
       "timeUp": "Time is up for the inbox. Submit what you have; unfinished parts won't count against you.",
       "showScenario": "Show the scenario again",
       "hideScenario": "Hide the scenario",
-      "aboutYou": "About your own work"
+      "aboutYou": "About your own work",
+      "guest": "A case from another company: {company}"
     },
     "tasks": {
       "justificationLabel": "Why this option?",
@@ -3422,9 +3423,9 @@
         "title": "Your job title",
         "goal": "What do you want from this?",
         "strengths": "What are you already good at?",
-        "strengthsHint": "Pick up to three, or skip. The quick check will confirm it.",
+        "strengthsHint": "Pick up to three, or skip. Your first cases will show how they hold up.",
         "focus": "What do you want to work on?",
-        "focusHint": "Pick one to three. Your daily practice comes from these."
+        "focusHint": "Pick one to three. Your daily case comes from these."
       },
       "optional": "(optional)",
       "titlePlaceholder": "e.g. Operations lead",
@@ -3501,95 +3502,99 @@
       "next": "Next",
       "skip": "Skip",
       "save": "Save",
-      "finish": "Find my level",
+      "finish": "Find my starting point",
       "error": "Something went wrong saving this. Please try again.",
       "private": "Everything here is private to you. No employer sees it unless you choose to share a verified profile link.",
-      "card": {
-        "best": "Best answer",
-        "yours": "Your answer",
-        "right": {
-          "0": "Good call.",
-          "1": "Spot on.",
-          "2": "Nicely judged."
-        },
-        "wrong": {
-          "0": "Not quite. Here's why.",
-          "1": "Close, but there's a better option.",
-          "2": "A tricky one. The reasons are above."
-        },
-        "idea": "The idea:",
-        "keys": "Tip: press 1, 2 or 3 to choose."
-      },
       "check": {
-        "eyebrow": "Quick check",
-        "title": "Let's find your level",
-        "body": "{n} short work situations, about two minutes. Each one adjusts to how you answered the one before.",
+        "title": "Find your starting point",
+        "body": "{n} work cases, one for each area, in about ten minutes. You rate five responses to each, then see how your judgement compares and why.",
         "point": {
-          "real": "Pick what you'd actually do, not what sounds best.",
-          "noTrick": "No trick questions, and you'll see why after each one.",
+          "real": "Rate what would really happen, not what sounds polite.",
+          "noTrick": "Several responses are reasonable. That's the point.",
           "private": "Only you see the result."
         },
         "areas": "Covering {areas}.",
         "start": "Start",
-        "skip": "Skip, just practise",
+        "skip": "Skip to today's case",
         "progress": "{n} of {total}",
-        "next": "Next",
+        "next": "Next case",
         "seeLevels": "See my levels",
         "working": "Working out where you stand…",
-        "doneEyebrow": "Your levels",
-        "doneTitle": "Here's where you stand",
+        "doneTitle": "A first look at where you stand",
         "meaning": {
-          "1": "You're starting out here. Lots of quick wins ahead.",
-          "2": "You know the basics. Practice will make them stick.",
-          "3": "You handle the usual situations well.",
-          "4": "You handle the hard ones too. We'll keep it challenging."
+          "1": "The sensible-looking responses pulled you in here. That's the most useful place to practise.",
+          "2": "You see part of it. The gap is mostly between good and good-sounding.",
+          "3": "You tell strong responses from weak ones most of the time.",
+          "4": "You weigh even the close calls well."
         },
-        "doneNote": "Your daily practice starts at these levels and moves with you: three good calls in a row and it steps up.",
+        "doneNote": "One case per area is an early estimate. It gets firmer with every case you do.",
         "saveFailed": "We couldn't save these levels. Your practice still works; try the check again later.",
-        "toToday": "Start today's practice",
+        "toToday": "Do today's case now",
         "toHome": "Go to My growth"
       },
       "today": {
-        "metaTitle": "Today's practice",
-        "eyebrow": "Today",
-        "moreEyebrow": "Three more",
-        "progress": "{n} of {total}",
-        "kind": {
-          "review": "Second look",
-          "stretch": "A step up"
-        },
-        "next": "Next",
-        "finish": "Finish",
-        "doneTitle": "That's today done",
-        "doneMoreTitle": "Three more, done",
-        "best": "Best answer on {n} of {total}",
+        "metaTitle": "Today's case",
         "levelUp": "Level up: you're now {level} in {area}.",
-        "tomorrow": "Come back tomorrow for three new ones.",
         "toHome": "Back to My growth",
-        "more": "Three more"
+        "more": "Do another case",
+        "saveFailed": "We couldn't save your ratings, so this case won't count yet. Check your connection and try it again.",
+        "try": {
+          "title": "Try it at work this week",
+          "take": "I'll try this",
+          "taken": "It's on your My growth page. Come back and tell us what happened.",
+          "replaces": "This takes the place of the one from “{title}”.",
+          "failed": "That didn't save. Try again."
+        }
+      },
+      "case": {
+        "how": "Rate every response. More than one can be good, and more than one can be bad.",
+        "rating": {
+          "1": "Makes it worse",
+          "2": "Weak",
+          "3": "Helps",
+          "4": "Strong"
+        },
+        "left": "{n, plural, one {# still to rate} other {# still to rate}}",
+        "ready": "All rated.",
+        "compare": "Compare with ours",
+        "result": {
+          "same": "We see this almost the same way",
+          "close": "Close, with a difference worth a look",
+          "apart": "We see this one differently"
+        },
+        "matched": "The same rating on {n} of {total}. The reasons are under each one.",
+        "bothSay": "You and we say: {rating}",
+        "you": "You: {rating}",
+        "ours": "Ours: {rating}",
+        "idea": "The idea behind it",
+        "common": "What most people think",
+        "better": "What holds up better",
+        "steps": "How to do it",
+        "source": {
+          "research": "From research",
+          "practice": "From practice, not an experiment"
+        },
+        "note": "Our ratings are a judgement based on this source, not a measurement. Your workplace may give you a good reason to differ."
       }
     },
     "home": {
       "hi": "Hi, {name}",
-      "sub": "Short work situations that sharpen how you think and decide. A few minutes a day.",
+      "sub": "One real work case a day, and one thing to try. About five minutes.",
       "private": "Private to you",
       "check": {
         "eyebrow": "Start here",
-        "title": "Find your level in two minutes",
-        "body": "Six quick situations. Then your daily practice is set at the right level for you.",
-        "cta": "Start the quick check",
-        "skip": "Skip, just practise"
+        "title": "Find your starting point",
+        "body": "Three work cases in about ten minutes. Rate each response, and see how your judgement compares.",
+        "cta": "Start",
+        "skip": "Skip to today's case"
       },
       "today": {
-        "eyebrow": "Today",
-        "title": "{n} situations, about two minutes",
-        "leftTitle": "{n, plural, one {One situation left} other {# situations left}}",
-        "body": "From {areas}.",
-        "cta": "Start",
-        "continue": "Continue",
+        "eyebrow": "Today's case",
+        "body": "{area}. Five responses, all of them believable. Rate each one, then compare.",
+        "cta": "Open the case",
         "doneTitle": "Done for today",
-        "doneBody": "Nice work. Come back tomorrow for three new situations.",
-        "more": "Do three more"
+        "doneBody": "A new case is waiting tomorrow. The rest of today is for trying it out.",
+        "more": "Do another case"
       },
       "streak": {
         "days": "{n} days in a row",
@@ -3606,15 +3611,16 @@
       },
       "stand": {
         "title": "Where you stand",
-        "body": "From your quick check, updated as you practise.",
-        "bodyUnchecked": "Take the quick check to see your level in each area.",
+        "body": "From how your ratings compare with ours, case by case.",
+        "bodyUnchecked": "Do a case in an area to see where you stand.",
         "retake": "Retake the check",
         "take": "Take the check",
         "edit": "Change what I work on",
         "working": "Working on",
         "strength": "Strength",
         "unknown": "Not checked yet",
-        "note": "Practice shows levels up to Advanced. Expert takes a full assessment."
+        "note": "Practice shows levels up to Advanced. Expert takes a full assessment.",
+        "early": "Early estimate"
       },
       "deeper": {
         "title": "Go deeper",
@@ -3636,8 +3642,57 @@
         "progress": {
           "title": "Your progress",
           "body": "Everything you've practised, over time."
+        },
+        "ideas": {
+          "title": "Your ideas",
+          "body": "Every idea you've met, with what happened when you tried it."
+        }
+      },
+      "experiment": {
+        "title": "You're trying this at work",
+        "from": "From “{title}”",
+        "tried": "I tried it",
+        "drop": "Let it go",
+        "what": "What happened?",
+        "whatHint": "A line is enough: what you did, and what surprised you. Optional.",
+        "save": "Save",
+        "back": "Not yet",
+        "failed": "That didn't save. Try again."
+      },
+      "pattern": {
+        "eyebrow": "What your ratings keep showing",
+        "evidence": "In {over} of the {shown} times we showed you a response like this, you rated it higher than we did. It's a pattern in your ratings so far, not a verdict on you.",
+        "takeover": {
+          "title": "You're drawn to stepping in",
+          "body": "Responses where you do the work yourself look better to you than they turn out. The day gets saved and the other person learns less. Next time, ask what they'd do before you touch it."
+        },
+        "smooth": {
+          "title": "You're drawn to keeping things comfortable",
+          "body": "Gentle, indirect responses look better to you than they turn out. They spare the moment and leave the problem in place. Next time, say the plain version first and be kind in how you listen."
+        },
+        "rush": {
+          "title": "You're drawn to moving fast",
+          "body": "Quick, decisive responses look better to you than they turn out. The first clear signal is often the misleading one. Next time, name one thing that would prove you wrong and check it."
+        },
+        "stall": {
+          "title": "You're drawn to waiting for more",
+          "body": "Asking for more time or more data looks better to you than it turns out. More of the same information rarely changes the answer. Next time, ask what you'd do differently if you had it."
+        },
+        "push": {
+          "title": "You're drawn to pressing harder",
+          "body": "Targets, rules and pressure look better to you than they turn out. People find a way to meet them that misses the point. Next time, ask what's making the right thing hard to do."
         }
       }
+    },
+    "ideas": {
+      "title": "Your ideas",
+      "description": "One from each case you've done. Try to say it from memory before you open it: that's what makes it stick.",
+      "recall": "What was the idea? Say it to yourself, then open.",
+      "tried": "What happened when you tried it",
+      "again": "Do this case again",
+      "emptyTitle": "No ideas yet",
+      "emptyBody": "Each case you do leaves one idea here, with where it comes from and how to use it.",
+      "emptyCta": "Open today's case"
     }
   },
   "team": {
@@ -4833,12 +4888,12 @@
       "note": "The link expires on {date}."
     },
     "rep": {
-      "subject": "Your 2-minute rep is ready",
-      "preheader": "One quick decision on {skill}.",
+      "subject": "Today's case is ready",
+      "preheader": "{skill}. About five minutes.",
       "heading": "Ready when you are, {name}",
-      "p1": "Today's rep is one quick decision on {skill}, set in your kind of work. It takes about two minutes.",
+      "p1": "Today's case is “{skill}”. Rate five responses, then see how your judgement compares. It takes about five minutes.",
       "p2": "{streak}",
-      "cta": "Do today's rep",
+      "cta": "Open today's case",
       "note": "You asked for this reminder. Turn it off any time from your Grow page."
     },
     "repStreak": {
