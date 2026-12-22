@@ -28,6 +28,8 @@ export const startSchema = z.object({
   humanReview: z.boolean().default(false),
   /** The candidate's CV as text (optional). The first questions are then about their own work (D-084). */
   cvText: z.string().max(60_000).optional(),
+  /** Keep the CV that came with the invitation. Sent only by a start screen that showed it (D-093). */
+  useInvitedCv: z.boolean().default(false),
 });
 
 export const submitSchema = z.object({
@@ -53,7 +55,7 @@ export const candidate = {
 
   async start(token: string, input: unknown): Promise<CandidateView> {
     const p = startSchema.parse(input);
-    await startSession(token, { locale: p.locale, accommodations: { extraTime: p.extraTime, untimed: p.untimed, largerText: p.largerText }, consent: p.consent, humanReview: p.humanReview, cvText: p.cvText });
+    await startSession(token, { locale: p.locale, accommodations: { extraTime: p.extraTime, untimed: p.untimed, largerText: p.largerText }, consent: p.consent, humanReview: p.humanReview, cvText: p.cvText, useInvitedCv: p.useInvitedCv });
     return candidateView(token);
   },
 

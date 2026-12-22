@@ -152,6 +152,7 @@ export async function buildReport(sessionId: string): Promise<void> {
   const stretch = ladder ? { result: ladder.result, quote: best ? { title: caseById(best.caseId)?.title[locale] ?? "", text: best.answer.why.trim() } : null } : null;
 
   const claims = kind === "HIRE" ? await finaliseClaims(sessionId, model, catalog) : [];
+  const invitedCv = session.invitationId ? await systemDb.invitation.findUnique({ where: { id: session.invitationId }, select: { cvAddedAt: true } }) : null;
 
   const content: ReportContent = {
     version: "report.v1",
@@ -188,6 +189,7 @@ export async function buildReport(sessionId: string): Promise<void> {
       doubleScoredItems: doubleScored,
     },
     ...(claims.length ? { claims } : {}),
+    ...(kind === "HIRE" ? { cv: { source: (session.cvSource ?? null) as "candidate" | "employer" | null, offered: Boolean(invitedCv?.cvAddedAt) } } : {}),
   };
 
   await systemDb.report.upsert({

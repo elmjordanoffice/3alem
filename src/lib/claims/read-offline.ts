@@ -118,13 +118,15 @@ export function readClaimsOffline(cv: string, opts: ReadOptions): Claim[] {
     const start = lineStart + rawLine.indexOf(body);
     const base = { quote: body, start, end: start + body.length };
     const words = body.split(/\s+/).length;
+    // Word tests ignore Arabic marks ("خفّضتُ" is "خفضت"); quotes keep them.
+    const plain = body.replace(/[\u064B-\u0652\u0640]/g, "");
 
     // A job line: a title or employer with dates. It sets recency for the lines under it.
     const range = body.match(YEAR_RANGE);
-    if (range && words <= 16 && !OUTCOME_VERB.test(body.replace(range[0], ""))) {
+    if (range && words <= 16 && !OUTCOME_VERB.test(plain.replace(range[0], ""))) {
       const present = PRESENT.test(range[2]!);
       recency = recencyOf(present ? null : Number(range[2]), present, now);
-      seniorJob = SENIOR_TITLE.test(body);
+      seniorJob = SENIOR_TITLE.test(plain);
       push({ ...base, kind: "employment", band: "FACT", topic: topicOf(body.replace(range[0], "")), skills: [], roleInClaim: "unclear", metrics: [], teamSize: null, timeframe: range[0], specificity: 1, evidenceStrength: 1, claimedLevel: null, recency });
       continue;
     }
@@ -132,8 +134,8 @@ export function readClaimsOffline(cv: string, opts: ReadOptions): Claim[] {
     // "Skills: …" is a skills list wherever it sits, even under Education.
     const label = body.match(/^(?:(?:core |key |technical )?skills|tools|المهارات|الأدوات)\s*[:：]\s*/i);
 
-    if (!label && (section === "education" || section === "certifications" || ((DEGREE.test(body) || CERT.test(body)) && words <= 14 && !OUTCOME_VERB.test(body)))) {
-      if (DEGREE.test(body) || CERT.test(body) || section === "certifications") {
+    if (!label && (section === "education" || section === "certifications" || ((DEGREE.test(plain) || CERT.test(plain)) && words <= 14 && !OUTCOME_VERB.test(plain)))) {
+      if (DEGREE.test(plain) || CERT.test(plain) || section === "certifications") {
         const tf = body.match(YEAR)?.[0] ?? null;
         push({ ...base, kind: "credential", band: "FACT", topic: topicOf(body), skills: skillsInText(body, opts.roleSkills), roleInClaim: "unclear", metrics: [], teamSize: null, timeframe: tf, specificity: 1, evidenceStrength: 1, claimedLevel: null, recency: "unknown" });
       }
@@ -156,26 +158,26 @@ export function readClaimsOffline(cv: string, opts: ReadOptions): Claim[] {
 
     // "Ten years of experience in…" is about history: a record can check it.
     const yearsOf = body.match(YEARS_OF);
-    if (yearsOf && /experience|خبرة/i.test(body) && words <= 25) {
+    if (yearsOf && /experience|خبرة/i.test(plain) && words <= 25) {
       push({ ...base, kind: "employment", band: "FACT", topic: topicOf(body), skills: skillsInText(body, opts.roleSkills), roleInClaim: "unclear", metrics: [], teamSize: null, timeframe: yearsOf[0], specificity: 1, evidenceStrength: 1, claimedLevel: null, recency: "unknown" });
       continue;
     }
 
     if (words < 4) continue;
     const metrics = metricsIn(body).map((m) => ({ value: m.value, unit: m.unit, currency: m.currency, raw: m.raw }));
-    const team = teamSizeIn(body);
+    const team = teamSizeIn(plain);
     const timeframe = timeframeIn(body);
-    const role = roleIn(body).role;
+    const role = roleIn(plain).role;
     const skills = skillsInText(body, opts.roleSkills);
     const quantified = metrics.some((m) => m.unit === "percent" || m.unit === "currency" || m.unit === "time" || (m.unit === "count" && m.value >= 3));
     let band: ClaimBand;
     let kind: ClaimKind = section === "projects" ? "project" : "duty";
     let strength: Claim["evidenceStrength"];
-    if (quantified && OUTCOME_VERB.test(body)) {
+    if (quantified && OUTCOME_VERB.test(plain)) {
       band = "OUTCOME";
       kind = section === "projects" ? "project" : "achievement";
       strength = 3;
-    } else if (team !== null || SCOPE_WORDS.test(body) || metrics.some((m) => m.unit === "currency")) {
+    } else if (team !== null || SCOPE_WORDS.test(plain) || metrics.some((m) => m.unit === "currency")) {
       band = "SCOPE";
       strength = 2;
     } else {

@@ -38,6 +38,8 @@ export type CandidateView =
       candidateName: string | null;
       allowed: { extraTime: boolean; untimed: boolean; largerText: boolean };
       defaultLocale: "en" | "ar";
+      /** The CV the organisation added, exactly as it will be read: personal details already removed (D-093). */
+      invitedCv?: { text: string };
     }
   | { view: "briefing"; branding: Branding; world: PublicWorld; minutes: number; roleTitle: string; /** "Your work in your words" questions asked before the story (D-084). */ cvQuestions?: number }
   | { view: "preparing"; branding: Branding }
@@ -117,6 +119,7 @@ export async function candidateView(token: string): Promise<CandidateView> {
       candidateName: inv.name,
       allowed: { extraTime: acc.extraTimeAllowed, untimed: acc.untimedAllowed, largerText: acc.largerTextAllowed },
       defaultLocale: template.language === "ar" ? "ar" : "en",
+      ...(inv.cvText ? { invitedCv: { text: inv.cvText } } : {}),
     };
   }
 

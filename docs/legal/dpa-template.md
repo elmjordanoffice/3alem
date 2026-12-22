@@ -108,7 +108,7 @@ Signed for **[Customer legal name]**: ______________________ Name, title, date
 | **Nature of processing** | Collection, storage, structuring, analysis (including scoring by AI models against written rubrics, with quotes from the person's own answers as evidence), report generation, transmission to people the Customer authorises (including through share links and webhooks it configures), and deletion. Aalim does not make decisions about people; the Customer does. |
 | **Purpose** | To let the Customer assess candidates' and team members' skills from realistic work scenarios, review evidence, record interview scorecards and decisions, develop teams, and monitor fairness in aggregate. |
 | **Data subjects** | Candidates the Customer invites; team members the Customer invites to Team mode; the Customer's own users (recruiters, hiring managers, team managers, admins) as far as their data is part of Customer records. |
-| **Categories of personal data** | Name and email; role invited for; language and accommodation choices (extra time, untimed mode, larger text); consent records; answers (written replies, choices, rankings, conversation turns) and time per answer; integrity context (paste events and their length, leaving the page, writing-style changes), which never lowers a score; scores, quoted evidence and reports; human-review requests and reviewer adjustments with reasons; interview scorecards, hiring decisions and reasons; optional later performance ratings; for team members, consent and answer-sharing choices; optional feedback on the experience. |
+| **Categories of personal data** | Name and email; role invited for; language and accommodation choices (extra time, untimed mode, larger text); consent records; CV text, if the candidate or the Customer adds a CV, with the name, contact details and personal details removed before storage (the file itself is not kept); answers (written replies, choices, rankings, conversation turns) and time per answer; integrity context (paste events and their length, leaving the page, writing-style changes), which never lowers a score; scores, quoted evidence and reports; human-review requests and reviewer adjustments with reasons; interview scorecards, hiring decisions and reasons; optional later performance ratings; for team members, consent and answer-sharing choices; optional feedback on the experience. |
 | **Special categories** | Optional, voluntary equal-opportunity answers (gender, age band, disability, first language). Every question can be skipped. They are stored separately, cannot be read by the application or by the Customer's users, are never shown to reviewers or sent to the AI provider, and are used only in aggregate fairness reports in which groups of fewer than five people are suppressed. |
 | **Not processed** | Audio or video recordings, facial or voice analysis, payment card numbers. |
 | **Retention** | As set by the Customer (default 12 months for Hire assessments), then deleted automatically; see section 9. |
@@ -146,6 +146,7 @@ These are the measures implemented in Aalim at the date of this DPA.
 
 **Data minimisation and lifecycle**
 - The AI scorer receives only the scenario, its rubric and the answer: no names or other answers.
+- A CV is stored and sent to the AI provider only after the name, contact details and personal details are removed; the uploaded file is not kept.
 - Configurable retention with a nightly deletion sweep; per-candidate deletion by organisation admins; account export and deletion for individuals.
 
 **Organisational measures**
@@ -158,7 +159,7 @@ These are the measures implemented in Aalim at the date of this DPA.
 | [HOSTING_PROVIDER] | Application hosting | All Customer Personal Data, application logs | [HOSTING_REGION] |
 | [DATABASE_PROVIDER] | Managed PostgreSQL database | All Customer Personal Data | [HOSTING_REGION] |
 | [EMAIL_PROVIDER] | Email delivery (SMTP) | Recipient email addresses and message content (invitations, reports, notifications) | [Location] |
-| Anthropic | AI models | The text each task needs: job descriptions, scenarios, rubrics and answers to score, report inputs | [Location, e.g. United States] |
+| Anthropic | AI models | The text each task needs: job descriptions, CV text with identity details removed, scenarios, rubrics and answers to score, report inputs | [Location, e.g. United States] |
 | Stripe | Payment processing | Billing contact and payment details. Aalim is the controller of billing data (section 2.2), so Stripe is listed for completeness; Aalim does not store card numbers | [Location] |
 | [Sentry, if `SENTRY_DSN` is set] | Error monitoring | Error messages and stack traces, with no cookies, tokens or request headers | [Location] |
 

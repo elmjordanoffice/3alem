@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AllowanceHint, BillingGateNotice } from "@/components/billing/gate-notice";
 import type { BillingBlock } from "@/lib/billing/core";
+import { InviteCvs, rowProblem, type CvRow } from "./invite-cvs";
 
 /** `allowance`: invitations left on the plan this month, when billing is on and the plan has a limit. */
 export function InviteDialog({ templateId, allowance }: { templateId: string; allowance?: { remaining: number; allowance: number; trial: boolean } | null }) {
@@ -19,8 +20,10 @@ export function InviteDialog({ templateId, allowance }: { templateId: string; al
   const tc = useTranslations("common");
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  const [mode, setMode] = React.useState<"email" | "csv" | "link">("email");
+  const [mode, setMode] = React.useState<"cvs" | "email" | "csv" | "link">("cvs");
   const [list, setList] = React.useState("");
+  const [cvs, setCvs] = React.useState<CvRow[]>([]);
+  const [tried, setTried] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [blocked, setBlocked] = React.useState<BillingBlock | null>(null);
@@ -29,27 +32,35 @@ export function InviteDialog({ templateId, allowance }: { templateId: string; al
 
   const reset = () => {
     setList("");
+    setCvs([]);
+    setTried(false);
     setLinks(null);
     setError(null);
     setBlocked(null);
   };
 
-  const submit = async () => {
-    setPending(true);
+  /** `links`: no emails; the recruiter shares the links. */
+  const submit = async (links: boolean) => {
     setError(null);
     setBlocked(null);
-    const res = await inviteCandidates({ templateId, list, send: mode !== "link" });
+    if (mode === "cvs" && cvs.some((r) => rowProblem(r, cvs))) return setTried(true);
+    setPending(true);
+    const res = await inviteCandidates(
+      mode === "cvs" ? { templateId, people: cvs.map((r) => ({ name: r.name.trim() || null, email: r.email.trim(), cvText: r.text })), send: !links } : { templateId, list, send: !links },
+    ).catch(() => ({ ok: false as const, error: "invalid" }));
     setPending(false);
     if (!res.ok) return res.error === "billing" ? setBlocked(res as BillingBlock) : setError(t(`errors.${res.error}`));
-    if (mode === "link") setLinks(res.created);
+    if (links && res.created.length) setLinks(res.created);
     else {
-      toast.success(t("sent", { count: res.created.length }));
+      if (res.created.length) toast.success(t("sent", { count: res.created.length }));
       setOpen(false);
       reset();
     }
+    if (res.cvAdded) toast.success(t("cvAdded", { count: res.cvAdded }));
     if (res.skipped) toast.message(t("skipped", { count: res.skipped }));
     router.refresh();
   };
+  const ready = mode === "cvs" ? cvs.length > 0 && cvs.every((r) => r.state !== "reading") : Boolean(list.trim());
 
   return (
     <Dialog open={open} onOpenChange={(o) => (setOpen(o), o || reset())}>
@@ -92,10 +103,14 @@ export function InviteDialog({ templateId, allowance }: { templateId: string; al
         ) : (
           <Tabs value={mode} onValueChange={(v) => setMode(v as typeof mode)}>
             <TabsList>
+              <TabsTrigger value="cvs">{t("tabs.cvs")}</TabsTrigger>
               <TabsTrigger value="email">{t("tabs.email")}</TabsTrigger>
               <TabsTrigger value="csv">{t("tabs.csv")}</TabsTrigger>
               <TabsTrigger value="link">{t("tabs.link")}</TabsTrigger>
             </TabsList>
+            <TabsContent value="cvs">
+              <InviteCvs rows={cvs} setRows={setCvs} showProblems={tried} />
+            </TabsContent>
             <TabsContent value="email" className="flex flex-col gap-2">
               <label htmlFor="emails" className="text-sm font-medium text-text">{t("emailsLabel")}</label>
               <Textarea id="emails" value={list} onChange={(e) => setList(e.target.value)} placeholder={t("emailsPlaceholder")} className="min-h-36 font-mono text-sm" dir="ltr" />
@@ -125,8 +140,13 @@ export function InviteDialog({ templateId, allowance }: { templateId: string; al
             <Button onClick={() => (setOpen(false), reset())}>{tc("close")}</Button>
           ) : (
             <>
-              <Button variant="secondary" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-              <Button onClick={submit} loading={pending} disabled={!list.trim()}>
+              <Button variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
+              {mode === "cvs" ? (
+                <Button variant="secondary" onClick={() => submit(true)} disabled={!ready || pending}>
+                  {t("createLinks")}
+                </Button>
+              ) : null}
+              <Button onClick={() => submit(mode === "link")} loading={pending} disabled={!ready}>
                 {mode === "link" ? t("createLinks") : t("send")}
               </Button>
             </>

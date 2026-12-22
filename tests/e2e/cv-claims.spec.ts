@@ -101,7 +101,12 @@ test("a candidate who adds a CV is first asked about their own work, and the rep
   await expect(section).toBeVisible();
   await section.getByRole("button", { name: /^(Show|See) / }).click();
   await expect(section).toContainText(/They never judge honesty/);
+  // Whose CV it was (D-093).
+  await expect(section).toContainText("Compared with the CV the candidate added.");
   await expect(section).toContainText("Reduced order fulfilment time by 30%");
+  // The same answer went to every question, so it backs the 30% line and says nothing about the budget.
+  await expect(section.getByRole("listitem").filter({ hasText: "Reduced order fulfilment time by 30%" }).first()).toContainText("consistent with the CV");
+  await expect(section.getByRole("listitem").filter({ hasText: "annual operations budget" }).first()).toContainText(/The answer didn't mention “.*400,000.*”, so nothing supports this line yet/);
   await expect(section).toContainText(/Can be confirmed with a document/);
   await expect(section).not.toContainText(/\b(lied|false|dishonest|fabricat)/i);
 
@@ -110,4 +115,18 @@ test("a candidate who adds a CV is first asked about their own work, and the rep
   await expect(ladder).toContainText("Step 4");
   await expect(ladder).toContainText(/Not a limit, and not a forecast/);
   await expect(ladder).not.toContainText(/\b(ceiling|high potential|low potential|aptitude|fast learner|slow learner)\b/i);
+
+  // The other ways a CV can get here, or not, on the same report.
+  const show = async (cv: { source: string | null; offered: boolean }, claims = true) => {
+    await withDb((c) => c.query(`UPDATE report SET content = jsonb_set(content::jsonb, '{cv}', $2::jsonb) ${claims ? "" : "- 'claims'"} WHERE "sessionId" = $1`, [session.id, JSON.stringify(cv)]));
+    await page.reload();
+    if (claims) await section.getByRole("button", { name: /^(Show|See) / }).click();
+  };
+  await show({ source: "employer", offered: true });
+  await expect(section).toContainText("Compared with the CV your team added. The candidate saw it before starting.");
+  if (process.env.CV_SHOT) await section.screenshot({ path: process.env.CV_SHOT });
+  await show({ source: "candidate", offered: true });
+  await expect(section).toContainText("Compared with a CV the candidate added in place of the one your team had.");
+  await show({ source: null, offered: true }, false);
+  await expect(section).toContainText(/chose to start without the CV you added.*doesn't count against them/);
 });

@@ -3,7 +3,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 import { Collapsible } from "radix-ui";
-import { BAND_TEXT, CLAIMS_NOTE, STATUS_TEXT, bare, differenceText } from "@/lib/claims/vocabulary";
+import { BAND_TEXT, CLAIMS_NOTE, STATUS_TEXT, bare, differenceText, statusText } from "@/lib/claims/vocabulary";
 import type { ClaimStatus, ReportClaim } from "@/lib/claims/types";
 import { useLocaleSettings, useNumbers } from "@/components/providers";
 import { SkillChip } from "./level";
@@ -130,7 +130,7 @@ function ClaimCard({ c, who }: { c: ReportClaim; who: "employer" | "person" }) {
       </div>
       <p className="flex items-start gap-2 text-sm text-text">
         <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", DOT[status.tone])} aria-hidden />
-        <span>{status[who][locale]}</span>
+        <span dir="auto">{statusText(c, who, locale)}</span>
       </p>
 
       {skills.length ? (

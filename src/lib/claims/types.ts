@@ -111,6 +111,8 @@ export interface ClaimStatusDetail {
   details?: { kind: DetailKind; quote: string }[];
   /** Account claims: where the CV and the account differ. */
   differences?: { cvSays: string; accountSays: string; /** The change the account's own start and end figures imply, in percent. */ implied?: number }[];
+  /** Account claims: figures in the CV line that the account never gave. */
+  unmentioned?: string[];
   /** Who or what set the status: the scorer version, or a reviewer. */
   source?: string;
 }

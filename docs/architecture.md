@@ -30,14 +30,14 @@ src/app/                    routes
   app/teams/*               Team mode
   app/org/*                 members, settings, library, fairness, integrations, audit
   app/admin/*               platform admin, item-bank review
-  api/                      PDF export, CSV export, personal data export, retention cron, CV file to text
+  api/                      PDF export, CSV export, personal data export, retention cron, CV file to text (candidate, recruiter, phone)
 src/app/actions/            server actions
 src/components/             ui, candidate, recruiter, report, grow, team, admin, assessment
 src/lib/engine/             adaptive engine: candidate model, hypotheses, selection, stop rules, role fit
 src/lib/ai/                 provider, runner + logging, prompts, offline scorer/actor/writer
 src/lib/itembank/           the curated item bank and 6 scenario worlds (EN + AR)
 src/lib/hire/               templates, invitations, sessions, scoring, reports, integrity, CV claim checks
-src/lib/claims/             CV claims (pure): identity redaction, offline reader, selection, statuses, fixed wording (D-084)
+src/lib/claims/             CV claims (pure): identity redaction, name and email for invitations, offline reader, selection, statuses, fixed wording (D-084)
 src/lib/stretch/            the ladder: harder scenes until a decision gets difficult, then help and a fresh scene (D-088)
 src/lib/grow/, team/        Grow and Team services
 src/lib/jobs/               queue abstraction, handlers

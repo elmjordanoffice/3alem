@@ -36,7 +36,7 @@ export function StateScreen({ branding, icon: Icon, title, body }: { branding?: 
   );
 }
 
-export function Landing({ v, token, onStart }: { v: View<"landing">; token?: string; onStart: (o: { locale: "en" | "ar"; extraTime: 1 | 1.25 | 1.5; untimed: boolean; largerText: boolean; humanReview: boolean; cvText?: string }) => Promise<void> }) {
+export function Landing({ v, token, onStart }: { v: View<"landing">; token?: string; onStart: (o: { locale: "en" | "ar"; extraTime: 1 | 1.25 | 1.5; untimed: boolean; largerText: boolean; humanReview: boolean; cvText?: string; useInvitedCv?: boolean }) => Promise<void> }) {
   const t = useTranslations("candidate.landing");
   const n = useNumbers();
   const router = useRouter();
@@ -48,6 +48,7 @@ export function Landing({ v, token, onStart }: { v: View<"landing">; token?: str
   const [consent, setConsent] = React.useState(false);
   const [humanReview, setHumanReview] = React.useState(false);
   const [cvText, setCvText] = React.useState("");
+  const [keepInvited, setKeepInvited] = React.useState(Boolean(v.invitedCv));
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -149,7 +150,7 @@ export function Landing({ v, token, onStart }: { v: View<"landing">; token?: str
             </fieldset>
           ) : null}
 
-          {token ? <CvAttach token={token} value={cvText} onChange={setCvText} /> : null}
+          {token ? <CvAttach token={token} value={cvText} onChange={setCvText} invited={v.invitedCv ? { org: v.branding.orgName, text: v.invitedCv.text, keep: keepInvited, onKeep: setKeepInvited } : undefined} /> : null}
 
           {humanReview ? (
             <p className="flex items-start gap-2 rounded-control bg-accent-subtle px-3 py-2 text-sm text-accent-text" role="status">
@@ -162,24 +163,24 @@ export function Landing({ v, token, onStart }: { v: View<"landing">; token?: str
             <Label htmlFor="consent" className="font-normal leading-snug">{t("consent", { org: v.branding.orgName })}</Label>
           </div>
           {error ? <Alert tone="critical">{error}</Alert> : null}
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
             <PracticeScene
               trigger={
-                <Button size="lg" variant="secondary" className="sm:flex-1">
+                <Button size="lg" variant="secondary" className="sm:flex-1 lg:flex-none">
                   {t("practice")}
                 </Button>
               }
             />
             <Button
               size="lg"
-              className="sm:flex-1"
+              className="sm:flex-1 lg:flex-none"
               disabled={!consent}
               loading={pending}
               onClick={async () => {
                 setPending(true);
                 setError(null);
                 try {
-                  await onStart({ locale, extraTime: Number(extraTime) as 1 | 1.25 | 1.5, untimed, largerText, humanReview, cvText: cvText.trim() ? cvText : undefined });
+                  await onStart({ locale, extraTime: Number(extraTime) as 1 | 1.25 | 1.5, untimed, largerText, humanReview, cvText: cvText.trim() ? cvText : undefined, useInvitedCv: Boolean(v.invitedCv) && keepInvited });
                 } catch {
                   setError(t("startError"));
                   setPending(false);

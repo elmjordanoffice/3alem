@@ -12,6 +12,7 @@ import {
   redactIdentity,
   roleIn,
   selectClaims,
+  statusText,
   STATUS_TEXT,
   topicOf,
   type Claim,
@@ -204,6 +205,20 @@ describe("statuses", () => {
 
   it("says when an account has little checkable detail", () => {
     expect(accountStatus(close, analyseAccountOffline("It went well and everyone was happy with the improvements."), true).status).toBe("ACCOUNT_LITTLE_DETAIL");
+  });
+
+  it("never calls an account consistent when it leaves out the CV line's figure", () => {
+    const budget = read("Experience\nOperations Supervisor, Amman Logistics | 2019 - 2024\n- Managed a JOD 400,000 annual operations budget.").find((c) => c.quote.includes("400,000"))!;
+    const about = (extra: string) =>
+      accountStatus(budget, analyseAccountOffline(`When I started an order took about 5 days. I mapped the picking route myself over two weeks. My manager approved the change. ${extra}`), true);
+    const silent = about("By the end it took about 3.5 days.");
+    expect(silent.status).toBe("ACCOUNT_LITTLE_DETAIL");
+    expect(silent.detail.unmentioned?.[0]).toContain("400,000");
+    expect(statusText(silent, "employer", "en")).toMatch(/^The answer didn't mention “.*400,000.*”, so nothing supports this line yet$/);
+    expect(statusText(silent, "employer", "ar")).toContain("400,000");
+    const said = about("The budget I ran was JOD 390,000 a year.");
+    expect(said.status).toBe("ACCOUNT_CONSISTENT");
+    expect(said.detail.unmentioned).toBeUndefined();
   });
 
   it("lists differences in figures without judging them", () => {

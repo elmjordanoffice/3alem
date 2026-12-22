@@ -13,7 +13,7 @@ import { Alert } from "@/components/ui/alert";
 import { RangeScale } from "@/components/report/range-scale";
 import { LevelLabel } from "@/components/report/level";
 import { useLocaleSettings, useNumbers } from "@/components/providers";
-import { STATUS_TEXT, bare } from "@/lib/claims/vocabulary";
+import { bare, statusText } from "@/lib/claims/vocabulary";
 import type { ReportClaim } from "@/lib/claims/types";
 import { cn } from "@/lib/utils";
 
@@ -352,7 +352,7 @@ function CvChecks({ checks }: { checks: ReportClaim[] }) {
             <blockquote className="border-s-2 border-accent ps-3 text-[15px] font-medium text-text" dir="auto">
               {c.quote}
             </blockquote>
-            <p className="text-sm text-secondary">{STATUS_TEXT[c.status].employer[locale]}</p>
+            <p className="text-sm text-secondary">{statusText(c, "employer", locale)}</p>
             <p className="text-sm text-text" dir="auto">
               <span className="font-medium">{tc("askLabel")} </span>
               {c.band === "CAPABILITY" ? tc("askCapability", { topic: bare(c.topic) }) : tc("askAccount", { topic: bare(c.topic) })}

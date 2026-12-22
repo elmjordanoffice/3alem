@@ -83,6 +83,24 @@ export const STATUS_TEXT: Record<ClaimStatus, { employer: Text; person: Text; to
 /** A quoted line without its closing full stop, so the sentence around it ends once. */
 export const bare = (s: string) => s.trim().replace(/[.。!?؟،,;:]+$/u, "");
 
+/**
+ * The status line for one claim: the fixed wording, except that an account
+ * which never gave the CV's figure says so by name.
+ */
+export function statusText(c: { status: ClaimStatus; detail?: { unmentioned?: string[] } }, who: "employer" | "person", locale: "en" | "ar"): string {
+  const fixed = STATUS_TEXT[c.status][who][locale];
+  const figures = c.detail?.unmentioned ?? [];
+  if (!figures.length || (c.status !== "ACCOUNT_LITTLE_DETAIL" && c.status !== "ACCOUNT_CONSISTENT")) return fixed;
+  const list = figures.map((f) => (locale === "ar" ? `«${bare(f)}»` : `“${bare(f)}”`)).join(locale === "ar" ? " أو " : " or ");
+  const missed =
+    locale === "ar"
+      ? `${who === "person" ? "لم تَرِد في إجابتك" : "لم تَرِد في الإجابة"} عبارة ${list}`
+      : `${who === "person" ? "Your answer" : "The answer"} didn't mention ${list}`;
+  if (c.status === "ACCOUNT_CONSISTENT") return locale === "ar" ? `${fixed}. و${missed}` : `${fixed}. ${missed}`;
+  if (who === "person") return locale === "ar" ? `${missed}، وذِكرها يجعل هذا السطر أقوى` : `${missed}. Adding it would make this line stronger`;
+  return locale === "ar" ? `${missed}، فلا يوجد بعد ما يدعم هذا السطر` : `${missed}, so nothing supports this line yet`;
+}
+
 /** "The CV says X; in the assessment the person said Y." */
 export function differenceText(cvSays: string, accountSays: string, locale: "en" | "ar"): string {
   cvSays = bare(cvSays);

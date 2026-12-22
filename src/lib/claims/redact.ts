@@ -95,6 +95,21 @@ const BARE_PERSONAL = [
   /عمري\s*\d{2}/g,
 ];
 
+/** Letters only, lower case, without Arabic marks: for comparing names. */
+const nameKey = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064B-\u0652\u0640]/g, "").replace(/[^\p{L}\s]/gu, "").replace(/\s+/g, " ").trim();
+
+/** Name parts we can know: the invitation's name, and the letters before @ in the CV's own address. */
+function knownNames(cv: string, name: string | null | undefined): { words: Set<string>; joined: Set<string> } {
+  const words = new Set(nameKey(name ?? "").split(" ").filter((w) => w.length >= 2));
+  const joined = new Set<string>();
+  for (const m of cv.matchAll(EMAIL)) {
+    const parts = m[0].split("@")[0]!.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3);
+    parts.forEach((w) => words.add(w));
+    if (parts.length) joined.add(parts.join(""));
+  }
+  return { words, joined };
+}
+
 /** Words that make a top line a heading or a job title rather than a name. */
 const NOT_A_NAME = /\d|@|:|curriculum|résumé|resume|\bcv\b|profile|summary|experience|manager|engineer|analyst|director|officer|specialist|consultant|developer|designer|accountant|lead\b|head\b|السيرة|الذاتية|ملخص|الخبرات|مدير|مهندس|محلل|أخصائي|مستشار|محاسب|مطور|مصمم/i;
 
@@ -108,9 +123,41 @@ function looksLikeName(line: string): boolean {
   return latin || arabic;
 }
 
-export function redactIdentity(cv: string): Redaction {
+/** The line that is the person's name: a known name anywhere, else a name-like line among the first three. */
+function nameLine(lines: string[], known: { words: Set<string>; joined: Set<string> }): number {
+  const isKnown = (line: string) => {
+    const key = nameKey(line);
+    const words = key.split(" ");
+    return words.filter((w) => known.words.has(w)).length >= Math.min(2, words.length) || known.joined.has(key.replace(/ /g, ""));
+  };
+  const anywhere = lines.findIndex((l) => looksLikeName(l) && isKnown(l));
+  if (anywhere >= 0) return anywhere;
+  let seen = 0;
+  for (let i = 0; i < lines.length && seen < 3; i++) {
+    if (!lines[i]!.trim()) continue;
+    // Already taken out: reading a cleaned CV again must not remove the line below it.
+    if (lines[i]!.trim() === "[name]") return -1;
+    seen++;
+    if (looksLikeName(lines[i]!)) return i;
+  }
+  return -1;
+}
+
+/** The name and address at the top of a CV, to fill in an invitation. Read before anything is removed. */
+export function contactOf(cv: string): { name: string | null; email: string | null } {
+  const lines = cv.split("\n");
+  const i = nameLine(lines, knownNames(cv, null));
+  const labelled = cv.match(/^\s*(?:full name|name|الاسم الكامل|الاسم)\s*[:：\-–—]\s*(.{3,60})$/imu)?.[1]?.trim();
+  const raw = i >= 0 ? lines[i]!.trim() : (labelled ?? null);
+  const name = raw && raw === raw.toUpperCase() && /[A-Z]/.test(raw) ? raw.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()) : raw;
+  return { name: name ? name.replace(/\s+/g, " ") : null, email: cv.match(EMAIL)?.[0]?.toLowerCase() ?? null };
+}
+
+/** `name`: the person's name when it is known (from their invitation), so it is found wherever it stands. */
+export function redactIdentity(cv: string, opts: { name?: string | null } = {}): Redaction {
   const removed = new Set<string>();
   let text = cv;
+  const known = knownNames(cv, opts.name);
   const swap = (re: RegExp, token: string, kind: string) => {
     text = text.replace(re, (m) => {
       removed.add(kind);
@@ -130,17 +177,21 @@ export function redactIdentity(cv: string): Redaction {
   });
   for (const re of BARE_PERSONAL) swap(re, "[removed]", "personal_field");
 
-  // The name usually sits alone on one of the first lines.
+  // The name usually sits alone near the top; in a two-column CV it can be further down.
   const lines = text.split("\n");
-  for (let i = 0, seen = 0; i < lines.length && seen < 3; i++) {
-    if (!lines[i]!.trim()) continue;
-    seen++;
-    if (looksLikeName(lines[i]!)) {
-      lines[i] = "[name]";
-      removed.add("name");
-      break;
-    }
+  const at = nameLine(lines, known);
+  const names = [opts.name?.trim(), at >= 0 ? lines[at]!.trim() : null].filter((n): n is string => Boolean(n && /\s/.test(n)));
+  if (at >= 0) {
+    lines[at] = "[name]";
+    removed.add("name");
   }
   text = lines.join("\n");
+  // The same full name again, in a page header or a closing line.
+  for (const n of new Set(names)) {
+    text = text.replace(new RegExp(`(?<!\\p{L})${n.split(/\s+/).map(escape).join("\\s+")}(?!\\p{L})`, "giu"), () => {
+      removed.add("name");
+      return "[name]";
+    });
+  }
   return { text, removed: [...removed].sort() };
 }

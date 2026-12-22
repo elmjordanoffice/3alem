@@ -32,7 +32,7 @@ import { ACCOUNT_MINUTES } from "@/lib/claims";
 import { applyToRun, openForSession, sessionRun, stretchInputSchema, stretchMinutesFor } from "@/lib/stretch/server";
 import { nextClaimProbe, prepareClaims, withClaimFocus } from "./claims";
 
-export const CONSENT_TEXT_VERSION = "candidate-consent.v1";
+export const CONSENT_TEXT_VERSION = "candidate-consent.v2";
 /** Longest time one stage can add to the clock (a tab left open doesn't eat the budget). */
 const MAX_STAGE_MS = 25 * 60_000;
 
@@ -56,7 +56,7 @@ export async function candidateContext(token: string) {
 /** Consent given: create the session, the candidate's identity and the world. */
 export async function startSession(
   token: string,
-  opts: { locale: "en" | "ar"; accommodations: CandidateAccommodations; consent: boolean; humanReview?: boolean; cvText?: string },
+  opts: { locale: "en" | "ar"; accommodations: CandidateAccommodations; consent: boolean; humanReview?: boolean; cvText?: string; /** Use the CV that came with the invitation; the candidate has seen it (D-093). */ useInvitedCv?: boolean },
 ) {
   const ctx = await candidateContext(token);
   if (ctx.state !== "valid") throw new Error(`Invitation ${ctx.state}`);
@@ -76,6 +76,9 @@ export async function startSession(
   const factor = opts.accommodations.untimed ? 1.5 : opts.accommodations.extraTime;
   const budget = Math.round(template.durationMinutes * factor);
   const role = roleProfileFor(template);
+  // Their own copy first. The one added with the invitation is used only when the start screen showed it and they kept it.
+  const own = opts.cvText?.trim() || null;
+  const cv = own ?? (opts.useInvitedCv ? inv.cvText?.trim() || null : null);
 
   const session = await systemDb.$transaction(async (tx) => {
     const s = await tx.assessmentSession.create({
@@ -93,6 +96,7 @@ export async function startSession(
         accommodations: opts.accommodations as unknown as Prisma.InputJsonValue,
         engineVersion: ENGINE_VERSION,
         humanReviewRequested: opts.humanReview ?? false,
+        cvSource: cv ? (own ? "candidate" : "employer") : null,
         startedAt: new Date(),
       },
     });
@@ -102,7 +106,7 @@ export async function startSession(
     await tx.consent.create({
       data: { userId: user.id, email: inv.email, organizationId: inv.organizationId, kind: "ASSESSMENT_DATA_USE", subject: `invitation:${inv.id}`, granted: true, textVersion: CONSENT_TEXT_VERSION },
     });
-    await tx.invitation.update({ where: { id: inv.id }, data: { status: "ACCEPTED", candidateUserId: user.id } });
+    await tx.invitation.update({ where: { id: inv.id }, data: { status: "ACCEPTED", candidateUserId: user.id, cvText: null } });
     return s;
   });
 
@@ -118,8 +122,8 @@ export async function startSession(
       locale: opts.locale,
       ctx: { organizationId: inv.organizationId, sessionId: session.id },
     }),
-    opts.cvText?.trim()
-      ? prepareClaims(session.id, opts.cvText).catch((e) => {
+    cv
+      ? prepareClaims(session.id, cv, inv.name).catch((e) => {
           console.error("[claims] could not read the CV", e);
           return 0;
         })

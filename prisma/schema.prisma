@@ -278,6 +278,11 @@ model Invitation {
   expiresAt       DateTime
   invitedById     String
   candidateUserId String?
+  /// The CV the organisation added, as text with personal details already removed. Shown to the candidate, who can
+  /// replace it or start without it. Moves to the session when they start, and is cleared here (D-093).
+  cvText          String?
+  /// When the organisation added a CV. Kept after the text is cleared, so the report can say whose CV was used.
+  cvAddedAt       DateTime?
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
   organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -337,8 +342,10 @@ model AssessmentSession {
   humanReviewedAt      DateTime?
   humanReviewedById    String?
   humanReviewNote      String?
-  /// The CV the candidate added, as text. Seen by the organisation and the person; deleted with the session (D-084).
+  /// The CV used, as text. Seen by the organisation and the person; deleted with the session (D-084).
   cvText               String?
+  /// Who the CV came from: "candidate" or "employer" (added with the invitation, D-093).
+  cvSource             String?
   /// Skills the engine makes sure to cover because the CV claims them. Changes what is asked, never role fit (D-084).
   claimFocus           String[]                 @default([])
   /// Minutes kept at the end for the stretch ladder; 0 when the session has none (D-088).

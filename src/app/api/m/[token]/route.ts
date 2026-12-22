@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { candidate, CandidateError } from "@/lib/hire/candidate-actions";
+import { candidateJson, candidatePreflight, tokenLimiter } from "@/lib/hire/candidate-http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,32 +17,8 @@ export const dynamic = "force-dynamic";
  * (src/lib/hire/candidate-actions.ts).
  */
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-  "Access-Control-Max-Age": "86400",
-};
-
-function json(body: unknown, status = 200) {
-  return NextResponse.json(body, { status, headers: { ...CORS, "Cache-Control": "no-store" } });
-}
-
-// A small per-invitation limit: generous for a person, tight for a script.
-const WINDOW_MS = 60_000;
-const LIMIT = 120;
-const hits = new Map<string, { n: number; reset: number }>();
-function limited(token: string): boolean {
-  const now = Date.now();
-  const h = hits.get(token);
-  if (!h || h.reset < now) {
-    hits.set(token, { n: 1, reset: now + WINDOW_MS });
-    if (hits.size > 5000) for (const [k, v] of hits) if (v.reset < now) hits.delete(k);
-    return false;
-  }
-  h.n++;
-  return h.n > LIMIT;
-}
+const json = candidateJson;
+const limited = tokenLimiter(120);
 
 type Ctx = { params: Promise<{ token: string }> };
 
@@ -64,9 +40,7 @@ const ACTIONS = {
 
 type MobileAction = keyof typeof ACTIONS;
 
-export function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: CORS });
-}
+export const OPTIONS = candidatePreflight;
 
 export async function GET(_req: Request, { params }: Ctx) {
   const { token } = await params;

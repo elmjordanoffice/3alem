@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 import { ShieldCheck, Sparkles, UserCheck } from "lucide-react-native";
+import type { Api } from "../api/client";
 import type { StartInput, View as V } from "../api/types";
 import { useLocale, useT } from "../i18n";
 import { radius, useTheme } from "../theme";
@@ -10,12 +11,13 @@ import { Card, CheckRow, hairline, HeroCard, Notice, Segmented } from "../ui/pri
 import { Press } from "../ui/press";
 import { T } from "../ui/text";
 import { AiSheet } from "./ai-sheet";
+import { CvCard, type CvChoice } from "./cv-card";
 import { OrgHeader, Screen } from "./scaffold";
 
 type Extra = "1" | "1.25" | "1.5";
 
 /** The invitation: what to expect, how data is used, language, accommodations, consent. */
-export function Landing({ v, onStart }: { v: V<"landing">; onStart: (o: StartInput) => Promise<void> }) {
+export function Landing({ v, readCv, onStart }: { v: V<"landing">; readCv: Api["readCv"]; onStart: (o: StartInput) => Promise<void> }) {
   const t = useT("candidate.landing");
   const { locale, setLocale, chosen } = useLocale();
   const { c, largerText, setLargerText } = useTheme();
@@ -23,6 +25,7 @@ export function Landing({ v, onStart }: { v: V<"landing">; onStart: (o: StartInp
   const [untimed, setUntimed] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
   const [humanReview, setHumanReview] = React.useState(false);
+  const [cv, setCv] = React.useState<CvChoice>({ text: "", keepInvited: Boolean(v.invitedCv) });
   const [aiOpen, setAiOpen] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -40,7 +43,7 @@ export function Landing({ v, onStart }: { v: V<"landing">; onStart: (o: StartInp
     setPending(true);
     setError(null);
     try {
-      await onStart({ locale, extraTime: Number(extraTime) as 1 | 1.25 | 1.5, untimed, largerText, consent: true, humanReview });
+      await onStart({ locale, extraTime: Number(extraTime) as 1 | 1.25 | 1.5, untimed, largerText, consent: true, humanReview, cvText: cv.text.trim() ? cv.text : undefined, useInvitedCv: Boolean(v.invitedCv) && cv.keepInvited });
     } catch {
       setError(t("startError"));
       haptic.error();
@@ -109,6 +112,8 @@ export function Landing({ v, onStart }: { v: V<"landing">; onStart: (o: StartInp
           </T>
         </Press>
       </Card>
+
+      <CvCard readCv={readCv} org={org} invited={v.invitedCv} value={cv} onChange={setCv} />
 
       <Card style={{ gap: 18 }}>
         <View style={{ gap: 10 }}>

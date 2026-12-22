@@ -56,6 +56,8 @@ export type CandidateView =
       candidateName: string | null;
       allowed: { extraTime: boolean; untimed: boolean; largerText: boolean };
       defaultLocale: "en" | "ar";
+      /** The CV the company added, as it will be read. Optional: older servers don't send it. */
+      invitedCv?: { text: string };
     }
   | {
       view: "briefing";
@@ -154,6 +156,8 @@ export interface StartInput {
   largerText: boolean;
   consent: true;
   humanReview: boolean;
+  cvText?: string;
+  useInvitedCv?: boolean;
 }
 
 export interface IntegrityEvent {

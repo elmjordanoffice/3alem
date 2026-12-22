@@ -95,9 +95,9 @@ export function placeClaims(raw: CvReaderOutput["claims"], text: string, allowed
 /** Read a CV into claims: identity removed first, then the model, or the offline reader without one. */
 export async function readCv(
   cv: string,
-  o: { roleSkills: { key: string; name: string }[]; roleTitle: string; roleSummary: string; locale: "en" | "ar"; ctx: AgentContext },
+  o: { roleSkills: { key: string; name: string }[]; roleTitle: string; roleSummary: string; locale: "en" | "ar"; ctx: AgentContext; /** The person's name, so it is taken out wherever it stands. */ name?: string | null },
 ): Promise<{ text: string; claims: Claim[]; version: string; removed: string[] }> {
-  const red = redactIdentity(cv.slice(0, MAX_CV_CHARS));
+  const red = redactIdentity(cv.slice(0, MAX_CV_CHARS), { name: o.name });
   const allowed = new Set(o.roleSkills.map((s) => s.key));
   if (getProvider()) {
     try {
@@ -116,7 +116,7 @@ export async function readCv(
 }
 
 /** At session start: read the CV, choose what to test, and store the claims. */
-export async function prepareClaims(sessionId: string, cv: string): Promise<number> {
+export async function prepareClaims(sessionId: string, cv: string, name?: string | null): Promise<number> {
   if (cv.trim().length < 40) return 0;
   const { session, role, catalog, template, locale } = await loadRoleProfileForSession(sessionId);
   const analysis = template ? templateAnalysis(template) : null;
@@ -127,6 +127,7 @@ export async function prepareClaims(sessionId: string, cv: string): Promise<numb
     roleSummary: analysis?.summary ?? "",
     locale,
     ctx: { organizationId: session.organizationId, sessionId },
+    name,
   });
   const selection = selectClaims(claims, (k) => importanceOf(role, k), { maxAccounts: accountsForBudget(session.timeBudgetMinutes - session.stretchMinutes) });
   const selected = new Set([...selection.capability, ...selection.accounts].map((c) => c.id));

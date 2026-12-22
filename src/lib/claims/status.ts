@@ -83,8 +83,21 @@ export function accountStatus(claim: Pick<Claim, "metrics" | "roleInClaim" | "qu
   const kinds = new Set<DetailKind>(account.details.map((d) => d.kind));
   const details = account.details.slice(0, 6);
   if (differences.length) return { status: "WORTH_CLARIFYING", detail: { differences, details } };
+
+  // The CV's figures the account never gave: a detailed answer about something
+  // else must not read as support for "a JOD 400,000 budget".
+  const figures = claim.metrics.filter(comparable);
+  const given = (cv: Metric) =>
+    account.numbers.some((n) => n.unit === cv.unit && (cv.unit !== "currency" || !cv.currency || !n.currency || n.currency === cv.currency) && sameFigure(n.value, cv.value)) ||
+    (cv.unit === "percent" && impliedChange(account.numbers) !== null) ||
+    // "From 8 to 5 days": either end is enough.
+    (cv.unit === "time" && figures.some((m) => m.unit === "time" && account.numbers.some((n) => n.unit === "time" && sameFigure(n.value, m.value))));
+  const missing = figures.filter((m) => !given(m));
+  const unmentioned = missing.length ? { unmentioned: [...new Set(missing.map((m) => m.raw))] } : {};
+
   const specific = kinds.size >= SPECIFIC_DETAIL_KINDS && (kinds.has("own_action") || kinds.has("number") || kinds.has("baseline"));
-  return { status: specific ? "ACCOUNT_CONSISTENT" : "ACCOUNT_LITTLE_DETAIL", detail: { details } };
+  const backed = figures.length === 0 || missing.length < figures.length;
+  return { status: specific && backed ? "ACCOUNT_CONSISTENT" : "ACCOUNT_LITTLE_DETAIL", detail: { details, ...unmentioned } };
 }
 
 /**

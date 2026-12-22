@@ -64,7 +64,7 @@ export default function Assessment() {
       node = <Preparing branding={v.branding} />;
       break;
     case "landing":
-      node = <Landing v={v} onStart={(o) => a.act((x) => x.start(o))} />;
+      node = <Landing readCv={api.readCv} v={v} onStart={(o) => a.act((x) => x.start(o))} />;
       break;
     case "briefing":
       node = <Briefing v={v} onBegin={() => a.act((x) => x.begin())} />;

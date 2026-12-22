@@ -106,6 +106,7 @@ test.describe("billing", () => {
       await page.getByRole("button", { name: "Invite candidates" }).click();
       const dialog = page.getByRole("dialog");
       await expect(dialog.getByText("Candidate invitations left this month: 0 of 25")).toBeVisible();
+      await dialog.getByRole("tab", { name: "Email" }).click();
       await dialog.getByLabel("Email addresses").fill(`new-${stamp}@test.aalim`);
       await dialog.getByRole("button", { name: "Send invitations" }).click();
       await expect(dialog.getByText("Not enough invitations left")).toBeVisible();
@@ -133,6 +134,7 @@ test.describe("billing", () => {
       await withDb((c) => c.query(`UPDATE membership SET roles = '{RECRUITER}' WHERE "organizationId" = $1`, [ORG]));
       await page.goto(`/app/assessments/${templateId}`);
       await page.getByRole("button", { name: "Invite candidates" }).click();
+      await page.getByRole("dialog").getByRole("tab", { name: "Email" }).click();
       await page.getByRole("dialog").getByLabel("Email addresses").fill(`new-${stamp}@test.aalim`);
       await page.getByRole("dialog").getByRole("button", { name: "Send invitations" }).click();
       await expect(page.getByRole("dialog").getByText("Ask an admin of your organisation to choose a plan.")).toBeVisible();

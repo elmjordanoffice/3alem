@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { FitPill } from "@/components/report/fit";
-import { ArrowDownUp, Columns3, Link2, MoreHorizontal, ShieldAlert, Users } from "lucide-react";
+import { ArrowDownUp, Columns3, FileText, Link2, MoreHorizontal, ShieldAlert, Users } from "lucide-react";
 import { toast } from "sonner";
 import type { CandidateRow } from "@/lib/hire/recruiter";
-import { renewInvitationLink, revokeInvitation } from "@/app/actions/assessments";
+import { renewInvitationLink, revokeInvitation, setInvitationCv } from "@/app/actions/assessments";
+import { CV_ACCEPT, readCvFile } from "@/lib/hire/cv-upload";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,6 +39,20 @@ export function CandidatesTable({ templateId, rows, canInvite }: { templateId: s
   const td = useTranslations("report.decision");
   const n = useNumbers();
   const router = useRouter();
+  const te = useTranslations("invite.cvs.errors");
+  const cvInput = React.useRef<HTMLInputElement>(null);
+  const [cvFor, setCvFor] = React.useState<CandidateRow | null>(null);
+
+  /** Add or replace the CV of someone who hasn't started (D-093). */
+  const addCv = async (row: CandidateRow, file: File) => {
+    const id = toast.loading(t("cvReading"));
+    const read = await readCvFile(file);
+    if (!read.ok) return void toast.error(te(read.error), { id });
+    const res = await setInvitationCv({ invitationId: row.invitationId, cvText: read.text }).catch(() => ({ ok: false as const, error: "invalid" }));
+    if (res.ok) toast.success(t("cvAddedFor", { name: row.name }), { id });
+    else toast.error(res.error === "started" ? t("cvStarted", { name: row.name }) : res.error === "empty" ? te("empty") : t("cvFailed"), { id });
+  };
+
   const [filter, setFilter] = React.useState<"all" | "ready" | "active">("all");
   const [sort, setSort] = React.useState<Sort>("fit");
   const [selected, setSelected] = React.useState<string[]>([]);
@@ -96,6 +111,19 @@ export function CandidatesTable({ templateId, rows, canInvite }: { templateId: s
         </div>
       </div>
 
+      <input
+        ref={cvInput}
+        type="file"
+        accept={CV_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file && cvFor) void addCv(cvFor, file);
+        }}
+      />
       <div className="relative overflow-x-auto rounded-card bg-surface shadow-card">
         <table className="w-full min-w-[760px] text-sm">
           <caption className="sr-only">{t("candidates")}</caption>
@@ -130,6 +158,12 @@ export function CandidatesTable({ templateId, rows, canInvite }: { templateId: s
                 <td className="px-3 py-3">
                   <span className="flex flex-col items-start gap-1">
                     <Badge tone={STATUS_TONE[r.status]}>{t(`status.${r.status}`)}</Badge>
+                    {r.cv === "added" ? (
+                      <span className="inline-flex items-center gap-1 text-xs text-secondary">
+                        <FileText className="size-3" aria-hidden />
+                        {t("cvAdded")}
+                      </span>
+                    ) : null}
                     {r.decision ? <Badge tone={DECISION_TONE[r.decision]}>{td(`outcome.${r.decision}`)}</Badge> : null}
                     {r.scorecards ? <span className="text-xs text-tertiary">{t("scorecards", { n: r.scorecards })}</span> : null}
                   </span>
@@ -172,6 +206,27 @@ export function CandidatesTable({ templateId, rows, canInvite }: { templateId: s
                       ) : null}
                       {canInvite && !r.sessionId && r.status !== "revoked" ? (
                         <>
+                          <DropdownMenuItem
+                            onSelect={() => {
+                              setCvFor(r);
+                              cvInput.current?.click();
+                            }}
+                          >
+                            <FileText aria-hidden />
+                            {r.cv === "added" ? t("replaceCv") : t("addCv")}
+                          </DropdownMenuItem>
+                          {r.cv === "added" ? (
+                            <DropdownMenuItem
+                              onSelect={async () => {
+                                const res = await setInvitationCv({ invitationId: r.invitationId, cvText: null });
+                                if (res.ok) toast.success(t("cvRemoved"));
+                                else toast.error(res.error === "started" ? t("cvStarted", { name: r.name }) : t("cvFailed"));
+                              }}
+                            >
+                              {t("removeCv")}
+                            </DropdownMenuItem>
+                          ) : null}
+                          <DropdownMenuSeparator />
                           <DropdownMenuItem
                             onSelect={async () => {
                               const res = await renewInvitationLink(r.invitationId, false);

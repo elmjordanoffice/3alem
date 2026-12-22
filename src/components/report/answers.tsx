@@ -40,7 +40,12 @@ export function CvAnswer({ content, audience }: { content: ReportContent; audien
   const n = useNumbers();
   const person = audience === "candidate";
   const claims = content.claims ?? [];
-  if (!claims.length) return person || content.kind !== "HIRE" ? null : <Answer id="cv" title={t("title")}><p className="reading text-[15px] text-secondary">{t("none")}</p></Answer>;
+  const cv = content.cv;
+  if (!claims.length) {
+    if (person || content.kind !== "HIRE") return null;
+    return <Answer id="cv" title={t("title")}><p className="reading text-[15px] text-secondary">{t(cv?.source ? "noneRead" : cv?.offered ? "noneOffered" : "none")}</p></Answer>;
+  }
+  const source = person || !cv?.source ? null : cv.source === "employer" ? "sourceEmployer" : cv.offered ? "sourceReplaced" : "sourceOwn";
 
   const stats = [
     { key: "borneOut", n: count(content, "SHOWN", "ACCOUNT_CONSISTENT", "CONFIRMED_WITH_ISSUER") },
@@ -88,6 +93,7 @@ export function CvAnswer({ content, audience }: { content: ReportContent; audien
             <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
           </Collapsible.Trigger>
           <Collapsible.Content className="pt-3">
+            {source ? <p className="mb-3 text-sm text-secondary">{t(source)}</p> : null}
             <CvClaimsSection claims={claims} audience={audience} />
           </Collapsible.Content>
         </Collapsible.Root>

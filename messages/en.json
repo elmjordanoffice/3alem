@@ -581,6 +581,7 @@
               "list": [
                 "Your name and email from the invitation, and the role you were invited for.",
                 "Your choices on the start screen: language, accommodations (extra time, untimed mode, larger text), your consent, and whether you asked for a person to review every score.",
+                "Your CV, if you add one or the organisation adds one to your invitation. Your name, contact details and personal details such as age are taken out first; we keep only the remaining text, never the file. You see the organisation's copy before you start, and can use your own or start without one. A CV on an invitation that is never used is deleted 30 days after the link expires.",
                 "Your answers: written replies, choices, rankings, conversation turns, and how long each answer took.",
                 "Integrity context: when text is pasted (and how much), when you switch away from the page, and sudden changes in writing style. Reviewers see these as context; they never lower a score.",
                 "Results: scores with quotes from your own answers as evidence, your report, and what the organisation records afterwards, such as interview scorecards and its decision.",
@@ -655,7 +656,7 @@
             "Aalim uses AI models to write scenarios, play colleagues in conversations, score answers against written rubrics, draft reports, analyse job descriptions, and give feedback and coaching in Grow. [How Aalim uses AI](/ai) explains each step in plain language.",
             {
               "list": [
-                "**What is sent:** only the text a task needs, for example a scenario, its rubric and the answer to be scored. The scorer doesn't receive names or other answers.",
+                "**What is sent:** only the text a task needs, for example a scenario, its rubric and the answer to be scored. The scorer doesn't receive names or other answers. If a CV is used, its text is sent with your name, contact details and personal details taken out.",
                 "**Who processes it:** our AI provider, listed with our subprocessors below. It processes this data on our behalf under its commercial terms. We don't use your data to train AI models.",
                 "**What is kept:** we log every AI request (input, output, cost and timing) to run, check and troubleshoot the service. The text is cleared after 30 days, and logs that belong to an assessment or an account are deleted with it. Only our platform team can see this log, never organisations.",
                 "**Without AI:** if no AI provider is configured, or an organisation reaches its monthly AI budget, Aalim uses its own offline engine and nothing is sent to an AI provider."
@@ -1058,35 +1059,39 @@
             },
             "AI suggests the skills the role needs and how much each matters, and flags requirements that could exclude people unfairly, such as age, gender, nationality, “native speaker” or appearance. The assessment can't be published until someone at the organisation has reviewed those flags.",
             {
-              "h": "2. Building the week"
+              "h": "2. Reading a CV, if there is one"
+            },
+            "If you or the organisation add a CV, your name, contact details and personal details are taken out first. AI then lists what the CV says, always in its own words, and our code picks a few lines to ask you about. When you describe that work, AI lists the details in your answer without seeing the CV, and our code compares the two. The result never judges honesty, and it neither adds to nor lowers your score.",
+            {
+              "h": "3. Building the week"
             },
             "AI writes a fictional company, the people who work there and the storyline of the candidate's week, so the assessment feels like real work rather than a test.",
             {
-              "h": "3. Adapting each scene"
+              "h": "4. Adapting each scene"
             },
             "After each answer, our own engine (tested code, not AI) works out which skills it is least sure about and chooses what to measure next. AI then writes a scene for those skills, set in the same story. A separate check plays a clever non-expert trying to guess the “right” option, and scenes that are easy to guess are rewritten.",
             {
-              "h": "4. Conversations"
+              "h": "5. Conversations"
             },
             "In role-play scenes, AI plays a colleague, client or manager. It is always labelled as AI, and never presented as a person.",
             {
-              "h": "5. Scoring against written rubrics"
+              "h": "6. Scoring against written rubrics"
             },
             "A separate scorer sees only the scene, its written rubric and the answer: not your name, CV or other answers. Every score must quote your own words as evidence, and a quote that doesn't appear word for word in your answer is discarded. Length, confident tone, grammar, spelling and accent are not scored; for written communication skills, only clarity and structure can count.",
             {
-              "h": "6. A second opinion on high-stakes answers"
+              "h": "7. A second opinion on high-stakes answers"
             },
             "The answers that matter most are scored twice, independently. If the two scores are more than one level apart, a third pass settles it.",
             {
-              "h": "7. Writing the report"
+              "h": "8. Writing the report"
             },
             "AI drafts the report: strengths, areas to develop and questions to ask at interview, each tied to quoted evidence. The ranges, confidence and role fit are calculated by our code, not written by AI.",
             {
-              "h": "8. The interview kit"
+              "h": "9. The interview kit"
             },
             "Our code assembles the interview kit from the report and the competency framework: questions for the gaps, what to listen for, and a scorecard. Interviewers rate each answer before they see the assessment's levels, so the assessment doesn't anchor their judgement.",
             {
-              "h": "9. Grow feedback and the coach"
+              "h": "10. Grow feedback and the coach"
             },
             "In Grow, AI gives feedback on practice answers (what you did well, what an expert would add and what to try next), and the coach talks through your results and plans next steps with you. It is honest and direct, and never diagnoses you. Grow data is private to you."
           ]
@@ -2130,7 +2135,7 @@
         "ai": "Some scenarios and scoring use AI. People at {org} review the results and make every decision.",
         "keep": "Your data is kept for a limited time set by {org} (usually 12 months), then deleted.",
         "rights": "You can ask {org} for a copy of your data or for it to be deleted.",
-        "cv": "If you add a CV, personal details are removed first. {org} sees which parts of it your answers showed, and which still need a document or a conversation."
+        "cv": "If a CV is used, personal details are removed first. {org} sees which parts of it your answers showed, and which still need a document or a conversation."
       },
       "language": "Assessment language",
       "accommodations": "Accommodations",
@@ -2166,7 +2171,18 @@
           "unsupported": "That file type can't be read. Use PDF, Word (.docx) or plain text, or paste the text.",
           "empty": "We couldn't find text in that file. If it is a scanned image, paste the text instead.",
           "unreadable": "We couldn't read that file. Try again or paste the text."
-        }
+        },
+        "titleInvited": "Your CV",
+        "bodyInvited": "{org} added your CV to this invitation. If you use it, the first few questions will be about your own work. Your score for the role is the same with or without it.",
+        "invitedAdded": "CV from {org} · {words} words",
+        "seeText": "See what will be read",
+        "hideText": "Hide",
+        "textLabel": "The CV text that will be read",
+        "newer": "Use a newer version",
+        "without": "Start without it",
+        "withoutOn": "You'll start without a CV.",
+        "useIt": "Use it after all",
+        "seen": "The report tells {org} whether you used this CV, your own, or none."
       }
     },
     "briefing": {
@@ -2730,13 +2746,23 @@
         "fitsRole": "Fits {role} better."
       },
       "footer": "Suggestions order your reading; they never reject anyone. Open a report to see the evidence."
-    }
+    },
+    "cvAdded": "CV added",
+    "addCv": "Add a CV",
+    "replaceCv": "Replace the CV",
+    "removeCv": "Remove the CV",
+    "cvReading": "Reading the CV…",
+    "cvAddedFor": "CV added for {name}. They'll see it before they start.",
+    "cvRemoved": "CV removed.",
+    "cvStarted": "{name} has already started, so a CV can't be added now.",
+    "cvFailed": "The CV wasn't saved. Refresh the page and try again."
   },
   "invite": {
     "button": "Invite candidates",
     "title": "Invite candidates",
     "description": "Each candidate gets a personal link that expires in 14 days.",
     "tabs": {
+      "cvs": "CVs",
       "email": "Email",
       "csv": "CSV",
       "link": "Links only"
@@ -2761,7 +2787,34 @@
       "notPublished": "Publish the assessment first.",
       "notFound": "This assessment no longer exists.",
       "invalid": "Check the list and try again."
-    }
+    },
+    "cvs": {
+      "choose": "Drop CVs here or choose files",
+      "more": "Add more CVs",
+      "types": "PDF, Word (.docx) or plain text, up to {max} at a time.",
+      "tooMany": "Up to {max} CVs at a time. The rest were left out.",
+      "reading": "Reading…",
+      "read": "{words} words read",
+      "remove": "Remove {file}",
+      "name": "Name (optional)",
+      "email": "Email address",
+      "nameFor": "Name for {file}",
+      "emailFor": "Email address for {file}",
+      "stillInvite": "You can still invite this person without it.",
+      "note": "Names, contact details and personal details such as age are removed before a CV is read, and the file itself is not kept. Candidates see the CV you added, and can use a newer one or start without it.",
+      "problems": {
+        "noEmail": "No email address in the CV. Add one.",
+        "badEmail": "Check this email address.",
+        "sameEmail": "This email address is already in the list."
+      },
+      "errors": {
+        "too_large": "That file is over 5 MB.",
+        "unsupported": "That file type can't be read. Use PDF, Word (.docx) or plain text.",
+        "empty": "No text was found. It may be a scanned image.",
+        "unreadable": "That file couldn't be read."
+      }
+    },
+    "cvAdded": "{count, plural, one {CV added to # earlier invitation} other {CVs added to # earlier invitations}}"
   },
   "compare": {
     "title": "Compare candidates",
@@ -3035,7 +3088,7 @@
         "titlePerson": "Your CV",
         "lead": "Each line of the CV, next to what this assessment saw.",
         "leadPerson": "Each line of your CV, next to what this assessment saw.",
-        "none": "No CV was added, so there was nothing to compare. Candidates can add one on the start screen.",
+        "none": "No CV was added, so there was nothing to compare. You can add one when you invite someone, or candidates can add their own on the start screen.",
         "stat": {
           "borneOut": "shown, or described consistently",
           "partly": "partly shown, or thin on detail",
@@ -3046,7 +3099,12 @@
         "differs": "The CV says {cv}; the answer says {said}.",
         "ask": "Ask:",
         "noConflict": "Nothing in the answers conflicted with the CV.",
-        "all": "{count, plural, one {See the CV line in full} other {See all {n} CV lines}}"
+        "all": "{count, plural, one {See the CV line in full} other {See all {n} CV lines}}",
+        "noneOffered": "The candidate chose to start without the CV you added, so there was nothing to compare. They're free to do that, and it doesn't count against them.",
+        "noneRead": "The CV had no lines this assessment could check. That says nothing about the candidate; use the interview to talk through their experience.",
+        "sourceEmployer": "Compared with the CV your team added. The candidate saw it before starting.",
+        "sourceReplaced": "Compared with a CV the candidate added in place of the one your team had.",
+        "sourceOwn": "Compared with the CV the candidate added."
       },
       "points": {
         "title": "Strengths and weaknesses",
@@ -4118,6 +4176,8 @@
       "candidates_invited": "Invited candidates",
       "candidates_exported_csv": "Exported candidates (CSV)",
       "invitation_revoked": "Revoked an invitation",
+      "invitation_cv_added": "Added a CV to an invitation",
+      "invitation_cv_removed": "Removed a CV from an invitation",
       "invitation_renewed": "Renewed an invitation link",
       "report_viewed": "Viewed a report",
       "report_shared": "Shared a report",

@@ -59,6 +59,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   typedRoutes: false,
   serverExternalPackages: ["pg", "@prisma/adapter-pg"],
+  // Inviting from CVs sends up to 20 CVs as text in one action (D-093); the default is 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

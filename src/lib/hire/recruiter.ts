@@ -21,6 +21,8 @@ export interface CandidateRow {
   minutes: number | null;
   decision: "ADVANCE" | "HIRE" | "HOLD" | "DECLINE" | null;
   scorecards: number;
+  /** A CV is waiting on the invitation, or one was used in the assessment (D-093). */
+  cv: "added" | "used" | null;
 }
 
 function statusOf(inv: { status: string; expiresAt: Date }, session: { status: string } | null, report: { status: string } | null): CandidateStatus {
@@ -87,6 +89,7 @@ export async function assessmentDetail(viewer: Viewer & { activeOrganization: { 
         minutes: inv.session ? Math.round(inv.session.elapsedSeconds / 60) : null,
         decision: inv.session?.decision?.outcome ?? null,
         scorecards: inv.session?._count.scorecards ?? 0,
+        cv: inv.session ? (inv.session.cvSource ? "used" : null) : inv.cvText ? "added" : null,
       };
     });
     const row = t as unknown as TemplateRow;

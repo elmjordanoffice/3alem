@@ -9,6 +9,8 @@ export async function exportUserData(userId: string) {
     where: { subjectUserId: userId },
     include: { responses: { select: { stage: true, content: true, submittedAt: true, itemId: true } }, report: { select: { kind: true, content: true, createdAt: true } }, items: { select: { id: true, content: true, chapter: true } } },
   });
+  // CVs an organisation added to an invitation this person hasn't started yet (D-093).
+  const invitedCvs = await systemDb.invitation.findMany({ where: { email: user.email, cvText: { not: null } }, select: { organization: { select: { name: true } }, cvText: true, cvAddedAt: true } });
   const [practice, coach, growProfile, growAnswers, growExperiments, plans, consents, memberships, teamMemberships] = await Promise.all([
     systemDb.practiceSession.findMany({ where: { userId } }),
     systemDb.coachMessage.findMany({ where: { userId } }),
@@ -21,7 +23,7 @@ export async function exportUserData(userId: string) {
     systemDb.teamMember.findMany({ where: { userId }, select: { teamId: true, status: true, shareRawAnswers: true } }),
   ]);
   await audit({ actorUserId: userId, action: "privacy.data_exported", targetType: "user", targetId: userId });
-  return { exportedAt: new Date().toISOString(), user, sessions, practice, coach, growProfile, growAnswers, growExperiments, plans, consents, memberships, teamMemberships };
+  return { exportedAt: new Date().toISOString(), user, sessions, invitedCvs, practice, coach, growProfile, growAnswers, growExperiments, plans, consents, memberships, teamMemberships };
 }
 
 /**
@@ -44,6 +46,8 @@ export async function deleteUserData(userId: string) {
     await tx.growAnswer.deleteMany({ where: { userId } });
     await tx.growExperiment.deleteMany({ where: { userId } });
     await tx.teamMember.updateMany({ where: { userId }, data: { status: "REMOVED", userId: null, sessionId: null } });
+    const { email } = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } });
+    await tx.invitation.updateMany({ where: { email }, data: { cvText: null, cvAddedAt: null } });
     await tx.user.delete({ where: { id: userId } });
   });
   for (const organizationId of new Set(orgs)) await audit({ organizationId, action: "privacy.subject_deleted", metadata: { at: new Date().toISOString() } });

@@ -2,6 +2,8 @@ import "server-only";
 import { systemDb } from "@/lib/db";
 import { sendMail } from "@/lib/mail";
 import { brandedEmail } from "@/lib/mail/templates";
+import { redactIdentity } from "@/lib/claims";
+import { MAX_CV_TEXT, tidyCvText } from "@/lib/cv-file";
 import { generateToken, hashToken } from "./tokens";
 
 export const INVITATION_DAYS = 14;
@@ -31,6 +33,15 @@ export async function invitationForToken(token: string) {
   return { inv, state: "valid" as const };
 }
 
+/**
+ * A CV as it is kept with an invitation: name, contact and personal details
+ * taken out before it is stored (D-093). Null when there is nothing to read.
+ */
+export function cvForInvitation(cv: string | null | undefined, name?: string | null): string | null {
+  const text = tidyCvText((cv ?? "").slice(0, MAX_CV_TEXT));
+  return text.length < 40 ? null : redactIdentity(text, { name }).text;
+}
+
 /** Create one invitation; optionally email it. Returns the raw token once. */
 export async function createInvitation(opts: {
   organizationId: string;
@@ -45,8 +56,11 @@ export async function createInvitation(opts: {
   minutes: number;
   /** Language of the email (the assessment's language). */
   language?: "en" | "ar";
+  /** The candidate's CV, if the organisation has it. */
+  cvText?: string | null;
 }) {
   const token = generateToken();
+  const cvText = cvForInvitation(opts.cvText, opts.name);
   const inv = await systemDb.invitation.create({
     data: {
       organizationId: opts.organizationId,
@@ -57,6 +71,7 @@ export async function createInvitation(opts: {
       tokenHash: hashToken(token),
       accommodations: (opts.accommodations ?? {}) as object,
       expiresAt: new Date(Date.now() + INVITATION_DAYS * 86400_000),
+      ...(cvText ? { cvText, cvAddedAt: new Date() } : {}),
     },
   });
   if (opts.send) {

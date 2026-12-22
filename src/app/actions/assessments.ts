@@ -7,12 +7,14 @@ import { requirePermission, tenantOf, viewerCan } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
 import { analyzeJobDescription } from "@/lib/hire/jd";
 import { initialSkillWeights, templateAnalysis, type TemplateRow } from "@/lib/hire/templates";
-import { createInvitation, parseCandidateList } from "@/lib/hire/invitations";
+import { createInvitation, cvForInvitation, parseCandidateList } from "@/lib/hire/invitations";
 import { generateToken, hashToken } from "@/lib/hire/tokens";
 import { sendMail } from "@/lib/mail";
 import { brandedEmail } from "@/lib/mail/templates";
 import { appUrl } from "@/lib/hire/invitations";
 import { canInvite } from "@/lib/billing";
+import { MAX_CVS } from "@/lib/hire/cv-limits";
+import { MAX_CV_TEXT } from "@/lib/cv-file";
 import type { BillingBlock } from "@/lib/billing/core";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -128,36 +130,52 @@ export async function archiveAssessment(id: string): Promise<Result> {
 
 const inviteSchema = z.object({
   templateId: z.string(),
-  list: z.string().max(200_000),
+  list: z.string().max(200_000).default(""),
+  /** People invited from their CVs (D-093). The server takes personal details out again before storing. */
+  people: z
+    .array(z.object({ name: z.string().trim().max(120).nullable(), email: z.email().max(254), cvText: z.string().max(MAX_CV_TEXT).nullable() }))
+    .max(MAX_CVS)
+    .default([]),
   send: z.boolean(),
 });
 
 /**
- * Invite candidates by email list or CSV. With send=false, returns links to share yourself.
+ * Invite candidates by email list, CSV or their CVs. With send=false, returns links to share yourself.
  * With billing on, the plan's allowance is checked first (D-066): only people never invited
  * to this assessment count, and a refusal comes back as a typed `billing` error.
+ * A CV for someone already invited who hasn't started is added to that invitation.
  */
-export async function inviteCandidates(input: z.input<typeof inviteSchema>): Promise<Result<{ created: { email: string; link: string }[]; skipped: number }> | BillingBlock> {
+export async function inviteCandidates(input: z.input<typeof inviteSchema>): Promise<Result<{ created: { email: string; link: string }[]; skipped: number; cvAdded: number }> | BillingBlock> {
   const viewer = await requirePermission("candidate.invite");
   const p = inviteSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "invalid" };
-  const people = parseCandidateList(p.data.list);
+  const seen = new Set<string>();
+  const people: { name: string | null; email: string; cvText?: string | null }[] = [
+    ...p.data.people.map((x) => ({ name: x.name || null, email: x.email.toLowerCase(), cvText: x.cvText })),
+    ...parseCandidateList(p.data.list),
+  ].filter((x) => !seen.has(x.email) && seen.add(x.email));
   if (people.length === 0) return { ok: false, error: "noEmails" };
   if (people.length > 500) return { ok: false, error: "tooMany" };
   const template = await withTenant(tenantOf(viewer), (tx) => tx.assessmentTemplate.findUnique({ where: { id: p.data.templateId } }));
   if (!template) return { ok: false, error: "notFound" };
   if (template.status !== "PUBLISHED") return { ok: false, error: "notPublished" };
-  const prior = await withTenant(tenantOf(viewer), (tx) => tx.invitation.findMany({ where: { templateId: template.id }, select: { email: true, status: true } }));
-  const existing = new Set(prior.filter((i) => i.status !== "REVOKED").map((i) => i.email));
+  const prior = await withTenant(tenantOf(viewer), (tx) => tx.invitation.findMany({ where: { templateId: template.id }, select: { id: true, email: true, name: true, status: true, session: { select: { id: true } } } }));
+  const existing = new Map(prior.filter((i) => i.status !== "REVOKED").map((i) => [i.email, i]));
   const everInvited = new Set(prior.map((i) => i.email));
   const gate = await canInvite(template.organizationId, people.filter((x) => !everInvited.has(x.email)).length);
   if (!gate.allowed) return { ok: false, error: "billing", reason: gate.reason, remaining: gate.remaining, canManage: viewerCan(viewer, "billing.manage") };
   const created: { email: string; link: string }[] = [];
   let skipped = 0;
+  let cvAdded = 0;
   const analysis = templateAnalysis(template as unknown as TemplateRow);
   for (const person of people) {
-    if (existing.has(person.email)) {
-      skipped++;
+    const before = existing.get(person.email);
+    if (before) {
+      const cvText = before.session ? null : cvForInvitation(person.cvText, person.name ?? before.name);
+      if (cvText) {
+        await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: before.id }, data: { cvText, cvAddedAt: new Date() } }));
+        cvAdded++;
+      } else skipped++;
       continue;
     }
     const r = await createInvitation({
@@ -171,17 +189,36 @@ export async function inviteCandidates(input: z.input<typeof inviteSchema>): Pro
       roleTitle: analysis?.roleTitle ?? template.title,
       minutes: template.durationMinutes,
       language: template.language === "ar" ? "ar" : "en",
+      cvText: person.cvText,
     });
     created.push({ email: person.email, link: r.link });
   }
-  await audit({ organizationId: template.organizationId, actorUserId: viewer.user.id, action: "candidates.invited", targetType: "template", targetId: template.id, metadata: { count: created.length, emailed: p.data.send } });
+  await audit({ organizationId: template.organizationId, actorUserId: viewer.user.id, action: "candidates.invited", targetType: "template", targetId: template.id, metadata: { count: created.length, emailed: p.data.send, withCv: people.filter((x) => x.cvText).length } });
   revalidatePath(`/app/assessments/${template.id}`);
-  return { ok: true, created, skipped };
+  return { ok: true, created, skipped, cvAdded };
+}
+
+const attachSchema = z.object({ invitationId: z.string(), cvText: z.string().max(MAX_CV_TEXT).nullable() });
+
+/** Add, replace or (with null) take back the CV on an invitation whose candidate hasn't started (D-093). */
+export async function setInvitationCv(input: z.input<typeof attachSchema>): Promise<Result> {
+  const viewer = await requirePermission("candidate.invite");
+  const p = attachSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: "invalid" };
+  const inv = await withTenant(tenantOf(viewer), (tx) => tx.invitation.findUnique({ where: { id: p.data.invitationId }, select: { id: true, name: true, status: true, templateId: true, organizationId: true, session: { select: { id: true } } } }));
+  if (!inv || inv.status === "REVOKED") return { ok: false, error: "notFound" };
+  if (inv.session) return { ok: false, error: "started" };
+  const cvText = cvForInvitation(p.data.cvText, inv.name);
+  if (p.data.cvText !== null && !cvText) return { ok: false, error: "empty" };
+  await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: inv.id }, data: { cvText, cvAddedAt: cvText ? new Date() : null } }));
+  await audit({ organizationId: inv.organizationId, actorUserId: viewer.user.id, action: cvText ? "invitation.cv_added" : "invitation.cv_removed", targetType: "invitation", targetId: inv.id });
+  revalidatePath(`/app/assessments/${inv.templateId}`);
+  return { ok: true };
 }
 
 export async function revokeInvitation(invitationId: string): Promise<Result> {
   const viewer = await requirePermission("candidate.invite");
-  const inv = await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: invitationId }, data: { status: "REVOKED" } }));
+  const inv = await withTenant(tenantOf(viewer), (tx) => tx.invitation.update({ where: { id: invitationId }, data: { status: "REVOKED", cvText: null, cvAddedAt: null } }));
   await audit({ organizationId: inv.organizationId, actorUserId: viewer.user.id, action: "invitation.revoked", targetType: "invitation", targetId: invitationId });
   revalidatePath(`/app/assessments/${inv.templateId}`);
   return { ok: true };

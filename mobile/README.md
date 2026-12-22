@@ -51,8 +51,12 @@ without the bending). With "Reduce transparency" on (iOS, or the browser's
 
 The candidate journey talks only to the candidate API in the web app
 (`/api/m/:token`, see `src/app/api/m/[token]/route.ts` and
-`src/lib/hire/candidate-actions.ts`). The invitation token is the only
-credential.
+`src/lib/hire/candidate-actions.ts`), and to `/api/a/:token/cv` to turn a CV
+file into text (D-093). The invitation token is the only credential.
+
+The CV step (`screens/cv-card.tsx`) picks files with expo-document-picker and
+sends them with expo-file-system (`lib/cv-file.ts`; `lib/cv-file.web.ts` in a
+browser). Both are native modules: an app built before D-093 needs a new build.
 
 ## Run it
 
