@@ -13,18 +13,18 @@ import type { SaveState } from "../state/drafts";
 import { IntegrityContext, useIntegrity } from "../state/integrity";
 import { Button } from "../ui/button";
 import { DrawnCheck, FADE } from "../ui/motion";
-import { Notice } from "../ui/primitives";
+import { hairline, Notice } from "../ui/primitives";
 import { T } from "../ui/text";
 import { useChoiceTask } from "../tasks/choice";
 import { TaskKindContext } from "../tasks/parts";
 import { useAllocationTask, useRankingTask } from "../tasks/ranking";
 import { useDesignTask, useFollowUp, useWrittenTask } from "../tasks/written";
-import { useChainTask, useForcedChoiceTask } from "../tasks/sequence";
+import { useChainTask, useForcedChoiceTask, useHowMuchTask } from "../tasks/sequence";
 import { useInboxTask } from "../tasks/inbox";
 import { useRoleplayTask } from "../tasks/roleplay";
 import type { SlideSpec, TaskContext, TaskResult } from "../tasks/types";
 import type { CardTone } from "./card-surface";
-import { Glass, NextHint, QuietTimer, SlideRail, TOPBAR_H, TopBar, useDeckInsets } from "./chrome";
+import { EdgeBar, NextHint, QuietTimer, SlideRail, TOPBAR_H, TopBar, useDeckInsets } from "./chrome";
 import { Cover } from "./cover";
 import { createIndexStore, useIsCurrentPage, usePageIndex, type IndexStore } from "./index-store";
 import { MaterialCard } from "./materials";
@@ -33,6 +33,9 @@ import { CARD_PAD, useCardGeometry, type PagerHandle } from "./pager-context";
 import { Slide } from "./slide";
 import { useKeyboardLift } from "./keyboard";
 import { BarClock, useStoryTime } from "./story";
+
+/** The kinds of question this version of the app can ask; anything newer gets the "update the app" screen. */
+export const canAnswer = (kind: string) => kind in TASKS;
 
 const TASKS: Record<string, (ctx: TaskContext) => TaskResult> = {
   choice: useChoiceTask,
@@ -43,6 +46,7 @@ const TASKS: Record<string, (ctx: TaskContext) => TaskResult> = {
   inbox: useInboxTask,
   chain: useChainTask,
   forced_choice: useForcedChoiceTask,
+  how_much: useHowMuchTask,
   roleplay: useRoleplayTask,
 };
 
@@ -135,12 +139,15 @@ export function SceneScreen({ view, actions, online }: { view: ItemView; actions
 
   // ── The cards ────────────────────────────────────────────────────────────
   // The situation and the materials are memoised: they render once per scene.
-  const chapter = view.world.chapters[view.chapterIndex]?.title ?? "";
+  // Questions about the person's own work, and cases from another company, sit outside the week: the eyebrow says so instead of the chapter.
+  const place = item.aboutYou ? t("item.aboutYou") : item.guest ? t("item.guest", { company: item.guest.company }) : (view.world.chapters[view.chapterIndex]?.title ?? "");
+  const cast = item.guest?.cast ?? view.world.cast;
+  const company = item.guest?.company ?? view.world.companyName;
   const kinds = content.materials.map((m) => m.kind).join(",");
   const at = (specs: SlideSpec[], s: Stage) => specs.map((spec) => ({ ...spec, at: s }));
   const all: (SlideSpec & { at: Stage })[] = [
-    { key: "cover", tone: "hero", at: "MAIN", node: <Cover title={content.title} scenario={content.scenario} kinds={kinds} chapter={chapter} cast={view.world.cast} moment={moment} note={note} /> },
-    ...content.materials.map((m, i) => ({ key: `material-${m.id}`, at: "MAIN" as const, node: <MaterialCard material={m} n={i + 1} total={content.materials.length} company={view.world.companyName} /> })),
+    { key: "cover", tone: "hero", at: "MAIN", node: <Cover title={content.title} scenario={content.scenario} kinds={kinds} chapter={place} cast={cast} moment={moment} note={note} /> },
+    ...content.materials.map((m, i) => ({ key: `material-${m.id}`, at: "MAIN" as const, node: <MaterialCard material={m} n={i + 1} total={content.materials.length} company={company} /> })),
   ];
   if (stage === "MAIN") all.push(...at(main.slides, "MAIN"));
   else {
@@ -256,7 +263,7 @@ export function SceneScreen({ view, actions, online }: { view: ItemView; actions
           />
           {toast ? (
             <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(200)} pointerEvents="none" style={{ position: "absolute", top: insets.top + 8, left: 20, right: 20, alignItems: "center", zIndex: 20 }}>
-              <View accessibilityLiveRegion="polite" style={[{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 11, borderRadius: radius.pill, backgroundColor: c.text, maxWidth: 420 }, lift("float", c)]}>
+              <View accessibilityLiveRegion="polite" style={[{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 11, borderRadius: radius.control, backgroundColor: c.text, maxWidth: 420 }, lift("float", c)]}>
                 <Lock size={14} color={c.canvas} />
                 <T variant="footnote" style={{ color: c.canvas, flexShrink: 1 }}>
                   {toast}
@@ -307,8 +314,8 @@ function Sealed({ summary, compact, fresh }: { summary: React.ReactNode; compact
           {tm("sentBody")}
         </T>
       </View>
-      <View style={{ padding: 18, gap: 10, borderRadius: 20, backgroundColor: c.surfaceSubtle }}>
-        <T variant="label" tone="tertiary">
+      <View style={{ paddingTop: 16, gap: 10, borderTopWidth: hairline, borderColor: c.hairline }}>
+        <T variant="footnote" tone="tertiary">
           {tm("yourAnswer")}
         </T>
         {summary}
@@ -367,7 +374,7 @@ function SubmitBar({ ready, label, loading, done, onPress, failure, online }: { 
   const keyboardLift = useKeyboardLift(card ? card.bottomGap : bottom);
   return (
     <Animated.View style={[{ position: "absolute", left: 0, right: 0, bottom: 0 }, keyboardLift]}>
-      <Glass edge="top" fill={card ? alpha(c.surface, 0.86) : undefined} style={{ paddingTop: 12, paddingBottom: card ? 14 : bottom + 8, paddingHorizontal: card ? CARD_PAD : 20 }}>
+      <EdgeBar edge="top" fill={card ? c.surface : undefined} style={{ paddingTop: 12, paddingBottom: card ? 14 : bottom + 8, paddingHorizontal: card ? CARD_PAD : 20 }}>
         <View style={{ gap: 10, width: "100%", maxWidth: 600, alignSelf: "center" }}>
           {failure ? (
             <Notice tone={failure === "offline" || !online ? "warning" : "critical"} icon={failure === "offline" ? WifiOff : undefined} action={<Button size="sm" variant="secondary" icon={RotateCw} label={t("retry")} onPress={onPress} />}>
@@ -380,7 +387,7 @@ function SubmitBar({ ready, label, loading, done, onPress, failure, online }: { 
           )}
           <Button testID="submit" variant="primary" label={label} accessibilityLabel={done ? tm("sent") : undefined} onPress={onPress} disabled={!ready} loading={loading} done={done} full />
         </View>
-      </Glass>
+      </EdgeBar>
     </Animated.View>
   );
 }

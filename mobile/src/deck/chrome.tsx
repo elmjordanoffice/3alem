@@ -1,12 +1,10 @@
 import * as React from "react";
-import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
-import { BlurView } from "expo-blur";
+import { AccessibilityInfo, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { ChevronUp, Clock, Eye, EyeOff } from "lucide-react-native";
 import { formatDuration, useLocale, useT } from "../i18n";
-import { fonts, radius, spring, useTheme } from "../theme";
-import { GlassSurface } from "../ui/glass";
+import { fonts, GUTTER, radius, spring, useTheme } from "../theme";
 import { FADE, OUT } from "../ui/motion";
 import { Press } from "../ui/press";
 import { hairline } from "../ui/primitives";
@@ -22,26 +20,15 @@ export function useDeckInsets() {
 }
 
 /**
- * A bar over the content: Liquid Glass edge to edge (see ui/glass: Apple's
- * material on iOS 26, frosted elsewhere, solid under "Reduce transparency"),
- * with a faint edge. Inside a card (`fill`), a frosted wash of the card's own
- * surface instead.
+ * A bar pinned to an edge, over the content: solid, closed by one hairline. The
+ * assessment is plain (D-082), so nothing smears behind a button; glass stays
+ * on Learn's floating navigation.
  */
-export function Glass({ children, style, edge = "bottom", fill }: { children?: React.ReactNode; style?: object; edge?: "top" | "bottom" | "none"; fill?: string }) {
-  const { c, dark } = useTheme();
-  const line = edge !== "none" ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, [edge]: 0, height: hairline, backgroundColor: c.hairline, opacity: 0.7 }} /> : null;
-  if (!fill)
-    return (
-      <GlassSurface radius={0} shadow={false} style={style}>
-        {line}
-        {children}
-      </GlassSurface>
-    );
+export function EdgeBar({ children, style, edge = "bottom", fill }: { children?: React.ReactNode; style?: StyleProp<ViewStyle>; edge?: "top" | "bottom"; fill?: string }) {
+  const { c } = useTheme();
   return (
-    <View style={[{ overflow: "hidden" }, style]}>
-      <BlurView intensity={Platform.OS === "ios" ? 60 : 40} tint={dark ? "systemChromeMaterialDark" : "systemChromeMaterialLight"} style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
-      {line}
+    <View style={[{ backgroundColor: fill ?? c.canvas }, style]}>
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, [edge]: 0, height: hairline, backgroundColor: c.hairline }} />
       {children}
     </View>
   );
@@ -62,7 +49,7 @@ export function ChapterRail({ chapters, current, sweep }: { chapters: string[]; 
         i === current ? (
           <CurrentChapter key={name + i} sweep={Boolean(sweep)} />
         ) : (
-          <View key={name + i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < current ? c.accent : c.hairlineStrong, opacity: i > current ? 0.7 : 1 }} />
+          <View key={name + i} style={{ flex: 1, height: 3, borderRadius: 1.5, backgroundColor: i < current ? c.accent : c.hairlineStrong, opacity: i > current ? 0.7 : 1 }} />
         ),
       )}
     </View>
@@ -79,7 +66,7 @@ function CurrentChapter({ sweep }: { sweep: boolean }) {
   // `start: 0` is the reading start, so the fill runs right to left in Arabic.
   const fill = useAnimatedStyle(() => (reduceMotion ? { width: "100%", opacity: f.value } : { width: `${f.value * 100}%`, opacity: f.value > 0 ? 1 : 0 }));
   return (
-    <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: c.signal, overflow: "hidden" }}>
+    <View style={{ flex: 1, height: 3, borderRadius: 1.5, backgroundColor: c.signal, overflow: "hidden" }}>
       <Animated.View style={[{ position: "absolute", top: 0, bottom: 0, start: 0, borderRadius: 2, backgroundColor: c.accent }, fill]} />
     </View>
   );
@@ -102,7 +89,7 @@ function SaveDot({ state }: { state: SaveState }) {
 }
 
 /**
- * A quiet timer, only on timed tasks: a pill. It never flashes or turns red,
+ * A quiet timer, only on timed tasks. It never flashes or turns red,
  * it can be hidden, and screen readers hear it only at 5 and 1 minutes left.
  */
 export function QuietTimer({ deadline, onExpire }: { deadline: number; onExpire?: () => void }) {
@@ -130,7 +117,7 @@ export function QuietTimer({ deadline, onExpire }: { deadline: number; onExpire?
   }, [remaining, onExpire, t]);
   const low = remaining <= 120;
   return (
-    <Press depth={0.95} onPress={() => setHidden((h) => !h)} accessibilityLabel={hidden ? t("show") : `${t("remaining", { time: formatDuration(remaining) })}. ${t("hide")}`} style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: c.surfaceSunken }}>
+    <Press depth={0.95} onPress={() => setHidden((h) => !h)} accessibilityLabel={hidden ? t("show") : `${t("remaining", { time: formatDuration(remaining) })}. ${t("hide")}`} style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 10, borderRadius: radius.control, backgroundColor: c.surfaceSunken }}>
       <Clock size={14} color={c.tertiary} strokeWidth={2} />
       <T variant="footnote" tone="secondary" latin style={{ fontVariant: ["tabular-nums"] }}>
         {hidden ? t("hidden") : low ? t("lowLeft", { time: formatDuration(remaining) }) : formatDuration(remaining)}
@@ -147,8 +134,8 @@ export function TopBar({ orgName, chapters, chapterIndex, save, timer, chapterDo
   const { safeTop } = useDeckInsets();
   const t = useT("components.chapters");
   return (
-    <Glass style={{ position: "absolute", top: 0, left: 0, right: 0, paddingTop: safeTop, zIndex: 10 }}>
-      <View style={{ height: TOPBAR_H, paddingHorizontal: 18, justifyContent: "center", gap: 9 }}>
+    <EdgeBar style={{ position: "absolute", top: 0, left: 0, right: 0, paddingTop: safeTop, zIndex: 10 }}>
+      <View style={{ height: TOPBAR_H, paddingHorizontal: GUTTER, justifyContent: "center", gap: 9 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
             <T variant="caption" latin style={{ color: c.actionText, fontFamily: fonts.sans[800], fontSize: 11, lineHeight: 14, letterSpacing: 0 }} align="center">
@@ -170,7 +157,7 @@ export function TopBar({ orgName, chapters, chapterIndex, save, timer, chapterDo
         </View>
         <ChapterRail chapters={chapters} current={chapterIndex} sweep={chapterDone} />
       </View>
-    </Glass>
+    </EdgeBar>
   );
 }
 
@@ -224,7 +211,7 @@ function RailDot({ active, color, halo, pulse, order }: { active: boolean; color
   );
 }
 
-/** The quiet affordance at the bottom of a page: a round button whose chevron drifts, for those who don't swipe. */
+/** The quiet affordance at the bottom of a page: a small button whose chevron drifts, for those who don't swipe. */
 export function NextHint({ onPress, label, first, onHero }: { onPress: () => void; label: string; first?: boolean; onHero?: boolean }) {
   const { c, reduceMotion } = useTheme();
   const t = useT("mobile.deck");
@@ -244,7 +231,7 @@ export function NextHint({ onPress, label, first, onHero }: { onPress: () => voi
             {t("swipeUp")}
           </T>
         ) : null}
-        <Animated.View style={[{ width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", backgroundColor: onHero ? "rgba(255,255,255,0.14)" : c.accentSubtle }, drift]}>
+        <Animated.View style={[{ width: 40, height: 40, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: onHero ? "rgba(255,255,255,0.14)" : c.accentSubtle }, drift]}>
           <ChevronUp size={19} color={onHero ? c.heroText : c.accentText} strokeWidth={2.4} />
         </Animated.View>
       </Press>

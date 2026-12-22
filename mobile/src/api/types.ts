@@ -57,7 +57,15 @@ export type CandidateView =
       allowed: { extraTime: boolean; untimed: boolean; largerText: boolean };
       defaultLocale: "en" | "ar";
     }
-  | { view: "briefing"; branding: Branding; world: PublicWorld; minutes: number; roleTitle: string }
+  | {
+      view: "briefing";
+      branding: Branding;
+      world: PublicWorld;
+      minutes: number;
+      roleTitle: string;
+      /** How many scenes at the end ask about things the CV says. Optional: older servers don't send it. */
+      cvQuestions?: number;
+    }
   | { view: "preparing"; branding: Branding }
   | { view: "transition"; branding: Branding; world: PublicWorld; chapterIndex: number; recap: string[] }
   | {
@@ -75,10 +83,16 @@ export type CandidateView =
         timed: boolean;
         presentedAt: string;
         roleplay?: { transcript: TranscriptTurn[] };
+        /** Questions about the candidate's own work (their CV, how they like to work): shown outside the story. */
+        aboutYou?: boolean;
+        /** A case set in another company: its name and people, so nobody mistakes it for the week's company. */
+        guest?: { company: string; cast: { name: string; role: string }[] };
       };
       /** The scene's moment, and a note about the last scene when this one has just opened. Optional: older servers don't send it. */
       story?: { clock: StoryClock; note: StoryNote | null };
     }
+  /** The last part of a longer session (src/lib/stretch): scenes that get harder, then hints. */
+  | { view: "stretch"; branding: Branding; stretch: StretchView }
   | { view: "paused"; branding: Branding; world: PublicWorld; chapterIndex: number; minutesLeft: number }
   | { view: "complete"; branding: Branding; roleTitle: string; recap?: Recap };
 
@@ -91,6 +105,44 @@ export interface Recap {
   minutes: number;
   habits: RecapHabit[];
 }
+
+/** One scene of the ladder, as src/lib/stretch/view.ts sends it. Nothing in it gives an answer away. */
+export interface StretchScene {
+  caseId: string;
+  title: string;
+  place: string;
+  scene: string[];
+  asks: { id: string; q: string; a: string | null }[];
+  asksLeft: number;
+  courses: { id: string; text: string }[];
+  /** The decision, once made. The steps are empty until then. */
+  course: string | null;
+  steps: { id: string; text: string }[];
+  stepsToPick: number;
+  turn?: { text: string | null; firstCourse: string | null };
+}
+
+export type StretchHint =
+  | { n: 1 | 2; text: string }
+  | { n: 3; idea: string; example: string }
+  | { n: 4; facts: { q: string; a: string }[]; course: { text: string; why: string }; steps: { text: string; why: string }[] };
+
+export type StretchView = { name: string; at: number } & (
+  | { step: "intro"; maxScenes: number }
+  | { step: "scene"; number: number; maxScenes: number; scene: StretchScene }
+  | { step: "hints"; scene: StretchScene; hints: StretchHint[]; canTry: boolean; tried: boolean; previous: { course: string; steps: string[]; why: string } }
+  | { step: "fresh"; scene: StretchScene }
+  | { step: "done" }
+);
+
+/** One move on the ladder. */
+export type StretchMove =
+  | { do: "begin" }
+  | { do: "ask"; caseId: string; id: string }
+  | { do: "course"; caseId: string; id: string }
+  | { do: "answer"; caseId: string; at: number; steps: string[]; why: string }
+  | { do: "hint"; caseId: string; n: 1 | 2 | 3 | 4 }
+  | { do: "on"; caseId: string };
 
 export type View<K extends CandidateView["view"]> = Extract<CandidateView, { view: K }>;
 export type ItemView = View<"item">;

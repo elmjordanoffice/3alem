@@ -7,7 +7,7 @@ import { Library as LibraryIcon, Search, X } from "lucide-react-native";
 import { BOOKS, GOALS, LESSONS, bookOf, searchLessons, type GoalKey, type Lesson } from "../../../../src/lib/learn";
 import { ALL_BOOKS } from "../../../../src/lib/learn/books";
 import { useLocale, useT } from "../../i18n";
-import { HIT, lift, radius, useTheme } from "../../theme";
+import { GUTTER, HIT, lift, radius, useTheme } from "../../theme";
 import { Chip, noOutline } from "../../ui/primitives";
 import { Press } from "../../ui/press";
 import { T, useTypeSpec } from "../../ui/text";
@@ -38,7 +38,7 @@ export function Library() {
   const [q, setQ] = React.useState("");
   const [goal, setGoal] = React.useState<GoalKey | null>(null);
   const [focused, setFocused] = React.useState(false);
-  const colW = Math.min(width, FEED_MAX) - 32;
+  const colW = Math.min(width, FEED_MAX) - GUTTER * 2;
   const coverW = Math.floor((colW - 12) / 2);
 
   const results = React.useMemo(() => (q.trim() ? searchLessons(q) : []), [q]);
@@ -66,7 +66,7 @@ export function Library() {
           </T>
         </View>
         <View style={{ width: colW, gap: 16 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50, paddingHorizontal: 14, borderRadius: radius.field, backgroundColor: c.field, borderWidth: focused ? 2 : 0, borderColor: c.accent }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, height: 48, borderRadius: radius.control, backgroundColor: c.field, borderWidth: focused ? 2 : 1, borderColor: focused ? c.accent : c.hairline, paddingHorizontal: focused ? 13 : 14 }}>
             <Search size={19} color={c.tertiary} strokeWidth={2.2} />
             <TextInput
               value={q}
@@ -82,11 +82,11 @@ export function Library() {
               cursorColor={c.accentText}
               keyboardAppearance={dark ? "dark" : "light"}
               testID="library-search"
-              style={{ flex: 1, minHeight: 46, color: c.text, fontFamily: spec.family, fontSize: 16, textAlign: "auto", writingDirection: "auto", ...noOutline } as object}
+              style={{ flex: 1, height: 44, color: c.text, fontFamily: spec.family, fontSize: 16, textAlign: "auto", writingDirection: "auto", ...noOutline } as object}
             />
             {q ? (
-              <Press onPress={() => setQ("")} accessibilityLabel={t("clear")} depth={0.9} hitSlop={8} style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceSunken }}>
-                <X size={16} color={c.secondary} />
+              <Press onPress={() => setQ("")} accessibilityLabel={t("clear")} depth={0.9} style={{ width: HIT, height: HIT, marginEnd: -12, alignItems: "center", justifyContent: "center" }}>
+                <X size={18} color={c.secondary} strokeWidth={2} />
               </Press>
             ) : null}
           </View>
@@ -103,7 +103,7 @@ export function Library() {
           </View>
         ) : (
           <>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 16, alignSelf: "stretch" }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: Math.max(16, (width - colW) / 2), gap: 8 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 16, alignSelf: "stretch" }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: Math.max(GUTTER, (width - colW) / 2), gap: 8 }}>
               <Chip label={t("all")} selected={!goal} onPress={() => setGoal(null)} />
               {goals.map((g) => (
                 <Chip key={g.key} label={tx(g.label)} selected={goal === g.key} onPress={() => setGoal(goal === g.key ? null : g.key)} />
@@ -129,7 +129,7 @@ export function Library() {
               </View>
             ) : null}
 
-            <T variant="caption" testID="library-notice" style={{ width: colW, marginTop: 32, color: c.secondary, textAlign: "center" }}>
+            <T variant="footnote" testID="library-notice" style={{ width: colW, marginTop: 32, color: c.secondary }}>
               {t("notice")}
             </T>
           </>
@@ -145,7 +145,7 @@ function ComingSoon({ width }: { width: number }) {
   const { c } = useTheme();
   const t = useT("mobile.learn.library");
   return (
-    <View accessible accessibilityLabel={`${t("more")}. ${t("moreBody")}`} style={{ width, height: Math.round(width * 1.36), borderRadius: radius.card, borderWidth: 1.5, borderStyle: "dashed", borderColor: c.hairlineStrong, padding: 14, justifyContent: "space-between" }}>
+    <View accessible accessibilityLabel={`${t("more")}. ${t("moreBody")}`} style={{ width, height: Math.round(width * 1.36), borderRadius: radius.card, borderWidth: 1, borderStyle: "dashed", borderColor: c.hairlineStrong, padding: 14, justifyContent: "space-between" }}>
       <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.surfaceSunken, alignItems: "center", justifyContent: "center" }}>
         <LibraryIcon size={19} color={c.tertiary} strokeWidth={2} />
       </View>
@@ -168,16 +168,16 @@ function LessonRow({ lesson, read }: { lesson: Lesson; read: boolean }) {
   const book = bookOf(lesson);
   const open = () => router.push(`/lesson/${lesson.id}`);
   return (
-    <Press onPress={open} depth={0.98} accessibilityLabel={`${tx(lesson.title)}, ${tx(book?.title)}`} style={[{ flexDirection: "row", gap: 14, alignItems: "center", minHeight: HIT, padding: 10, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}>
-      <LessonThumb lesson={lesson} look={bookLook(book)} width={64} read={read} />
+    <Press onPress={open} depth={0.98} accessibilityLabel={`${tx(lesson.title)}, ${tx(book?.title)}`} style={[{ flexDirection: "row", gap: 14, alignItems: "center", minHeight: HIT, padding: 14, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}>
+      <LessonThumb lesson={lesson} look={bookLook(book)} width={56} read={read} />
       <View style={{ flex: 1, gap: 3 }}>
-        <T variant="headline" numberOfLines={2}>
+        <T variant="headline">
           {tx(lesson.title)}
         </T>
-        <T variant="footnote" numberOfLines={1} style={{ color: inkOf(book?.tone, c) }}>
+        <T variant="footnote" style={{ color: inkOf(book?.tone, c) }}>
           {tx(book?.title)}
         </T>
-        <T variant="footnote" tone="secondary" numberOfLines={2}>
+        <T variant="footnote" tone="secondary">
           {tx(lesson.takeaway)}
         </T>
       </View>

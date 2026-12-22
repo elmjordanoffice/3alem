@@ -12,6 +12,7 @@ import { useLocale, useT } from "../i18n";
 import { fonts, HIT, lift, radius, useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Press } from "../ui/press";
+import { hairline } from "../ui/primitives";
 import { T } from "../ui/text";
 import { areaLook } from "./areas";
 import { ProgressBar, ToneAvatar, ToneFill, useFamily, useTx } from "./parts";
@@ -25,10 +26,10 @@ export function useAreaShort() {
   return React.useCallback((key: string) => t(key), [t]);
 }
 
-/** "1 of 3 learned · 0 at Proficient+", or "Lessons on the way" while an area has no lessons yet. */
+/** "1 of 3 learned", with "· 2 at Proficient+" once there are any, or "Lessons on the way" while an area has no lessons yet. */
 export function useAreaLine() {
   const t = useT("mobile.learn.skills");
-  return React.useCallback((p: { total: number; learned: number; proficient: number }) => (p.total ? t("progress", { learned: p.learned, total: p.total, proficient: p.proficient }) : t("soon")), [t]);
+  return React.useCallback((p: { total: number; learned: number; proficient: number }) => (p.total ? t(p.proficient ? "progress" : "learnedOf", { learned: p.learned, total: p.total, proficient: p.proficient }) : t("soon")), [t]);
 }
 
 /**
@@ -54,12 +55,12 @@ export function LevelChip({ level, learned, areaKey }: { level: 0 | PracticeLeve
 }
 
 /**
- * A skill area on the Skills tab: a white card with the area's avatar (its
- * flat hue), the framework's name in the serif and its description, a thin bar
- * of progress in the area's ink and "x of y learned · z at Proficient+". The
- * areas the person chose say so above the name.
+ * A skill area on the Skills tab: a row of one list, under a hairline, with
+ * the area's avatar (its flat hue), the framework's name in the serif and its
+ * description, a thin bar of progress in the area's ink and "x of y learned ·
+ * z at Proficient+". The areas the person chose say so above the name.
  */
-export const AreaCard = React.memo(function AreaCard({ area, progress, focus }: { area: DomainDef; progress: LearnProgress; focus: boolean }) {
+export const AreaRow = React.memo(function AreaRow({ area, progress, focus, first }: { area: DomainDef; progress: LearnProgress; focus: boolean; first: boolean }) {
   const { c } = useTheme();
   const { rtl } = useLocale();
   const tx = useTx();
@@ -76,30 +77,29 @@ export const AreaCard = React.memo(function AreaCard({ area, progress, focus }: 
       depth={0.98}
       accessibilityLabel={`${name}. ${focus ? `${t("focus")}. ` : ""}${line(p)}`}
       testID={`area-card-${area.key}`}
-      style={[{ borderRadius: radius.card, backgroundColor: c.surface, flexDirection: "row", alignItems: "flex-start", gap: 16, padding: 16 }, lift("card", c)]}
+      style={{ flexDirection: "row", alignItems: "flex-start", gap: 14, paddingVertical: 18, marginHorizontal: 20, borderTopWidth: first ? 0 : hairline, borderColor: c.hairline }}
     >
-      <ToneAvatar look={look} size={56} />
+      <ToneAvatar look={look} size={44} />
       <View style={{ flex: 1, gap: 4 }}>
         {focus ? (
-          <T variant="label" style={{ color: ink }}>
+          <T variant="footnote" style={{ color: ink }}>
             {t("focus")}
           </T>
         ) : null}
-        <T variant="displaySm" numberOfLines={2} style={{ fontSize: rtl ? 20 : 20, lineHeight: rtl ? 34 : 25 }}>
-          {name}
-        </T>
-        <T variant="footnote" tone="secondary" numberOfLines={2}>
+        <T variant="headline">{name}</T>
+        <T variant="footnote" tone="secondary">
           {tx(area.description)}
         </T>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 }}>
-          <ProgressBar progress={p.share} color={ink} track={c.surfaceSunken} height={4} style={{ flex: 1 }} />
-          <T variant="caption" tone="tertiary" numberOfLines={1}>
+        {/* The bar on its own line, so the words beside it are never cut off (Arabic runs longer). */}
+        <View style={{ gap: 6, marginTop: 10 }}>
+          <ProgressBar progress={p.share} color={ink} track={c.surfaceSunken} />
+          <T variant="footnote" tone="tertiary">
             {line(p)}
           </T>
         </View>
       </View>
       <View style={{ alignSelf: "center" }}>
-        <Chevron size={20} color={c.tertiary} strokeWidth={2.2} />
+        <Chevron size={18} color={c.muted} strokeWidth={2} />
       </View>
     </Press>
   );
@@ -120,8 +120,8 @@ export function useNextStep() {
   );
 }
 
-/** A sub-skill on its area's page: a mark for where you are, its name and next step, and its level chip. */
-export function SubSkillRow({ sub, areaKey }: { sub: SubSkillDef; areaKey: string }) {
+/** A sub-skill on its area's page, a row of one list: a mark for where you are, its name and next step, and its level chip. */
+export function SubSkillRow({ sub, areaKey, first }: { sub: SubSkillDef; areaKey: string; first: boolean }) {
   const { c, dark } = useTheme();
   const { rtl } = useLocale();
   const tx = useTx();
@@ -140,20 +140,22 @@ export function SubSkillRow({ sub, areaKey }: { sub: SubSkillDef; areaKey: strin
       depth={0.98}
       accessibilityLabel={`${tx(sub.name)}. ${step.label}`}
       testID={`sub-${sub.key}`}
-      style={[{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 72, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 72, marginHorizontal: 20, paddingVertical: 12, borderTopWidth: first ? 0 : hairline, borderColor: c.hairline }}
     >
       <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: step.kind === "soon" ? c.surfaceSunken : step.kind === "done" ? ink : washOf(look.tone, c) }}>
         <Mark size={19} color={step.kind === "soon" ? c.tertiary : step.kind === "done" ? (dark ? c.canvas : "#FFFFFF") : ink} strokeWidth={2.4} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <T variant="headline" numberOfLines={2} tone={step.kind === "soon" ? "secondary" : "text"}>
-          {tx(sub.name)}
-        </T>
-        <T variant="footnote" numberOfLines={2} style={{ color: step.kind === "soon" ? c.tertiary : ink }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4 }}>
+          <T variant="headline" tone={step.kind === "soon" ? "secondary" : "text"} style={{ flexShrink: 1 }}>
+            {tx(sub.name)}
+          </T>
+          {track && (st.learned || st.level) ? <LevelChip level={st.level} learned={st.learned} areaKey={areaKey} /> : null}
+        </View>
+        <T variant="footnote" style={{ color: step.kind === "soon" ? c.tertiary : ink }}>
           {step.label}
         </T>
       </View>
-      {track && (st.learned || st.level) ? <LevelChip level={st.level} learned={st.learned} areaKey={areaKey} /> : null}
       <Chevron size={18} color={c.tertiary} />
     </Press>
   );
@@ -194,13 +196,13 @@ function Rung({ sub, areaKey, level, reached, here, last }: { sub: SubSkillDef; 
   return (
     <View style={{ flexDirection: "row", gap: 14 }}>
       <View style={{ width: 32, alignItems: "center" }}>
-        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: reached ? tone(look.tone).via : c.surface, borderWidth: reached ? 0 : 1.5, borderColor: here ? ink : c.hairlineStrong, overflow: "hidden" }}>
+        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: reached ? tone(look.tone).via : c.surface, borderWidth: reached ? 0 : 1, borderColor: here ? ink : c.hairlineStrong, overflow: "hidden" }}>
           {reached ? <ToneFill tone={look.tone} sheen={false} /> : null}
           <T latin variant="footnote" style={{ color: reached ? "#FFFFFF" : c.secondary, fontFamily: fonts.sans[700] }}>
             {level}
           </T>
         </View>
-        {!last ? <View style={{ flex: 1, width: 2, marginVertical: 3, borderRadius: 1, backgroundColor: reached && !here ? ink : c.hairline }} /> : null}
+        {!last ? <View style={{ flex: 1, width: 1, marginVertical: 4, backgroundColor: reached && !here ? ink : c.hairline }} /> : null}
       </View>
       <Press
         onPress={() => setOpen((o) => !o)}
@@ -231,7 +233,7 @@ function Rung({ sub, areaKey, level, reached, here, last }: { sub: SubSkillDef; 
           {anchor}
         </T>
         {level === 5 ? (
-          <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start", marginTop: 6, padding: 10, borderRadius: radius.control, backgroundColor: c.surfaceSubtle }}>
+          <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start", marginTop: 4 }}>
             <Info size={15} color={c.secondary} strokeWidth={2.2} style={{ marginTop: 3 }} />
             <T variant="footnote" tone="secondary" style={{ flex: 1 }}>
               {t("expertNote")}

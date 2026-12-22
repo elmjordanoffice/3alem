@@ -3,12 +3,12 @@ import { View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import type { FairnessAnswers, Recap, View as V } from "../api/types";
 import { useLocale, useT } from "../i18n";
-import { fonts, lift, radius, tiles, useTheme, type TileTone } from "../theme";
+import { radius, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
 import { Button } from "../ui/button";
 import { MarkLive } from "../ui/brand";
 import { Entrance, useCountUp } from "../ui/motion";
-import { Card, Chip, HeroCard, NumberBadge, TextArea, Tile } from "../ui/primitives";
+import { Card, Chip, HeroCard, hairline, NumberBadge, StatRow, TextArea } from "../ui/primitives";
 import { Press } from "../ui/press";
 import { T } from "../ui/text";
 import { OrgHeader, Screen } from "./scaffold";
@@ -82,8 +82,8 @@ export function Complete({ v, onFeedback, onFairness }: { v: V<"complete">; onFe
                 {t("feedbackHint")}
               </T>
             </View>
-            {/* A 1–5 scale reads left to right in both languages. */}
-            <View style={{ direction: "ltr", gap: 6 }}>
+            {/* The scale starts at the reading start, so it runs right to left in Arabic, as on the web. */}
+            <View style={{ gap: 6 }}>
               <View accessibilityRole="radiogroup" accessibilityLabel={t("feedbackTitle")} style={{ flexDirection: "row", gap: 8 }}>
                 {[1, 2, 3, 4, 5].map((r) => {
                   const on = rating === r;
@@ -99,7 +99,7 @@ export function Complete({ v, onFeedback, onFairness }: { v: V<"complete">; onFe
                         haptic.select();
                         setRating(r);
                       }}
-                      style={[{ flex: 1, height: 52, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.accent : c.surfaceSunken }, on ? lift("glow", c) : null]}
+                      style={{ flex: 1, height: 52, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.accent : c.surfaceSunken }}
                     >
                       <T variant="headline" latin align="center" style={{ color: on ? c.actionText : c.text }}>
                         {r}
@@ -148,14 +148,12 @@ export function Complete({ v, onFeedback, onFairness }: { v: V<"complete">; onFe
 
 const KNOWN_HABITS = new Set<string>(["reasons", "ownership", "checking", "tradeoffs", "perspective", "specifics", "contingency", "options", "calibration", "learning", "people"]);
 
-/** One tile per count, in the chart order: violet, blue, teal, coral. */
-const TILE_TONES: TileTone[] = ["violet", "blue", "teal", "coral"];
-
 /** What they got through and the habits their own words showed: closure, not a verdict. Counts of what they did, never a score. */
 function RecapCard({ recap, org }: { recap: Recap; org: string }) {
   const t = useT("candidate.complete.recap");
   const { c } = useTheme();
   const { n } = useLocale();
+  const { rtl } = useLocale();
   const stats = [
     { k: "scenes", v: recap.scenes },
     { k: "followUps", v: recap.followUps },
@@ -166,30 +164,16 @@ function RecapCard({ recap, org }: { recap: Recap; org: string }) {
   const habits = recap.habits.filter((h) => KNOWN_HABITS.has(h)).slice(0, 3);
   return (
     <Card style={{ gap: 18 }}>
-      <T variant="label" tone="tertiary" accessibilityRole="header">
+      <T variant="headline" accessibilityRole="header">
         {t("title")}
       </T>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-        {stats.map((s, i) => {
-          const tone = TILE_TONES[i % TILE_TONES.length]!;
-          return (
-            <View key={s.k} accessible accessibilityLabel={`${n(s.v)} ${t(s.k, { n: s.v })}`} style={{ flexBasis: "45%", flexGrow: 1 }}>
-              <Tile tone={tone} style={{ paddingHorizontal: 16, paddingVertical: 16, gap: 4, minHeight: 96, justifyContent: "flex-end" }}>
-                <CountUp value={s.v} delay={FINISH.count} color={tiles[tone].text} />
-                <T variant="footnote" style={{ color: tiles[tone].text }}>
-                  {t(s.k, { n: s.v })}
-                </T>
-              </Tile>
-            </View>
-          );
-        })}
-      </View>
+      <StatRow columns={2} stats={stats.map((s) => ({ value: <CountUp value={s.v} delay={FINISH.count} />, label: t(s.k, { n: s.v }), a11y: `${n(s.v)} ${t(s.k, { n: s.v })}` }))} />
       {habits.length ? (
-        <View style={{ gap: 12 }}>
+        <View style={{ gap: 12, borderTopWidth: hairline, borderColor: c.hairline, paddingTop: 18 }}>
           <T variant="headline">{t("habitsTitle")}</T>
           {habits.map((h, i) => (
             <Entrance key={h} delay={FINISH.habits + i * FINISH.habitStagger} y={8} style={{ flexDirection: "row", gap: 12 }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.accentText, marginTop: 7 }} />
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.accentText, marginTop: rtl ? 9 : 7 }} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T variant="subhead" style={{ color: c.text }}>
                   {t(`habits.${h}.title`)}
@@ -214,16 +198,15 @@ function RecapCard({ recap, org }: { recap: Recap; org: string }) {
  * number, invisible, holds the width, so nothing beside it moves while it
  * counts. Screen readers get the final value from the cell's label.
  */
-function CountUp({ value, delay, color }: { value: number; delay: number; color: string }) {
+function CountUp({ value, delay }: { value: number; delay: number }) {
   const { n } = useLocale();
   const shown = useCountUp(value, { delay, duration: 900 });
-  const style = { fontSize: 30, lineHeight: 34, fontFamily: fonts.sans[800], letterSpacing: -0.6, color, fontVariant: ["tabular-nums" as const] };
   return (
-    <View>
-      <T variant="index" latin style={[style, { opacity: 0 }]} accessibilityElementsHidden importantForAccessibility="no">
+    <View style={{ alignItems: "flex-start" }}>
+      <T variant="stat" latin style={{ opacity: 0 }} accessibilityElementsHidden importantForAccessibility="no">
         {n(value)}
       </T>
-      <T variant="index" latin style={[style, { position: "absolute", top: 0, start: 0 }]} accessibilityElementsHidden importantForAccessibility="no">
+      <T variant="stat" latin style={{ position: "absolute", top: 0, start: 0 }} accessibilityElementsHidden importantForAccessibility="no">
         {n(shown)}
       </T>
     </View>

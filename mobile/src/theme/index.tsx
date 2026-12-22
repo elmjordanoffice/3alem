@@ -9,11 +9,12 @@ export { alpha, lift, type LiftKind } from "./lift";
 /**
  * Font families, loaded in app/_layout.tsx. Weight lives in the family, never in fontWeight.
  * Reading and interface: Plus Jakarta Sans for Latin, Readex Pro for Arabic.
- * Headlines: a serif, Fraunces for Latin and Noto Naskh Arabic for Arabic, at one weight.
+ * Headlines: a serif, Fraunces for Latin and Noto Naskh Arabic for Arabic, each at one
+ * weight (set through `headType` in ui/text, never on the heading itself).
  */
 export const fonts = {
-  serif: { 600: "Fraunces_600SemiBold" },
-  serifArabic: { 600: "NotoNaskhArabic_600SemiBold", 700: "NotoNaskhArabic_700Bold" },
+  serif: "Fraunces_500Medium",
+  serifArabic: "NotoNaskhArabic_700Bold",
   sans: {
     400: "PlusJakartaSans_400Regular",
     500: "PlusJakartaSans_500Medium",
@@ -89,7 +90,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     void loadScheme().then(() => storedPref && setPrefState(storedPref));
     kv.get<boolean>(LARGER_KEY).then((v) => v && setLarger(true));
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => undefined);
-    AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader).catch(() => undefined);
+    // A browser can't say (react-native-web always answers yes), so only the phones are asked.
+    if (Platform.OS !== "web") AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader).catch(() => undefined);
     const a = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
     const b = AccessibilityInfo.addEventListener("screenReaderChanged", setScreenReader);
     // Reduce transparency: iOS reports it; browsers expose it as a media query; Android has no such setting.

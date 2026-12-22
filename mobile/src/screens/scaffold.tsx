@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import type { Branding } from "../api/types";
 import { useLocale } from "../i18n";
-import { fonts, useTheme } from "../theme";
-import { Glass } from "../deck/chrome";
+import { fonts, GUTTER, useTheme } from "../theme";
+import { EdgeBar } from "../deck/chrome";
 import { Symbol } from "../ui/brand";
 import { T } from "../ui/text";
 
-/** The employer, quietly, at the top of every pre-assessment screen: its initial on a violet disc, or Aalim's own symbol. */
+/** The employer, quietly, at the top of every pre-assessment screen: its initial on a disc, or Aalim's own symbol. */
 export function OrgHeader({ branding }: { branding?: Branding }) {
   const { c } = useTheme();
   const { rtl } = useLocale();
@@ -17,9 +17,7 @@ export function OrgHeader({ branding }: { branding?: Branding }) {
     return (
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Symbol size={32} />
-        <T variant="headline" latin style={{ fontFamily: fonts.sans[800], letterSpacing: -0.3 }}>
-          Aalim
-        </T>
+        <T variant="headline" style={{ fontFamily: rtl ? fonts.arabic[700] : fonts.sans[700] }}>{rtl ? "عالِم" : "Aalim"}</T>
       </View>
     );
   return (
@@ -47,7 +45,7 @@ export function Screen({ children, bar, contentStyle, header, testID, scroll = t
   const { c, dark } = useTheme();
   const [barH, setBarH] = React.useState(bar ? 120 : 0);
   const body = (
-    <View style={[{ paddingTop: insets.top + 14, paddingHorizontal: 20, paddingBottom: (bar ? barH : insets.bottom) + 28, gap: 24, width: "100%", maxWidth: 640, alignSelf: "center", flexGrow: 1 }, contentStyle]}>
+    <View style={[{ paddingTop: insets.top + 14, paddingHorizontal: GUTTER, paddingBottom: (bar ? barH : insets.bottom) + 28, gap: 24, width: "100%", maxWidth: 640, alignSelf: "center", flexGrow: 1 }, contentStyle]}>
       {header}
       {children}
     </View>
@@ -65,9 +63,9 @@ export function Screen({ children, bar, contentStyle, header, testID, scroll = t
         )}
         {bar ? (
           <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }} onLayout={(e) => setBarH(e.nativeEvent.layout.height)}>
-            <Glass edge="top" style={{ paddingTop: 14, paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom, 14) + 6 }}>
+            <EdgeBar edge="top" style={{ paddingTop: 12, paddingHorizontal: GUTTER, paddingBottom: Math.max(insets.bottom, 12) + 4 }}>
               <View style={{ width: "100%", maxWidth: 600, alignSelf: "center", gap: 10 }}>{bar}</View>
-            </Glass>
+            </EdgeBar>
           </View>
         ) : null}
       </KeyboardAvoidingView>

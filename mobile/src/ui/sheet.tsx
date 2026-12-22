@@ -7,7 +7,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X } from "lucide-react-native";
 import { useLocale, useT } from "../i18n";
-import { lift, radius, spring, useTheme } from "../theme";
+import { GUTTER, HIT, lift, radius, spring, useTheme } from "../theme";
 import { Press } from "./press";
 import { T } from "./text";
 
@@ -100,8 +100,8 @@ function SheetBody({ title, subtitle, children, footer, onClose, progress, drag,
         ]}
       >
         <GestureDetector gesture={pan}>
-          <View style={{ paddingTop: 10, paddingHorizontal: 22, paddingBottom: 6 }}>
-            <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: c.hairlineStrong, marginBottom: 14 }} />
+          <View style={{ paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: 6 }}>
+            <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: c.hairlineStrong, marginBottom: 14 }} />
             <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
               <View style={{ flex: 1, gap: 6 }}>
                 <T variant="title2" accessibilityRole="header">
@@ -113,16 +113,16 @@ function SheetBody({ title, subtitle, children, footer, onClose, progress, drag,
                   </T>
                 ) : null}
               </View>
-              <Press onPress={onClose} accessibilityLabel={t("close")} depth={0.92} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.surfaceSunken, alignItems: "center", justifyContent: "center" }} hitSlop={4}>
-                <X size={18} color={c.text} strokeWidth={2.2} />
+              <Press onPress={onClose} accessibilityLabel={t("close")} depth={0.92} style={{ width: HIT, height: HIT, marginTop: -6, marginEnd: -11, alignItems: "center", justifyContent: "center" }}>
+                <X size={22} color={c.text} strokeWidth={2} />
               </Press>
             </View>
           </View>
         </GestureDetector>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 18, gap: 22 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 10, paddingBottom: 18, gap: 22 }} showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
-        {footer ? <View style={{ paddingHorizontal: 22, paddingTop: 10 }}>{footer}</View> : null}
+        {footer ? <View style={{ paddingHorizontal: GUTTER, paddingTop: 10 }}>{footer}</View> : null}
       </Animated.View>
     </View>
   );

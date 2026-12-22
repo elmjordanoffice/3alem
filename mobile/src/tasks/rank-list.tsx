@@ -17,15 +17,23 @@ export interface RankEntry {
 }
 
 const GAP = 8;
+/** The two 44pt arrows, one above the other, set the smallest row. */
+const MIN_ROW = 88;
 
 /**
  * Drag to reorder: press and hold a row, then move it. Rows part with a spring
  * as it passes, with a haptic tick at every slot. Up/down buttons on each row
- * are a second, simpler path for VoiceOver, TalkBack and switch users.
+ * are a second, simpler path for VoiceOver, TalkBack and switch users. Every
+ * row is as tall as the longest item needs, so nobody ranks half a sentence.
  */
 export function RankList({ entries, order, onChange, disabled, onDragging, label }: { entries: RankEntry[]; order: string[]; onChange: (order: string[]) => void; disabled?: boolean; onDragging?: (on: boolean) => void; label: string }) {
   const t = useT("components.ranking");
-  const rowH = entries.some((e) => e.detail) ? 84 : 66;
+  const needs = React.useRef<Record<string, number>>({});
+  const [rowH, setRowH] = React.useState(MIN_ROW);
+  const onNeed = React.useCallback((id: string, h: number) => {
+    needs.current[id] = Math.ceil(h);
+    setRowH(Math.max(MIN_ROW, ...Object.values(needs.current)));
+  }, []);
   const slot = rowH + GAP;
   const ids = order.filter((id) => entries.some((e) => e.id === id));
   const positions = useSharedValue<Record<string, number>>(Object.fromEntries(ids.map((id, i) => [id, i])));
@@ -62,7 +70,7 @@ export function RankList({ entries, order, onChange, disabled, onDragging, label
     <View accessibilityLabel={label} style={{ height: ids.length * slot - GAP }}>
       {ids.map((id, index) => {
         const e = entries.find((x) => x.id === id)!;
-        return <Row key={id} entry={e} index={index} total={ids.length} rowH={rowH} slot={slot} positions={positions} dragging={dragging} disabled={disabled} onMove={move} onCommit={commit} onDragging={onDragging} />;
+        return <Row key={id} entry={e} index={index} total={ids.length} rowH={rowH} slot={slot} positions={positions} dragging={dragging} disabled={disabled} onMove={move} onCommit={commit} onDragging={onDragging} onNeed={onNeed} />;
       })}
     </View>
   );
@@ -80,6 +88,7 @@ function Row({
   onMove,
   onCommit,
   onDragging,
+  onNeed,
 }: {
   entry: RankEntry;
   index: number;
@@ -92,6 +101,8 @@ function Row({
   onMove: (from: number, to: number) => void;
   onCommit: (pos: Record<string, number>) => void;
   onDragging?: (on: boolean) => void;
+  /** How tall this row's words are, with the space around them. */
+  onNeed: (id: string, height: number) => void;
 }) {
   const { c } = useTheme();
   const t = useT("components.ranking");
@@ -110,6 +121,11 @@ function Row({
     },
     [slot],
   );
+
+  // When the rows' height changes (the words were measured, or the text size changed), take the same place again.
+  React.useEffect(() => {
+    if (dragging.value !== id) top.value = (positions.value[id] ?? 0) * slot;
+  }, [slot]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tick = React.useCallback(() => haptic.tick(), []);
   const lift = React.useCallback(() => {
@@ -169,16 +185,16 @@ function Row({
     top: top.value,
     zIndex: lifted.value > 0.01 ? 10 : 1,
     transform: [{ scale: 1 + lifted.value * 0.03 }],
-    borderColor: lifted.value > 0.5 ? c.accent : c.hairline,
-    backgroundColor: lifted.value > 0.5 ? c.surface : c.surfaceSubtle,
+    borderColor: lifted.value > 0.5 ? c.accent : c.hairlineStrong,
+    backgroundColor: c.surface,
   }));
 
   return (
-    <Animated.View style={[{ position: "absolute", left: 0, right: 0, height: rowH, borderRadius: radius.field, borderWidth: 2 }, style]}>
-      <View style={{ flex: 1, flexDirection: "row", alignItems: "center", paddingStart: 4, paddingEnd: 6, gap: 6 }}>
+    <Animated.View style={[{ position: "absolute", left: 0, right: 0, height: rowH, borderRadius: radius.tile, borderWidth: 1 }, style]}>
+      <View style={{ flex: 1, flexDirection: "row", alignItems: "center", paddingStart: 2, paddingEnd: 4, gap: 4 }}>
         <GestureDetector gesture={pan}>
-          <View accessible accessibilityLabel={`${pos + 1}. ${entry.label}${entry.detail ? `. ${entry.detail}` : ""}`} accessibilityHint={t("handle", { item: entry.label })} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6, height: rowH }}>
-            <View style={{ width: 30, height: rowH, alignItems: "center", justifyContent: "center" }}>
+          <View accessible accessibilityLabel={`${pos + 1}. ${entry.label}${entry.detail ? `. ${entry.detail}` : ""}`} accessibilityHint={t("handle", { item: entry.label })} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 4, height: rowH }}>
+            <View style={{ width: 28, height: rowH, alignItems: "center", justifyContent: "center" }}>
               <GripVertical size={18} color={c.muted} />
             </View>
             <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.accentSubtle, alignItems: "center", justifyContent: "center" }}>
@@ -186,19 +202,19 @@ function Row({
                 {pos + 1}
               </T>
             </View>
-            <View style={{ flex: 1, paddingVertical: 8, gap: 2, justifyContent: "center" }}>
-              <T variant="subhead" numberOfLines={2}>
+            <View onLayout={(e) => onNeed(id, e.nativeEvent.layout.height)} style={{ flex: 1, paddingVertical: 12, paddingStart: 6, gap: 2 }}>
+              <T variant="subhead">
                 {entry.label}
               </T>
               {entry.detail ? (
-                <T variant="caption" tone="secondary" numberOfLines={1}>
+                <T variant="caption" tone="secondary">
                   {entry.detail}
                 </T>
               ) : null}
             </View>
           </View>
         </GestureDetector>
-        <View style={{ flexDirection: "row" }}>
+        <View>
           <Press depth={0.9} disabled={disabled || index === 0} onPress={() => onMove(index, index - 1)} accessibilityLabel={t("moveUp", { item: entry.label })} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: index === 0 ? 0.3 : 1 }}>
             <ChevronUp size={20} color={c.secondary} />
           </Press>

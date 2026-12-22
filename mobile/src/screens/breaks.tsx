@@ -1,7 +1,7 @@
 import * as React from "react";
-import { StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
-import { Clock, Link2Off, PauseCircle, WifiOff, type LucideIcon } from "lucide-react-native";
+import { Clock, Link2Off, PauseCircle, Smartphone, WifiOff, type LucideIcon } from "lucide-react-native";
 import type { Branding, View as V } from "../api/types";
 import { useLocale, useT } from "../i18n";
 import { palette, radius, spring, useTheme } from "../theme";
@@ -9,7 +9,7 @@ import { haptic } from "../lib/haptics";
 import { Button } from "../ui/button";
 import { MarkLive } from "../ui/brand";
 import { ARRIVE, Entrance, FADE, OUT, Swap, useEntrance, useOnce } from "../ui/motion";
-import { Card, HeroCard, IconCircle } from "../ui/primitives";
+import { Card, HeroCard, IconTile } from "../ui/primitives";
 import { T } from "../ui/text";
 import { OrgHeader, Screen } from "./scaffold";
 
@@ -130,7 +130,7 @@ function Stamp({ label, delay }: { label: string; delay: number }) {
         },
   );
   return (
-    <Animated.View accessibilityRole="text" style={[{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 10, paddingStart: 14, paddingEnd: 16, paddingVertical: rtl ? 4 : 8, borderRadius: radius.pill, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.85)", backgroundColor: "rgba(255,255,255,0.1)" }, style]}>
+    <Animated.View accessibilityRole="text" style={[{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 10, paddingStart: 14, paddingEnd: 16, paddingVertical: rtl ? 4 : 8, borderRadius: radius.control, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.85)", backgroundColor: "rgba(255,255,255,0.1)" }, style]}>
       <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: palette.coral }} />
       <T variant="displaySm" tone="heroText">
         {label}
@@ -159,7 +159,7 @@ function ChapterFill({ count, current, delay }: { count: number; current: number
   // `start: 0` is the reading start, so in Arabic the fill runs right to left.
   const fillStyle = useAnimatedStyle(() => (reduceMotion ? { width: SEG, opacity: fill.value } : { width: SEG * fill.value }));
   const nextStyle = useAnimatedStyle(() => ({ opacity: next.value }));
-  const seg = { width: SEG, height: 4, borderRadius: 2, overflow: "hidden" as const };
+  const seg = { width: SEG, height: 3, borderRadius: 1.5, overflow: "hidden" as const };
   return (
     <View style={{ flexDirection: "row", gap: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {Array.from({ length: count }, (_, i) =>
@@ -226,7 +226,7 @@ export function Paused({ v, onResume }: { v: V<"paused">; onResume: () => Promis
       }
     >
       <View style={{ flexGrow: 1, justifyContent: "center", gap: 18 }}>
-        <IconCircle icon={PauseCircle} size={68} />
+        <IconTile icon={PauseCircle} size={68} />
         <T variant="display" accessibilityRole="header">
           {t("title")}
         </T>
@@ -258,13 +258,59 @@ export function StateScreen({ branding, kind, onBack, onRetry, message }: { bran
       }
     >
       <View style={{ flexGrow: 1, justifyContent: "center", gap: 16 }}>
-        <IconCircle icon={Icon} size={60} tone={kind === "offline" ? "accent" : "sunken"} />
+        <IconTile icon={Icon} size={60} tone={kind === "offline" ? "accent" : "sunken"} />
         <T variant="title" accessibilityRole="header">
           {title}
         </T>
         <T variant="body" tone="secondary">
           {body}
         </T>
+      </View>
+    </Screen>
+  );
+}
+
+/**
+ * A step this version of the app doesn't have a screen for (the server is
+ * newer). Nothing is lost: update the app, or carry on in the browser with the
+ * same link.
+ */
+export function UpdateScreen({ branding, link, onRetry }: { branding?: Branding; link: string; onRetry: () => void }) {
+  const t = useT("mobile.update");
+  const [failed, setFailed] = React.useState(false);
+  return (
+    <Screen
+      testID="screen-update"
+      header={<OrgHeader branding={branding} />}
+      bar={
+        <>
+          <Button testID="update-web" variant="primary" label={t("web")} accessibilityHint={link} onPress={() => Linking.openURL(link).catch(() => setFailed(true))} full />
+          <Button testID="update-retry" variant="ghost" label={t("retry")} onPress={onRetry} full />
+        </>
+      }
+    >
+      <View style={{ flexGrow: 1, justifyContent: "center", gap: 16 }}>
+        <IconTile icon={Smartphone} size={60} />
+        <T variant="title" accessibilityRole="header">
+          {t("title")}
+        </T>
+        <T variant="body" tone="secondary">
+          {t("body")}
+        </T>
+        <View style={{ gap: 4, marginTop: 4 }}>
+          <T variant="footnote" tone="tertiary">
+            {t("link")}
+          </T>
+          {/* A web address reads left to right in both languages. */}
+          <T testID="update-link" variant="subhead" latin selectable style={{ writingDirection: "ltr" }}>
+            {link.replace(/^https?:\/\//, "")}
+          </T>
+        </View>
+        {failed ? (
+          <T variant="subhead" tone="secondary" accessibilityLiveRegion="polite">
+            {t("failed")}
+          </T>
+        ) : null}
       </View>
     </Screen>
   );

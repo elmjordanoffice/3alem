@@ -8,16 +8,18 @@ import { streak as streakOf, type LearnProgress } from "../../../../src/lib/lear
 import { buildPath, skillStatus, type PathItem } from "../../../../src/lib/learn/path";
 import { practiceId, subSkillOf } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
-import { fonts, radius, useTheme } from "../../theme";
+import { fonts, GUTTER, HIT, useTheme } from "../../theme";
 import { useSession } from "../../state/session";
 import { Symbol } from "../../ui/brand";
 import { Button } from "../../ui/button";
-import { GlassSurface } from "../../ui/glass";
+import { hairline } from "../../ui/primitives";
 import { Press } from "../../ui/press";
 import { ScrollEdge } from "../../ui/scroll-edge";
 import { Sheet } from "../../ui/sheet";
 import { T } from "../../ui/text";
 import { CaughtUpCard } from "../caught-up";
+import { ExperimentCard, PatternCard, TodayCaseCard } from "../case-parts";
+import { useCases } from "../cases";
 import { CheckInCard, PlanCard } from "../plan-parts";
 import { useTx } from "../parts";
 import { LessonPost } from "../post";
@@ -30,8 +32,9 @@ import { Ambient } from "../../ui/ambient";
 export const FEED_MAX = 560;
 
 /**
- * Home, your path: the logo, the light/dark switch and a kind streak;
- * today's set; then the path from `buildPath`: skill lesson posts, practice
+ * Home: the logo and the light/dark switch; today's case, the one thing to do
+ * now, with the experiment and the pattern that come out of the cases; then
+ * the day's lessons, the path from `buildPath`: skill lesson posts, practice
  * cards labelled with their level (a due review first, then the next level of
  * a skill learned before today, else the check for the lesson just read), one
  * book lesson a day from the library that builds a skill being learned, and
@@ -197,7 +200,13 @@ function useToday() {
   }, [locale, today]);
 }
 
-/** The top of Home: the mark and today's date, the streak and the theme switch, a waiting assessment, a "Did you try it?" check-in and a plan from your results when there are any, then "Today" and how far through the set you are. */
+/**
+ * The top of Home: the mark, the date, the days in a row and the theme switch;
+ * a waiting assessment, if there is one; today's case; the experiment being
+ * tried and what the person's ratings show; a lesson's "Did you try it?" (only
+ * while no experiment is open, so Home asks one thing at a time) and a plan
+ * from their results; then the lessons for today.
+ */
 function HomeHeader({ done, total, rowWidth }: { done: number; total: number; rowWidth: number }) {
   const { c, dark, setScheme } = useTheme();
   const { rtl } = useLocale();
@@ -207,25 +216,27 @@ function HomeHeader({ done, total, rowWidth }: { done: number; total: number; ro
   const date = useToday();
   const s = React.useMemo(() => streakOf(progress.days, today), [progress.days, today]);
   const [streakOpen, setStreakOpen] = React.useState(false);
+  const { experiment } = useCases();
   const Chevron = rtl ? ChevronLeft : ChevronRight;
   return (
-    <View style={{ width: rowWidth, gap: 20, paddingBottom: 28 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, minHeight: 48 }}>
+    <View style={{ width: rowWidth, gap: 16, paddingBottom: 24 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: GUTTER, minHeight: 48 }}>
         <View accessible accessibilityRole="image" accessibilityLabel="Aalim">
           <Symbol size={28} />
         </View>
         <T variant="subhead" tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
           {date}
         </T>
-        {/* The streak and the theme switch are glass controls, one capsule split in two. */}
-        <GlassSurface interactive radius={22} style={{ height: 44, flexDirection: "row", alignItems: "center" }}>
-          <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 44, paddingStart: 14, paddingEnd: 10, borderRadius: 22 }}>
-            <Sprout size={16} color={s.learnedToday ? c.success : c.secondary} strokeWidth={2.3} />
-            <T variant="footnote" style={{ color: c.text }}>
-              {s.days ? t("streak", { count: s.days }) : t("streakStart")}
-            </T>
-          </Press>
-          <View style={{ width: 1, height: 20, backgroundColor: c.hairlineStrong, opacity: 0.7 }} />
+        {/* Two quiet controls, no boxes: the days in a row (once there are any) and the theme. */}
+        <View style={{ flexDirection: "row", alignItems: "center", marginEnd: -13 }}>
+          {s.days ? (
+            <Press onPress={() => setStreakOpen(true)} depth={0.95} accessibilityLabel={t("streakA11y", { count: s.days })} testID="streak-chip" style={{ flexDirection: "row", alignItems: "center", gap: 6, height: HIT, paddingHorizontal: 8 }}>
+              <Sprout size={17} color={s.learnedToday ? c.success : c.secondary} strokeWidth={2} />
+              <T variant="footnote" style={{ color: c.text, fontVariant: ["tabular-nums"] }}>
+                {t("streak", { count: s.days })}
+              </T>
+            </Press>
+          ) : null}
           {/* One tap between light and dark (the full choice, including Auto, which follows the phone, is in You). */}
           <Press
             onPress={() => setScheme(dark ? "light" : "dark")}
@@ -233,31 +244,36 @@ function HomeHeader({ done, total, rowWidth }: { done: number; total: number; ro
             accessibilityRole="button"
             accessibilityLabel={dark ? t("toLight") : t("toDark")}
             testID="theme-toggle"
-            style={{ width: 46, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22 }}
+            style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center" }}
           >
-            {dark ? <Sun size={18} color={c.text} strokeWidth={2} /> : <Moon size={17} color={c.text} strokeWidth={2} />}
+            {dark ? <Sun size={19} color={c.text} strokeWidth={2} /> : <Moon size={18} color={c.text} strokeWidth={2} />}
           </Press>
-        </GlassSurface>
+        </View>
       </View>
 
       {token ? (
-        <Press onPress={() => router.push("/assessment")} depth={0.98} accessibilityLabel={`${t("invite")}. ${t("inviteGo")}`} testID="invite-banner" style={{ marginHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 16, borderRadius: radius.field, backgroundColor: c.surface, borderWidth: 1, borderColor: c.hairline }}>
-          <KeyRound size={18} color={c.text} strokeWidth={2.2} />
+        <Press onPress={() => router.push("/assessment")} depth={0.98} accessibilityLabel={`${t("invite")}. ${t("inviteGo")}`} testID="invite-banner" style={{ marginHorizontal: GUTTER, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: c.hairlineStrong }}>
+          <KeyRound size={18} color={c.text} strokeWidth={2} />
           <T variant="subhead" style={{ flex: 1, color: c.text }} numberOfLines={1}>
             {t("invite")}
           </T>
-          <T variant="subhead" style={{ color: c.accentText, fontFamily: rtl ? fonts.arabic[600] : fonts.sans[700] }}>
+          <T variant="subhead" style={{ color: c.accentText, fontFamily: rtl ? fonts.arabic[600] : fonts.sans[600] }}>
             {t("inviteGo")}
           </T>
-          <Chevron size={18} color={c.accentText} strokeWidth={2.4} />
+          <Chevron size={18} color={c.accentText} strokeWidth={2} />
         </Press>
       ) : null}
 
-      <CheckInCard />
+      <View style={{ paddingHorizontal: GUTTER, gap: 16 }}>
+        <TodayCaseCard />
+        <ExperimentCard />
+        <PatternCard />
+      </View>
+      {experiment ? null : <CheckInCard />}
       <PlanCard />
 
-      <View style={{ paddingHorizontal: 20, gap: 14 }}>
-        <T variant="display" accessibilityRole="header">
+      <View style={{ paddingHorizontal: GUTTER, gap: 10, marginTop: 20 }}>
+        <T variant="title2" accessibilityRole="header">
           {total && done >= total ? t("todayDone") : t("today")}
         </T>
         {total ? <TodayStrip done={done} total={total} /> : null}
@@ -285,8 +301,8 @@ function TodayStrip({ done, total }: { done: number; total: number }) {
   const t = useT("mobile.learn.home");
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }} accessible accessibilityLabel={`${t("today")}: ${t("todayCount", { done, total })}`} testID="today-strip">
-      <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c.surfaceSunken, overflow: "hidden" }}>
-        <View style={{ width: `${(Math.min(done, total) / total) * 100}%`, height: "100%", borderRadius: 3, backgroundColor: c.text }} />
+      <View style={{ flex: 1, height: 3, borderRadius: 1.5, backgroundColor: c.surfaceSunken, overflow: "hidden" }}>
+        <View style={{ width: `${(Math.min(done, total) / total) * 100}%`, height: "100%", borderRadius: 1.5, backgroundColor: c.text }} />
       </View>
       <T variant="footnote" tone="secondary" style={{ fontVariant: ["tabular-nums"] }}>
         {t("todayCount", { done, total })}

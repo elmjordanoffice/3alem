@@ -1,13 +1,14 @@
 import * as React from "react";
 import { View } from "react-native";
-import { useT } from "../i18n";
+import { useLocale, useT } from "../i18n";
 import { draftKey, useDraft } from "../state/drafts";
-import { Editor, letterFor, OptionCard, SummaryLine, TaskHeader } from "./parts";
+import { Editor, letterFor, lettered, OptionCard, SummaryLine, TaskHeader } from "./parts";
 import { MIN_REASON, type TaskContext, type TaskResult } from "./types";
 
 /** Choose one of 3–4 defensible options, then say why. */
 export function useChoiceTask(ctx: TaskContext): TaskResult {
   const t = useT("candidate");
+  const { rtl } = useLocale();
   const { content, item, locked } = ctx;
   const options = content.task.options ?? [];
   const needsWhy = Boolean(content.task.requireJustification);
@@ -52,7 +53,7 @@ export function useChoiceTask(ctx: TaskContext): TaskResult {
             key: "why",
             node: (
               <View style={{ gap: 18 }}>
-                <TaskHeader label={t("item.yourTask")} context={chosen >= 0 ? `${letterFor(chosen)}. ${options[chosen]!.label}` : undefined} />
+                <TaskHeader label={t("item.yourTask")} context={chosen >= 0 ? lettered(chosen, options[chosen]!.label, rtl) : undefined} />
                 <Editor label={t("tasks.justificationLabel")} hint={t("tasks.justificationHint")} value={draft.justification} disabled={locked} minHeight={180} onChange={(s) => setDraft((d) => ({ ...d, justification: s }))} />
               </View>
             ),
@@ -63,7 +64,7 @@ export function useChoiceTask(ctx: TaskContext): TaskResult {
 
   const summary = (
     <View style={{ gap: 12 }}>
-      <SummaryLine value={chosen >= 0 ? `${letterFor(chosen)}. ${options[chosen]!.label}` : "—"} />
+      <SummaryLine value={chosen >= 0 ? lettered(chosen, options[chosen]!.label, rtl) : "—"} />
       {draft.justification ? <SummaryLine label={t("tasks.justificationLabel")} value={draft.justification} /> : null}
     </View>
   );

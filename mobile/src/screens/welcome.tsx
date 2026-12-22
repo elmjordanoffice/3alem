@@ -11,7 +11,7 @@ import { haptic } from "../lib/haptics";
 import { useSession } from "../state/session";
 import { Button, RoundButton } from "../ui/button";
 import { MarkLive } from "../ui/brand";
-import { Card, HeroCard, IconCircle, noOutline, Notice, Segmented, useFieldStyle } from "../ui/primitives";
+import { Card, HeroCard, IconTile, noOutline, Notice, Segmented, useFieldStyle } from "../ui/primitives";
 import { Press } from "../ui/press";
 import { Sheet } from "../ui/sheet";
 import { T, useTypeSpec } from "../ui/text";
@@ -122,7 +122,7 @@ export function Welcome() {
             <MarkLive width={64} loop={false} onHero />
           </View>
           <Animated.View entering={FadeInDown.delay(500).springify().damping(20)} style={{ gap: 12 }}>
-            <T variant="label" tone="heroSecondary">
+            <T variant="subhead" tone="heroSecondary">
               {t("eyebrow")}
             </T>
             <T variant="display" tone="heroText" accessibilityRole="header">
@@ -137,7 +137,7 @@ export function Welcome() {
 
       {token ? (
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-          <IconCircle icon={KeyRound} size={44} />
+          <IconTile icon={KeyRound} size={44} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="headline">{t("resumeTitle")}</T>
             <T variant="footnote" tone="tertiary" latin numberOfLines={1}>
@@ -148,7 +148,7 @@ export function Welcome() {
       ) : (
         <View style={{ gap: 10 }}>
           <T variant="headline">{t("inputLabel")}</T>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingStart: 16 - (field.borderWidth - 1), paddingEnd: 7 - (field.borderWidth - 1), minHeight: 60, borderRadius: radius.field, ...field }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingStart: 16 - (field.borderWidth - 1), paddingEnd: 7 - (field.borderWidth - 1), minHeight: 60, borderRadius: radius.control, ...field }}>
             <TextInput
               testID="invite-input"
               value={input}
@@ -171,7 +171,7 @@ export function Welcome() {
               cursorColor={c.accentText}
               style={{ flex: 1, minWidth: 0, minHeight: 54, fontFamily: spec.family, fontSize: 16, color: c.text, textAlign: "start", ...noOutline }}
             />
-            <Press onPress={paste} accessibilityLabel={t("paste")} depth={0.95} style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 44, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: c.accentSubtle }}>
+            <Press onPress={paste} accessibilityLabel={t("paste")} depth={0.95} style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 44, paddingHorizontal: 14, borderRadius: radius.control, backgroundColor: c.accentSubtle }}>
               <ClipboardPaste size={16} color={c.accentText} strokeWidth={2.2} />
               <T variant="subhead" tone="accentText" style={{ fontFamily: locale === "ar" ? fonts.arabic[600] : fonts.sans[700] }}>
                 {t("paste")}
@@ -182,7 +182,7 @@ export function Welcome() {
         </View>
       )}
 
-      <Press onPress={() => setServerOpen(true)} depth={0.97} accessibilityLabel={`${t("server")}: ${apiBase}`} style={{ flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: c.surfaceSunken }}>
+      <Press onPress={() => setServerOpen(true)} depth={0.97} accessibilityLabel={`${t("server")}: ${apiBase}`} style={{ flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", minHeight: 44 }}>
         <Server size={14} color={c.tertiary} />
         <T variant="caption" tone="tertiary" latin>
           {apiBase.replace(/^https?:\/\//, "")}
@@ -204,7 +204,7 @@ export function Welcome() {
           keyboardAppearance={dark ? "dark" : "light"}
           accessibilityLabel={t("server")}
           selectionColor={c.accent}
-          style={{ minHeight: 54, paddingHorizontal: 16 - (serverField.borderWidth - 1), borderRadius: radius.field, ...serverField, color: c.text, fontFamily: fonts.sans[400], fontSize: 16, textAlign: "left", direction: "ltr", ...noOutline }}
+          style={{ minHeight: 54, paddingHorizontal: 16 - (serverField.borderWidth - 1), borderRadius: radius.control, ...serverField, color: c.text, fontFamily: fonts.sans[400], fontSize: 16, textAlign: "left", direction: "ltr", ...noOutline }}
         />
         <Button
           variant="action"

@@ -13,11 +13,23 @@ on covers. By default the app follows the phone's light or dark setting (light
 when it says nothing); a sun/moon switch on Home flips it in one tap, and You →
 Theme offers Auto, Light or Dark (the choice is kept on the device).
 
-The navigation layer is **Liquid Glass** (D-074): the tab bar is a glass
-capsule floating over the content, with a lens that slides to the current tab;
-pushed screens float a round glass back button over a soft scroll edge; Home's
-streak and theme switch, the slide counter on lesson cards, the story's buttons
-and the bottom bars are glass too. Content itself stays on paper. One component,
+It is drawn with the web's "Paper, refined" rules (D-087), colours unchanged:
+
+- Three corner sizes in `theme/tokens.ts` (`radius`): controls 10, tiles 12,
+  cards 16; a sheet's top corners are 24. Only avatars, dots and small labels
+  are fully round; a button never is.
+- One headline weight and tracking per language (`headType` in `ui/text`;
+  Arabic is never tracked), and one style for big numbers (the `stat` variant,
+  tabular figures; `StatRow` lays them out).
+- One left edge per screen (`GUTTER`, 20). Hairlines separate things inside a
+  card; there are no boxes inside boxes. Bars are thin and charts are plain.
+
+The navigation layer is **Liquid Glass** (D-074): the tab bar is a sheet of glass
+floating over the content, with a lens that slides to the current tab; pushed
+screens float a glass back button over a soft scroll edge; the slide counter on
+lesson cards and the story's buttons are glass too. Content itself stays on
+paper, and so do the bars pinned to an edge (`EdgeBar`), which are solid with
+one hairline. One component,
 `ui/glass`, draws it per platform: Apple's own material on iOS 26 and later
 (`GlassView` from expo-glass-effect, following the app's theme), the frosted
 system material on earlier iOS (expo-blur), a translucent surface on Android
@@ -91,7 +103,7 @@ src/
   app/                 expo-router routes
     _layout.tsx        fonts, splash, providers (theme, locale, session, Learn, gestures), the root stack
     (tabs)/            Learn's tabs, scrolling under the floating glass tab bar (the first run goes to /onboarding)
-      index.tsx        Home, your path: streak, your skill areas, today, the path
+      index.tsx        Home: today's case first, then today's lessons and the path
       skills.tsx       the eight skill areas, in your path's order
       library.tsx      the books: search, topics, book covers
       you.tsx          profile, stats, your areas, saved and liked, settings
@@ -100,12 +112,15 @@ src/
     skill/[skillKey].tsx  a sub-skill: your level, the five levels, the lesson, three practice levels, books
     story/[bookId].tsx a book's story, full screen (a transparent modal over the feed)
     book/[bookId].tsx  a book, like a profile
+    case/[caseId].tsx  a case: read, rate, compare, the idea, try it (?review=1 reopens a finished one)
     lesson/[lessonId].tsx  one lesson (a skill's, by its sub-skill key, or a book's): the post and its practice
     invite.tsx         paste an invitation link, or continue the saved one
     a/[token].tsx      deep / universal link → save token → /assessment
     assessment.tsx     the journey: one screen per server view, inside <Flow>
   learn/               Aalim Learn (skills, lessons and logic shared from ../src/lib/learn and ../src/lib/framework)
     state.tsx          LearnProvider: profile (role, focus, goals, lessons a day) and progress on the device
+    cases.tsx          CasesProvider: ratings, scores, today's case and the experiment, on the device
+    case-parts.tsx     the rating control, "you and us" on one line, Home's cards, the pattern, your cases
     tones.ts           the eight hues (fill, motif tints, ink and wash per theme), the books' icons
     motif.tsx          each hue's geometric motif for covers (mirrored in Arabic)
     areas.ts           each skill area's tone and icon; where a lesson comes from (originOf)
@@ -117,7 +132,7 @@ src/
     caught-up.tsx      the end of a set; stories.tsx: which book's story plays next
     parts.tsx          avatars (tone, book, area), progress bar and ring, covers, thumbnails, screen bar
     tab-bar.tsx        the floating Liquid Glass tab bar; share.ts: the share sheet, or the clipboard
-    screens/           home, skills, area, skill, library, you, onboarding, story, book, lesson
+    screens/           home, case, skills, area, skill, library, you, onboarding, story, book, lesson
   api/                 client.ts (fetch, timeouts, errors, link parsing), types.ts
   state/
     session.tsx        token + API base URL
@@ -138,9 +153,10 @@ src/
     index-store.ts     the current page outside React state
   tasks/               one hook per task kind, returning its pages and its answer
     choice, ranking (+ allocation), written (+ design, follow-ups), inbox,
-    sequence (chain, forced choice), roleplay, rank-list (drag to reorder)
+    sequence (chain, forced choice, how much), roleplay, rank-list (drag to reorder)
   screens/             invitation (welcome), landing, briefing + world intro, chapter break,
-                       paused, complete (+ recap, feedback, fairness), state screens, AI sheet
+                       paused, complete (+ recap, feedback, fairness), state screens, AI sheet;
+                       an unknown view or question kind shows "This step needs a newer app" with the web link
   ui/                  type scale, buttons, press feedback, sheet, brand mark, primitives,
                        glass (Liquid Glass surface; glass.web.tsx for browsers), scroll-edge,
                        motion (drawn check, entrances, burst, count-up)
@@ -183,6 +199,34 @@ Skill tracks are being written; a sub-skill without one is still shown (its
 name, description and levels, "Coming soon"), and every screen works with one
 track or all 42. A book without lessons stays hidden.
 
+### Cases
+
+The first thing on Home is **Today's case** (D-083, D-085): a real work scene
+with five believable responses. The 24 cases (`src/lib/learn/cases`) and every
+rule (`src/lib/grow/cases.ts`, `closeness.ts`) are the web app's own, imported
+directly; Metro resolves the `@/lib/learn/*` imports inside them from
+`tsconfig.json`. Only the storage is local.
+
+1. **The scene**, with its facts as a small table when it has them.
+2. **Rate each response**, one at a time: Makes it worse, Weak, Helps, Strong,
+   in the thumb's reach. Picking one moves on; the scene is a tap away. With a
+   screen reader on, nothing moves by itself. Then all five on one page, where
+   any rating can be changed.
+3. **Compare**: your mark and ours on one line per response, biggest
+   differences first, each with its reason.
+4. **The idea**: what most people think, what holds up better, and the named
+   source, with a note that our ratings are a judgement.
+5. **How to do it**, in steps, and one thing to try at work. "I'll try this"
+   puts it on Home until you say what happened or let it go.
+
+A half-rated case waits on Home ("Carry on", "2 of 5 rated"). From the fourth
+case, Home shows the pattern the rules find (`patternIn`: the kinds of response
+you keep rating higher than we do), or says there isn't one. Finished cases are
+listed in You and can be reopened. There are no points, and practice levels
+don't move with cases.
+
+### Lessons and practice
+
 - **Onboarding** (first run, skippable): what you do (one role); what you want
   to get better at: the eight skill areas with the framework's names and
   one-line descriptions, the role's three (`suggestedFocus`) picked to start
@@ -190,7 +234,7 @@ track or all 42. A book without lessons stays hidden.
   default). Saves `focus`, and `goals = goalsForFocus(focus)` for the Library.
   Editable from You. A profile saved before skills existed has no focus: the
   path follows the role, and You offers to choose one.
-- **Home, your path**: the logo, the sun/moon switch and a kind streak chip
+- **Home, your path** (under today's case): the logo, the sun/moon switch and a kind streak chip
   (one rest day a week is forgiven; the copy never talks of loss);
   "x of N lessons" today; then the path from `buildPath`: skill lesson posts
   (the area's avatar and name, the sub-skill, a level chip from
@@ -240,9 +284,9 @@ track or all 42. A book without lessons stays hidden.
   by themselves and there are Previous and Next buttons; on the web, arrows,
   space and Escape.
 - **Skills**: the eight areas in your path's order (your focus first, marked
-  "Your focus"), each a white card with its avatar on its hue, the
-  framework's name and description, a thin progress bar and "x of y learned ·
-  z at Proficient+". **Area** (`/area/[areaKey]`): a header on the area's hue
+  "Your focus"), rows of one list, each with its avatar on its hue, the
+  framework's name and description, a thin progress bar and "x of y learned"
+  (and "· z at Proficient+" once there are any). **Area** (`/area/[areaKey]`): a header on the area's hue
   with its motif, name and description; skills, learned and Proficient+ with a
   progress bar; "Next lesson"; "What great looks like" (the framework's high
   level) as a quote; and the sub-skills, each with its level chip and next step (learn, practise
@@ -297,6 +341,7 @@ track or all 42. A book without lessons stays hidden.
 | Key | What |
 | --- | --- |
 | `aalim:learn:profile` | role, focus (one to three skill areas; empty on profiles saved before skills), goals (from the focus, for the Library), lessons a day, name, onboarded, plan (up to three skill keys from a desktop result, D-076) |
+| `aalim:learn:cases` | cases: the log (case, time, your five ratings, score), a half-rated case, today's case, the experiment you took on and what happened |
 | `aalim:learn:progress` | `LearnProgress` from `src/lib/learn/feed.ts`: lessons learned (by day; skill lessons by sub-skill key), liked, saved, the review log (book lessons by id, skill practice by `practiceId(skill, level)`: the lesson id for Developing, `skill@3` and `skill@4`), stories watched, days learned, ideas tried (by day) and how they went (D-079) |
 
 Days are local calendar days (`dayKey`). A practice level is reached by
@@ -311,17 +356,19 @@ chain round, design section or inbox message, then the inbox's priority order
 and replies). Each task is a hook (`src/tasks/*`) that returns its pages, its
 answer (or `null` until complete) and a digest for later.
 
-- **Cards.** Each page is a rounded card (radius 24) inset 12pt from the sides,
+- **Cards.** Each page is a rounded card (radius 16) inset 12pt from the sides,
   under the floating bar, lifted by a soft shadow rather than a hairline; the
-  next card peeks 20pt at the bottom. The situation is the violet highlight
-  card (a gradient, expo-linear-gradient): the scene's art (`sceneArt(title)` from the web app's
+  next card peeks 20pt at the bottom. The situation is the dark highlight
+  card: the scene's art (`sceneArt(title)` from the web app's
   `src/lib/brand/scene-art.ts`, imported directly so both draw the same picture;
   Metro watches that folder), then the chapter, the title, the situation, the
-  materials and the people it names. Materials are paper cards that look like
-  the real thing (a mail app, letterhead, a spreadsheet with a sticky first
-  column, a framed chart). Task cards open with a header band and a violet pill
-  saying how to answer. The highlight card is violet in both themes; paper takes
-  the theme's surface.
+  materials and the people it names. "About you" questions sit outside the
+  story: the cover says so, with no clock, note or cast; a guest case says which
+  company it is set in and uses that company's people (`aboutYou`, `guest`).
+  Materials are paper cards: an email, a memo, a table whose first column stays
+  put (it reads from the right in Arabic), and a plain chart (upright bars or
+  lines; sideways bars when the names are long). Task cards open with a header
+  line and a small label saying how to answer.
 - **Depth.** Every card is placed from the pager's one shared position on the
   UI thread: the card leaving upward sinks to 0.94, dims toward the canvas and
   drifts up 28pt under the next card, which grows from 0.95 to full size with
@@ -365,7 +412,7 @@ server before any of them plays. All run on the UI thread (Reanimated), on
 springs from `theme/tokens.ts`; under reduced motion each becomes a short fade
 where nothing moves and nothing bursts.
 
-- **Sent.** A freshly sealed "Answer sent" page settles its violet disc, draws its
+- **Sent.** A freshly sealed "Answer sent" page settles its disc, draws its
   check and drops a coral dot into the trailing corner (~530 ms, never
   holding the deck's spring to the follow-up). When the answer leads out of the
   scene, the submit button draws the check instead as the scene slides away.
@@ -405,7 +452,7 @@ emoji or colour, and there is no copy that evaluates.
 - **The note.** Sent only as a new scene opens (after a previous one); it stays
   on the cover through the scene's follow-ups. Between the art and the title:
   a "New message" eyebrow, initials, name · time, role, then the text in a
-  bubble (white at 12% on the violet card, a fine edge, a tail on the start side). Its space
+  bubble (a fine edge, a tail on the start side). Its space
   is kept from the start; about half a second after the cover settles
   (`NOTE_DELAY`) it slides in from the reading start with a light haptic.
   Under reduced motion it fades in. The art is a little shorter on a cover
@@ -443,9 +490,8 @@ mirrors `src/lib/hire/candidate-state.ts` (server-only, so it can't be imported)
 
 Every screen sets `direction` on its root, so Arabic mirrors immediately;
 `I18nManager` is updated too, so system surfaces agree from the next launch
-(no forced reload mid-assessment). Layout uses logical `start`/`end`; tables,
-numbers and the 1–5 rating stay left to right; charts run right to left as on
-the web. On web, react-native-web resolves logical styles (`start`/`end`,
+(no forced reload mid-assessment). Layout uses logical `start`/`end`; numbers
+stay left to right; tables, charts and the 1–5 rating run right to left. On web, react-native-web resolves logical styles (`start`/`end`,
 `marginStart`, `textAlign: "start"`) from a `dir` attribute rather than the
 `direction` style, so the root view in `app/_layout.tsx` carries `dir` too.
 Transforms are physical everywhere: a slide in from the reading start passes

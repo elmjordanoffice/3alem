@@ -35,7 +35,7 @@ export function usePagerContext() {
 // native and web (and in the web app's phone deck).
 
 /** Corner radius of a card. */
-export const CARD_RADIUS = 24;
+export const CARD_RADIUS = 16;
 /** Space between a card and the screen's sides. */
 export const CARD_INSET = 12;
 /** Cards never grow wider than this (tablets); they sit centred. */

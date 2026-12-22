@@ -6,8 +6,9 @@ import { BookOpen } from "lucide-react-native";
 import { areaProgress } from "../../../../src/lib/learn/path";
 import { tracksIn } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
-import { lift, radius, useTheme } from "../../theme";
+import { GUTTER, radius, useTheme } from "../../theme";
 import { Button } from "../../ui/button";
+import { Card, StatRow } from "../../ui/primitives";
 import { T } from "../../ui/text";
 import { areaByKey, areaLook } from "../areas";
 import { Motif } from "../motif";
@@ -22,21 +23,21 @@ import { Ambient } from "../../ui/ambient";
  * A skill area: its flat hue and motif with the framework's name and
  * description, the numbers that matter (skills, learned, at Proficient or
  * above) over a bar of progress, the next lesson, "What great looks like"
- * (the framework's high level) set as a quote, and its sub-skills, each with
- * its level and next step.
+ * (the framework's high level), and its sub-skills as one list, each with its
+ * level and next step.
  */
 export function AreaScreen() {
   const { areaKey } = useLocalSearchParams<{ areaKey: string }>();
   const area = areaByKey(String(areaKey ?? ""));
   const { c, dark } = useTheme();
-  const { dir, rtl, n } = useLocale();
+  const { dir, n } = useLocale();
   const tx = useTx();
   const t = useT("mobile.learn.area");
   const insets = useSafeAreaInsets();
   const barSpace = useScreenBarSpace();
   const { width } = useWindowDimensions();
   const { progress } = useLearn();
-  const colW = Math.min(width, FEED_MAX) - 32;
+  const colW = Math.min(width, FEED_MAX) - GUTTER * 2;
 
   if (!area) {
     return (
@@ -56,9 +57,9 @@ export function AreaScreen() {
   const next = tracksIn(area.key).find((tr) => !progress.seen[tr.skill]);
   const nextName = next ? tx(area.subSkills.find((s) => s.key === next.skill)?.name) : "";
   const stats = [
-    { value: area.subSkills.length, label: t("subSkills") },
-    { value: p.learned, label: t("learned") },
-    { value: p.proficient, label: t("proficient") },
+    { value: n(area.subSkills.length), label: t("subSkills") },
+    { value: n(p.learned), label: t("learned") },
+    { value: n(p.proficient), label: t("proficient") },
   ];
 
   return (
@@ -81,46 +82,33 @@ export function AreaScreen() {
           </View>
 
           {/* Where you are in it */}
-          <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 16, gap: 14 }, lift("card", c)]}>
-            <View style={{ flexDirection: "row" }}>
-              {stats.map((s) => (
-                <View key={s.label} style={{ alignItems: "center", gap: 2, flex: 1 }} accessible accessibilityLabel={`${n(s.value)} ${s.label}`}>
-                  <T variant="displayMd" latin style={{ fontVariant: ["tabular-nums"] }}>
-                    {n(s.value)}
-                  </T>
-                  <T variant="footnote" tone="secondary" align="center" numberOfLines={1}>
-                    {s.label}
-                  </T>
-                </View>
-              ))}
-            </View>
-            <ProgressBar progress={p.share} color={inkOf(look.tone, c)} track={c.surfaceSunken} height={6} />
-          </View>
+          <Card style={{ gap: 18 }}>
+            <StatRow stats={stats} />
+            <ProgressBar progress={p.share} color={inkOf(look.tone, c)} track={c.surfaceSunken} />
+          </Card>
 
           {next ? (
-            <Button variant="primary" size="md" icon={BookOpen} label={t("next", { skill: nextName })} onPress={() => router.push(`/lesson/${next.skill}`)} full testID="area-next" />
+            <Button variant="primary" icon={BookOpen} label={t("next", { skill: nextName })} onPress={() => router.push(`/lesson/${next.skill}`)} full testID="area-next" />
           ) : p.total === 0 ? (
             <T variant="callout" tone="secondary">
               {t("soonBody")}
             </T>
           ) : null}
 
-          {/* What great looks like: the framework's own words, set as a quote */}
-          <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 20, gap: 10, borderStartWidth: 3, borderStartColor: inkOf(look.tone, c) }, lift("card", c)]}>
-            <T variant="label" style={{ color: inkOf(look.tone, c) }}>
-              {t("great")}
-            </T>
-            <T variant="displaySm" style={{ fontSize: rtl ? 19 : 19, lineHeight: rtl ? 33 : 26 }}>
+          {/* What great looks like: the framework's own words */}
+          <View style={{ gap: 8, marginTop: 12 }}>
+            <SectionTitle>{t("great")}</SectionTitle>
+            <T variant="body" tone="secondary">
               {tx(area.highLevel)}
             </T>
           </View>
 
-          <SectionTitle style={{ marginTop: 6 }}>{t("skills")}</SectionTitle>
-          <View style={{ gap: 10 }}>
-            {area.subSkills.map((s) => (
-              <SubSkillRow key={s.key} sub={s} areaKey={area.key} />
+          <SectionTitle style={{ marginTop: 12 }}>{t("skills")}</SectionTitle>
+          <Card padded={false}>
+            {area.subSkills.map((s, i) => (
+              <SubSkillRow key={s.key} sub={s} areaKey={area.key} first={i === 0} />
             ))}
-          </View>
+          </Card>
         </View>
       </ScrollView>
     </View>

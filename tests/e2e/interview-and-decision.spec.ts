@@ -22,7 +22,7 @@ test("an interviewer scores blind, then sees the assessment and records a decisi
   try {
     await signIn(page, "orgadmin@aalim.dev");
     await page.goto(`/app/reports/${sessionId}`, { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { name: /^Decision/ })).toContainText("Not recorded yet");
+    await expect(page.getByRole("heading", { level: 2, name: /^Decision/ })).toContainText("Not recorded yet");
     await page.getByRole("link", { name: /Interview kit/ }).click();
 
     // Blind: questions and a scorecard, no assessment levels yet.
@@ -47,7 +47,7 @@ test("an interviewer scores blind, then sees the assessment and records a decisi
     await page.getByText("Invite to interview", { exact: true }).click();
     await page.getByLabel("Why (required)").fill("Strong evidence on judgment; test stakeholder management in person.");
     await page.getByRole("button", { name: "Save decision" }).click();
-    await expect(page.getByRole("heading", { name: /^Decision/ })).toContainText("Invite to interview");
+    await expect(page.getByRole("heading", { level: 2, name: /^Decision/ })).toContainText("Invite to interview");
     await expect(page.getByText(/test stakeholder management in person/)).toBeVisible();
     // Moving forward: the report adds a first-90-days plan for their manager.
     await expect(page.getByRole("heading", { name: "First 90 days" })).toBeVisible();

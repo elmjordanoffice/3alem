@@ -3,22 +3,24 @@ import { ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BookMarked, ChevronLeft, ChevronRight, Crosshair, Heart, Info, KeyRound, Pencil, RotateCcw, SlidersHorizontal, Target, type LucideIcon } from "lucide-react-native";
+import { BookMarked, ChevronLeft, ChevronRight, Heart, Info, KeyRound, Pencil, RotateCcw, SlidersHorizontal, Target, type LucideIcon } from "lucide-react-native";
 import { roleLabel } from "../../../../src/lib/learn";
 import { DAILY_OPTIONS, stats as statsOf, streak as streakOf } from "../../../../src/lib/learn/feed";
 import { areaProgress, pathAreas, skillStatus } from "../../../../src/lib/learn/path";
 import { ALL_TRACKS } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
-import { HIT, lift, radius, useTheme, type TileTone } from "../../theme";
+import { GUTTER, HIT, radius, useTheme } from "../../theme";
 import { haptic } from "../../lib/haptics";
 import { Avatar } from "../../ui/avatar";
 import { Button } from "../../ui/button";
-import { noOutline, Segmented, useFieldStyle } from "../../ui/primitives";
+import { Card, hairline, noOutline, Segmented, StatRow, useFieldStyle } from "../../ui/primitives";
 import { Press } from "../../ui/press";
 import { Sheet } from "../../ui/sheet";
 import { T, useTypeSpec } from "../../ui/text";
 import { areaByKey, areaLook, originOf } from "../areas";
 import { AreaAvatar, ProgressBar, SectionTitle, ThumbGrid, useTx } from "../parts";
+import { CaseList } from "../case-parts";
+import { useCaseActions, useCases } from "../cases";
 import { useAreaLine, useAreaShort } from "../skill-parts";
 import { useLearn, useLearnActions } from "../state";
 import { useTabBarSpace } from "../tab-bar";
@@ -30,8 +32,8 @@ import { Ambient } from "../../ui/ambient";
  * You: an initials avatar with an optional name, four numbers that belong to
  * the person alone (skills learned, sub-skills at Proficient or above, day
  * streak, practice accuracy), their skill areas with progress (and, for a
- * profile saved before skills existed, an offer to choose a focus), the
- * lessons they saved and liked, and the settings. Nothing here is social:
+ * profile saved before skills existed, an offer to choose a focus), the cases
+ * they've done, the lessons they saved and liked, and the settings. Nothing here is social:
  * there are no followers and no counts from anyone else.
  */
 export function You() {
@@ -45,7 +47,10 @@ export function You() {
   const { width } = useWindowDimensions();
   const { profile, progress, today } = useLearn();
   const actions = useLearnActions();
-  const colW = Math.min(width, FEED_MAX) - 32;
+  const { answered } = useCases();
+  const caseActions = useCaseActions();
+  const tk = useT("mobile.learn.cases");
+  const colW = Math.min(width, FEED_MAX) - GUTTER * 2;
   const [shelf, setShelf] = React.useState<"saved" | "liked">("saved");
   const [nameOpen, setNameOpen] = React.useState(false);
   const [aboutOpen, setAboutOpen] = React.useState(false);
@@ -56,11 +61,11 @@ export function You() {
   const s = statsOf(progress);
   const st = streakOf(progress.days, today);
   const statuses = ALL_TRACKS.map((tr) => skillStatus(progress, tr.skill));
-  const tiles: { tone: TileTone; value: string; label: string }[] = [
-    { tone: "violet", value: n(statuses.filter((x) => x.learned).length), label: t("skills") },
-    { tone: "blue", value: n(statuses.filter((x) => x.level >= 3).length), label: t("proficient") },
-    { tone: "teal", value: n(st.days), label: t("streak") },
-    { tone: "coral", value: s.accuracy === null ? "–" : `${n(Math.round(s.accuracy * 100))}%`, label: t("accuracy") },
+  const numbers = [
+    { value: n(statuses.filter((x) => x.learned).length), label: t("skills") },
+    { value: n(statuses.filter((x) => x.level >= 3).length), label: t("proficient") },
+    { value: n(st.days), label: t("streak") },
+    { value: s.accuracy === null ? "–" : `${n(Math.round(s.accuracy * 100))}%`, label: t("accuracy") },
   ];
   const focus = profile.focus ?? [];
   // Your areas: the ones you focus on and any you've started; with neither, the first three of your path.
@@ -82,14 +87,14 @@ export function You() {
       <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <View style={{ width: colW, gap: 22 }}>
+        <View style={{ width: colW, gap: 28 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-            <Avatar name={profile.name || t("title")} size={72} />
-            <View style={{ flex: 1, gap: 4 }}>
+            <Avatar name={profile.name || t("title")} size={64} />
+            <View style={{ flex: 1 }}>
               <T variant="title" numberOfLines={1} accessibilityRole="header">
                 {profile.name || t("title")}
               </T>
-              <Press onPress={() => setNameOpen(true)} depth={0.97} accessibilityLabel={profile.name ? t("editName") : t("addName")} style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", minHeight: 32 }}>
+              <Press onPress={() => setNameOpen(true)} depth={0.97} accessibilityLabel={profile.name ? t("editName") : t("addName")} style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", minHeight: HIT, marginBottom: -8 }}>
                 <Pencil size={14} color={c.accentText} strokeWidth={2.2} />
                 <T variant="subhead" tone="accentText">
                   {profile.name ? t("editName") : t("addName")}
@@ -98,44 +103,25 @@ export function You() {
             </View>
           </View>
 
-          <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, flexDirection: "row", flexWrap: "wrap" }, lift("card", c)]}>
-            {tiles.map((x, i) => (
-              <View
-                key={x.label}
-                accessible
-                accessibilityLabel={`${x.value} ${x.label}`}
-                style={{ width: "50%", paddingVertical: 16, paddingHorizontal: 18, gap: 2, borderColor: c.hairline, borderTopWidth: i >= 2 ? 1 : 0, borderStartWidth: i % 2 ? 1 : 0 }}
-              >
-                <T variant="displayMd" latin style={{ fontVariant: ["tabular-nums"] }}>
-                  {x.value}
-                </T>
-                <T variant="footnote" tone="secondary">
-                  {x.label}
-                </T>
-              </View>
-            ))}
-          </View>
+          <Card>
+            <StatRow stats={numbers} columns={2} />
+          </Card>
 
           {!focus.length ? (
-            <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 18, gap: 12 }, lift("card", c)]} testID="focus-prompt">
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.accentSubtle, alignItems: "center", justifyContent: "center" }}>
-                  <Crosshair size={20} color={c.text} strokeWidth={2.2} />
-                </View>
-                <T variant="headline" style={{ flex: 1 }}>
-                  {t("focusTitle")}
-                </T>
-              </View>
+            <Card style={{ gap: 6 }}>
+              <T variant="headline" testID="focus-prompt">
+                {t("focusTitle")}
+              </T>
               <T variant="callout" tone="secondary">
                 {t("focusBody")}
               </T>
-              <Button variant="action" size="md" label={t("focusCta")} onPress={() => router.push("/onboarding?edit=1&step=2")} full testID="focus-prompt-cta" />
-            </View>
+              <Button variant="action" size="md" label={t("focusCta")} onPress={() => router.push("/onboarding?edit=1&step=2")} style={{ marginTop: 8 }} testID="focus-prompt-cta" />
+            </Card>
           ) : null}
 
           <View style={{ gap: 12 }}>
             <SectionTitle>{t("areas")}</SectionTitle>
-            <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, overflow: "hidden" }, lift("card", c)]}>
+            <Card padded={false}>
               {yourAreas.map((k, i) => {
                 const area = areaByKey(k);
                 if (!area) return null;
@@ -143,28 +129,36 @@ export function You() {
                 return (
                   <React.Fragment key={k}>
                     {i ? <Divider /> : null}
-                    <Press onPress={() => router.push(`/area/${k}`)} depth={0.99} accessibilityLabel={`${tx(area.name)}. ${line(p)}`} testID={`you-area-${k}`} style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 70, paddingHorizontal: 14, paddingVertical: 10 }}>
+                    <Press onPress={() => router.push(`/area/${k}`)} depth={0.99} accessibilityLabel={`${tx(area.name)}. ${line(p)}`} testID={`you-area-${k}`} style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 20, paddingVertical: 16 }}>
                       <AreaAvatar areaKey={k} size={42} />
                       <View style={{ flex: 1, gap: 4 }}>
-                        <T variant="headline" numberOfLines={1}>
-                          {tx(area.name)}
+                        <T variant="headline">{tx(area.name)}</T>
+                        <T variant="footnote" tone="secondary">
+                          {line(p)}
                         </T>
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                          <ProgressBar progress={p.share} color={inkOf(areaLook(k).tone, c)} track={c.surfaceSunken} height={4} style={{ flex: 1, maxWidth: 96 }} />
-                          <T variant="footnote" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
-                            {line(p)}
-                          </T>
-                        </View>
+                        <ProgressBar progress={p.share} color={inkOf(areaLook(k).tone, c)} track={c.surfaceSunken} style={{ marginTop: 4 }} />
                       </View>
-                      <Chevron size={18} color={c.tertiary} />
+                      <Chevron size={18} color={c.muted} strokeWidth={2} />
                     </Press>
                   </React.Fragment>
                 );
               })}
-            </View>
+            </Card>
           </View>
 
-          <View style={{ gap: 14 }}>
+          {answered.length ? (
+            <View style={{ gap: 12 }}>
+              <View style={{ gap: 4 }}>
+                <SectionTitle>{tk("list")}</SectionTitle>
+                <T variant="subhead" tone="secondary">
+                  {tk("listBody")}
+                </T>
+              </View>
+              <CaseList />
+            </View>
+          ) : null}
+
+          <View style={{ gap: 12 }}>
             <Segmented
               label={`${t("saved")} / ${t("liked")}`}
               value={shelf}
@@ -177,7 +171,7 @@ export function You() {
             {shelfLessons.length ? (
               <ThumbGrid lessons={shelfLessons} width={colW} seen={progress.seen} onOpen={(id) => router.push(`/lesson/${id}`)} />
             ) : (
-              <View style={{ alignItems: "center", gap: 10, paddingVertical: 26, borderRadius: radius.card, backgroundColor: c.surfaceSubtle }}>
+              <View style={{ alignItems: "center", gap: 10, paddingVertical: 24, paddingHorizontal: 24 }}>
                 {shelf === "saved" ? <BookMarked size={26} color={c.tertiary} strokeWidth={1.8} /> : <Heart size={26} color={c.tertiary} strokeWidth={1.8} />}
                 <T variant="subhead" tone="secondary" align="center">
                   {shelf === "saved" ? t("savedEmpty") : t("likedEmpty")}
@@ -188,10 +182,10 @@ export function You() {
 
           <View style={{ gap: 12 }}>
             <SectionTitle>{t("settings")}</SectionTitle>
-            <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, overflow: "hidden" }, lift("card", c)]}>
+            <Card padded={false}>
               <Row icon={SlidersHorizontal} label={t("roleFocus")} value={roleAndFocus} onPress={() => router.push("/onboarding?edit=1")} chevron={Chevron} testID="you-role-focus" />
               <Divider />
-              <View style={{ padding: 16, gap: 10 }}>
+              <View style={{ padding: 20, gap: 12 }}>
                 <T variant="headline">{t("daily")}</T>
                 <Segmented
                   label={t("daily")}
@@ -201,7 +195,7 @@ export function You() {
                 />
               </View>
               <Divider />
-              <View style={{ padding: 16, gap: 10 }}>
+              <View style={{ padding: 20, gap: 12 }}>
                 <T variant="headline">{t("language")}</T>
                 <Segmented
                   label={t("language")}
@@ -214,7 +208,7 @@ export function You() {
                 />
               </View>
               <Divider />
-              <View style={{ padding: 16, gap: 10 }}>
+              <View style={{ padding: 20, gap: 12 }}>
                 <T variant="headline">{t("theme")}</T>
                 <Segmented
                   label={t("theme")}
@@ -227,9 +221,9 @@ export function You() {
                   ]}
                 />
               </View>
-            </View>
+            </Card>
 
-            <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, overflow: "hidden" }, lift("card", c)]}>
+            <Card padded={false}>
               {profile.plan?.length ? (
                 <>
                   <Row icon={Target} label={t("plan")} value={t("planHint", { count: profile.plan.length })} onPress={() => router.push(`/plan?s=${profile.plan!.join(",")}`)} chevron={Chevron} testID="you-plan" />
@@ -241,8 +235,8 @@ export function You() {
               <Row icon={Info} label={t("about")} onPress={() => setAboutOpen(true)} chevron={Chevron} />
               <Divider />
               <Row icon={RotateCcw} label={t("reset")} onPress={() => setResetOpen(true)} danger />
-            </View>
-            <T variant="footnote" tone="tertiary" align="center" style={{ marginTop: 4 }}>
+            </Card>
+            <T variant="footnote" tone="tertiary" style={{ marginTop: 4 }}>
               {t("privacy")}
             </T>
           </View>
@@ -282,6 +276,7 @@ export function You() {
               onPress={() => {
                 haptic.boundary();
                 actions.reset();
+                caseActions.reset();
                 setResetOpen(false);
               }}
               full
@@ -299,27 +294,25 @@ export function You() {
 
 function Divider() {
   const { c } = useTheme();
-  return <View style={{ height: 1, backgroundColor: c.hairline, marginStart: 16 }} />;
+  return <View style={{ height: hairline, backgroundColor: c.hairline, marginHorizontal: 20 }} />;
 }
 
 function Row({ icon: Icon, label, value, onPress, chevron: Chevron, danger, testID }: { icon: LucideIcon; label: string; value?: string; onPress: () => void; chevron?: LucideIcon; danger?: boolean; testID?: string }) {
   const { c } = useTheme();
   return (
-    <Press onPress={onPress} depth={0.99} accessibilityLabel={value ? `${label}, ${value}` : label} testID={testID} style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 58, paddingHorizontal: 16, paddingVertical: 10 }}>
-      <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: danger ? c.criticalSubtle : c.accentSubtle, alignItems: "center", justifyContent: "center" }}>
-        <Icon size={17} color={danger ? c.critical : c.accentText} strokeWidth={2.2} />
-      </View>
+    <Press onPress={onPress} depth={0.99} accessibilityLabel={value ? `${label}, ${value}` : label} testID={testID} style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingHorizontal: 20, paddingVertical: 10 }}>
+      <Icon size={20} color={danger ? c.critical : c.secondary} strokeWidth={1.9} />
       <View style={{ flex: 1, gap: 1 }}>
         <T variant="headline" style={danger ? { color: c.critical } : undefined}>
           {label}
         </T>
         {value ? (
-          <T variant="footnote" tone="secondary" numberOfLines={1}>
+          <T variant="footnote" tone="secondary" numberOfLines={2}>
             {value}
           </T>
         ) : null}
       </View>
-      {Chevron ? <Chevron size={18} color={c.tertiary} /> : null}
+      {Chevron ? <Chevron size={18} color={c.muted} strokeWidth={2} /> : null}
     </Press>
   );
 }
@@ -356,7 +349,7 @@ function NameSheet({ visible, onClose, initial, onSave }: { visible: boolean; on
         returnKeyType="done"
         selectionColor={c.accent}
         keyboardAppearance={dark ? "dark" : "light"}
-        style={{ minHeight: HIT + 10, paddingHorizontal: 16 - (field.borderWidth - 1), borderRadius: radius.field, ...field, color: c.text, fontFamily: spec.family, fontSize: 17, textAlign: "auto", writingDirection: "auto", ...noOutline } as object}
+        style={{ minHeight: HIT + 10, paddingHorizontal: 16 - (field.borderWidth - 1), borderRadius: radius.control, ...field, color: c.text, fontFamily: spec.family, fontSize: 17, textAlign: "auto", writingDirection: "auto", ...noOutline } as object}
       />
     </Sheet>
   );

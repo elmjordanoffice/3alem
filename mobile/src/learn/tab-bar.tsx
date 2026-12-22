@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, w
 import { ChartNoAxesColumnIncreasing, House, Library, UserRound, type LucideIcon } from "lucide-react-native";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { useLocale, useT } from "../i18n";
-import { fonts, spring, useTheme } from "../theme";
+import { fonts, GUTTER, radius, spring, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
 import { GlassSurface } from "../ui/glass";
 import { Press } from "../ui/press";
@@ -35,7 +35,7 @@ export function useTabBarSpace() {
 }
 
 /**
- * Learn's tab bar: a capsule of Liquid Glass floating over the content, which
+ * Learn's tab bar: a sheet of Liquid Glass at the card's corner, floating over the content, which
  * scrolls on beneath it (so the glass has something to bend). Each tab shows
  * its icon and its name; the current one sits in a lens that slides to the
  * tab you pick, stretching a little as it goes, on a quick spring (a short
@@ -71,8 +71,8 @@ export function LearnTabBar({ state, descriptors, emitter, navigateToTab }: Bott
   const lens = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scaleX: stretch.value }] }));
 
   return (
-    <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom, alignItems: "center", paddingHorizontal: 20 }}>
-      <GlassSurface interactive radius={TAB_BAR_H / 2} style={{ width: "100%", maxWidth: 420, height: TAB_BAR_H }} testID="tab-bar">
+    <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom, alignItems: "center", paddingHorizontal: GUTTER }}>
+      <GlassSurface interactive radius={radius.card} style={{ width: "100%", maxWidth: 420, height: TAB_BAR_H }} testID="tab-bar">
         <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessibilityRole="tablist" style={{ flex: 1, flexDirection: "row", paddingHorizontal: PAD, direction: dir }}>
           {slot ? (
             <Animated.View
@@ -84,7 +84,7 @@ export function LearnTabBar({ state, descriptors, emitter, navigateToTab }: Bott
                   bottom: PAD,
                   left: 0,
                   width: slot,
-                  borderRadius: (TAB_BAR_H - PAD * 2) / 2,
+                  borderRadius: radius.tile,
                   backgroundColor: dark ? "rgba(255,255,255,0.13)" : "rgba(28,27,34,0.075)",
                   borderTopWidth: 1,
                   borderTopColor: dark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.7)",

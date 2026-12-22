@@ -1,4 +1,4 @@
-import type { CandidateView, FairnessAnswers, StartInput, SubmitPayload, TranscriptTurn } from "./types";
+import type { CandidateView, FairnessAnswers, StartInput, StretchMove, SubmitPayload, TranscriptTurn } from "./types";
 
 /**
  * The candidate API (/api/m/:token). The invitation token in the path is the
@@ -49,6 +49,7 @@ export interface Api {
   begin(): Promise<CandidateView>;
   submit(p: SubmitPayload): Promise<{ ok: boolean; error?: string; view: CandidateView }>;
   roleplay(input: { itemId: string; clientId: string; text: string }): Promise<{ ok: boolean; reply?: string; ended?: boolean; transcript?: TranscriptTurn[] }>;
+  stretch(move: StretchMove, ms: number): Promise<{ ok: boolean; error?: string; view: CandidateView }>;
   continueChapter(): Promise<CandidateView>;
   pause(): Promise<CandidateView>;
   resume(): Promise<CandidateView>;
@@ -70,6 +71,8 @@ export function createApi(baseUrl: string, token: string): Api {
     submit: (p) => post("submit", { ...p }, 30_000),
     // The AI stakeholder can take a while to answer.
     roleplay: (input) => post("roleplay", input, 60_000),
+    // `move`: the ladder step. `action` already names the request.
+    stretch: (move, ms) => post("stretch", { move, ms }, 30_000),
     continueChapter: () => viewOf(post("continue", {}, 30_000)),
     pause: () => viewOf(post("pause")),
     resume: () => viewOf(post("resume")),

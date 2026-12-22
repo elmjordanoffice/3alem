@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 import { useT } from "../i18n";
-import { lift, palette, radius, useTheme } from "../theme";
+import { GUTTER, lift, palette, radius, useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { DrawnCheck, Entrance } from "../ui/motion";
 import { T } from "../ui/text";
@@ -17,7 +17,7 @@ export const CaughtUpCard = React.memo(function CaughtUpCard({ done, total, more
   const t = useT("mobile.learn.caughtUp");
   const all = total === 0;
   return (
-    <View testID="caught-up" style={[{ marginHorizontal: 16, backgroundColor: c.surface, borderRadius: radius.card, paddingHorizontal: 24, paddingTop: 32, paddingBottom: 20, alignItems: "center", gap: 16 }, lift("card", c)]}>
+    <View testID="caught-up" style={[{ marginHorizontal: GUTTER, backgroundColor: c.surface, borderRadius: radius.card, paddingHorizontal: 24, paddingTop: 32, paddingBottom: 20, alignItems: "center", gap: 16 }, lift("card", c)]}>
       <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
         <DrawnCheck size={40} color={c.actionText} strokeWidth={3} delay={150} duration={420} />
         <View style={{ position: "absolute", top: 4, end: 4, width: 14, height: 14, borderRadius: 7, backgroundColor: palette.coral, borderWidth: 3, borderColor: c.surface }} />
@@ -33,7 +33,7 @@ export const CaughtUpCard = React.memo(function CaughtUpCard({ done, total, more
             </T>
             <View style={{ flexDirection: "row", gap: 5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {Array.from({ length: total }, (_, i) => (
-                <View key={i} style={{ width: 22, height: 5, borderRadius: 3, backgroundColor: i < done ? c.accent : c.hairlineStrong }} />
+                <View key={i} style={{ width: 20, height: 3, backgroundColor: i < done ? c.accent : c.hairlineStrong }} />
               ))}
             </View>
           </View>

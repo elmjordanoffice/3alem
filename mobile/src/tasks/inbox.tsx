@@ -50,20 +50,20 @@ export function useInboxTask(ctx: TaskContext): TaskResult {
           <T variant="footnote" tone="secondary" accessibilityLiveRegion="polite">
             {progress}
           </T>
-          <View accessibilityLabel={t("listLabel")} style={{ borderRadius: 20, backgroundColor: c.surfaceSubtle, overflow: "hidden" }}>
+          <View accessibilityLabel={t("listLabel")} style={{ borderBottomWidth: hairline, borderColor: c.hairline }}>
             {inbox.messages.map((m, i) => (
-              <Press key={m.id} depth={0.99} onPress={() => ctx.goToKey(`msg-${m.id}`)} accessibilityLabel={`${m.from.name}. ${m.subject}${draft.triage[m.id] ? `. ${t(`triage.${draft.triage[m.id]}`)}` : ""}`} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderTopWidth: i ? hairline : 0, borderColor: c.hairline }}>
+              <Press key={m.id} depth={0.99} onPress={() => ctx.goToKey(`msg-${m.id}`)} accessibilityLabel={`${m.from.name}. ${m.subject}${draft.triage[m.id] ? `. ${t(`triage.${draft.triage[m.id]}`)}` : ""}`} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: hairline, borderColor: c.hairline }}>
                 <Avatar name={m.from.name} size={34} />
                 <View style={{ flex: 1, gap: 1 }}>
                   <View style={{ flexDirection: "row", gap: 8, alignItems: "baseline" }}>
-                    <T variant="subhead" numberOfLines={1} style={{ flex: 1, color: c.text }}>
+                    <T variant="subhead" style={{ flex: 1, color: c.text }}>
                       {m.from.name}
                     </T>
                     <T variant="caption" tone="tertiary">
                       {m.receivedAt}
                     </T>
                   </View>
-                  <T variant="footnote" tone="secondary" numberOfLines={1}>
+                  <T variant="footnote" tone="secondary">
                     {m.subject}
                   </T>
                 </View>
@@ -87,8 +87,8 @@ export function useInboxTask(ctx: TaskContext): TaskResult {
       node: (
         <View style={{ gap: 18 }}>
           <TaskHeader label={tm("messageOf", { n: i + 1, total: inbox.messages.length })} tone="follow" meta={progress.split("·")[0]?.trim()} />
-          <View style={{ borderRadius: 20, backgroundColor: c.surfaceSubtle }}>
-            <View style={{ padding: 16, gap: 12, borderBottomWidth: hairline, borderColor: c.hairline }}>
+          <View style={{ borderBottomWidth: hairline, borderColor: c.hairline }}>
+            <View style={{ paddingBottom: 14, gap: 12, borderBottomWidth: hairline, borderColor: c.hairline }}>
               <T variant="headline">{m.subject}</T>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <Avatar name={m.from.name} size={32} />
@@ -107,11 +107,11 @@ export function useInboxTask(ctx: TaskContext): TaskResult {
                 </T>
               </View>
             </View>
-            <View style={{ padding: 16 }}>
+            <View style={{ paddingVertical: 16 }}>
               <T variant="body">{m.body}</T>
             </View>
             {m.footnote ? (
-              <View style={{ paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: hairline, borderColor: c.hairline }}>
+              <View style={{ paddingVertical: 12, borderTopWidth: hairline, borderColor: c.hairline }}>
                 <T variant="footnote" tone="secondary">
                   {m.footnote}
                 </T>
@@ -167,12 +167,12 @@ export function useInboxTask(ctx: TaskContext): TaskResult {
             node: (
               <View style={{ gap: 16 }}>
                 <TaskHeader label={tm("repliesTitle", { n: i + 1, total: replyIds.length })} meta={replyIds.length < inbox.replyCount ? t("progress", { triaged, total: inbox.messages.length, replies: replyIds.length, needed: inbox.replyCount }).split("·")[1]?.trim() : undefined} />
-                <View style={{ padding: 14, borderRadius: radius.field, backgroundColor: c.surfaceSubtle, gap: 2 }}>
+                <View style={{ gap: 2 }}>
                   <T variant="caption" tone="tertiary">
                     {m.from.name}
                     {m.from.role ? ` · ${m.from.role}` : ""}
                   </T>
-                  <T variant="subhead" style={{ color: c.text }} numberOfLines={2}>
+                  <T variant="subhead" style={{ color: c.text }}>
                     {m.subject}
                   </T>
                 </View>

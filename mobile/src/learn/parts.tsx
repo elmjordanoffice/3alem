@@ -6,11 +6,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react-native";
 import type { Book, Lesson, Text } from "../../../src/lib/learn";
 import { useLocale, useT } from "../i18n";
-import { fonts, HIT, radius, useTheme } from "../theme";
+import { fonts, GUTTER, HIT, radius, useTheme } from "../theme";
 import { GlassSurface } from "../ui/glass";
 import { Press } from "../ui/press";
 import { ScrollEdge } from "../ui/scroll-edge";
-import { T } from "../ui/text";
+import { headType, T } from "../ui/text";
 import { areaLook, bookLook, type Look } from "./areas";
 import { Motif } from "./motif";
 import { inkOf, ON_TONE, tone, washOf, type Hue } from "./tones";
@@ -27,10 +27,10 @@ export function useFamily() {
   return React.useCallback((w: 400 | 500 | 600 | 700 | 800, latin?: boolean) => (rtl && !latin ? fonts.arabic[w] : fonts.sans[w]), [rtl]);
 }
 
-/** The headline serif in the current language: Fraunces for Latin, Noto Naskh Arabic for Arabic. */
-export function useSerif() {
+/** Headline type at any size in the current language: covers and slides size their own headlines, always with the one weight and tracking. */
+export function useHead() {
   const { rtl } = useLocale();
-  return React.useCallback((latin?: boolean) => (rtl && !latin ? fonts.serifArabic[700] : fonts.serif[600]), [rtl]);
+  return React.useCallback((size: number, latin?: boolean) => headType(size, rtl && !latin), [rtl]);
 }
 
 /** A hue as a flat fill, with its motif when `motif` gives a size. Absolute: put it first, inside a clipped view. */
@@ -43,7 +43,7 @@ export function ToneFill({ tone: t, motif }: { tone: Hue | undefined; deep?: boo
 }
 
 /**
- * A skill area's or a book's avatar: a rounded square with its icon. Small
+ * A skill area's or a book's avatar: a square tile with its icon. Small
  * ones are quiet (a wash of the hue, the icon in its ink); large ones are the
  * flat hue with a white icon. Progress is shown beside it, never as a ring.
  */
@@ -55,7 +55,7 @@ export const ToneAvatar = React.memo(function ToneAvatar({ look, size = 40 }: { 
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ width: size, height: size, borderRadius: Math.round(size * 0.3), alignItems: "center", justifyContent: "center", backgroundColor: big ? tone(look.tone).fill : washOf(look.tone, c) }}
+      style={{ width: size, height: size, borderRadius: big ? radius.tile : radius.control, alignItems: "center", justifyContent: "center", backgroundColor: big ? tone(look.tone).fill : washOf(look.tone, c) }}
     >
       <Icon size={Math.round(size * (big ? 0.44 : 0.5))} color={big ? ON_TONE.text : inkOf(look.tone, c)} strokeWidth={big ? 1.8 : 2.1} />
     </View>
@@ -74,7 +74,7 @@ export const AreaAvatar = React.memo(function AreaAvatar({ areaKey, size = 40 }:
 });
 
 /** A thin bar of progress (0–1) in a hue's ink over a quiet track. */
-export function ProgressBar({ progress, color, track, height = 6, style }: { progress: number; color: string; track: string; height?: number; style?: StyleProp<ViewStyle> }) {
+export function ProgressBar({ progress, color, track, height = 4, style }: { progress: number; color: string; track: string; height?: number; style?: StyleProp<ViewStyle> }) {
   const p = Math.max(0, Math.min(1, progress));
   return (
     <View style={[{ height, borderRadius: height / 2, backgroundColor: track, overflow: "hidden" }, style]}>
@@ -111,25 +111,27 @@ export function ReadTick({ size = 22 }: { size?: number }) {
 /**
  * A lesson as a thumbnail: its cover in miniature (the flat hue of its skill
  * area or book, its motif, the lesson's short title in the serif), 4:5, with a
- * read tick in the corner.
+ * read tick in the corner. Inside a row that already says the title it is only
+ * the hue and the motif: at that size the words would break.
  */
 export const LessonThumb = React.memo(function LessonThumb({ lesson, look, width, read, onPress, label }: { lesson: Lesson; look: Look; width: number; read?: boolean; onPress?: () => void; label?: string }) {
   const tx = useTx();
-  const serif = useSerif();
-  const { rtl } = useLocale();
+  const head = useHead();
   const height = Math.round((width * 5) / 4);
   const title = tx(lesson.title);
   const size = Math.max(12, Math.min(19, Math.round(width / (title.length > 22 ? 8 : 6.8))));
-  const frame = { width, height, borderRadius: 14, backgroundColor: tone(look.tone).fill };
+  const frame = { width, height, borderRadius: radius.tile, backgroundColor: tone(look.tone).fill };
   const inner = (
     <>
-      <View style={[StyleSheet.absoluteFill, { borderRadius: 14, overflow: "hidden" }]}>
+      <View style={[StyleSheet.absoluteFill, { borderRadius: radius.tile, overflow: "hidden" }]}>
         <Motif hue={look.tone} size={Math.round(width * 0.72)} />
-        <View style={{ flex: 1, padding: Math.round(width * 0.09), justifyContent: "flex-end" }}>
-          <T numberOfLines={4} style={{ color: ON_TONE.text, fontFamily: serif(), fontSize: size, lineHeight: Math.round(size * (rtl ? 1.6 : 1.12)), letterSpacing: rtl ? 0 : -0.2 }}>
-            {title}
-          </T>
-        </View>
+        {onPress ? (
+          <View style={{ flex: 1, padding: Math.round(width * 0.09), justifyContent: "flex-end" }}>
+            <T numberOfLines={5} style={{ ...head(size), color: ON_TONE.text }}>
+              {title}
+            </T>
+          </View>
+        ) : null}
       </View>
       {read ? (
         <View style={{ position: "absolute", top: 8, start: 8 }}>
@@ -158,12 +160,15 @@ export const LessonThumb = React.memo(function LessonThumb({ lesson, look, width
  */
 export const BookCover = React.memo(function BookCover({ book, width, read, onPress }: { book: Book; width: number; read: number; onPress: () => void }) {
   const tx = useTx();
-  const serif = useSerif();
+  const head = useHead();
   const t = useT("mobile.learn.library");
   const { rtl } = useLocale();
   const height = Math.round(width * 1.36);
   const total = book.lessons.length;
   const title = tx(book.title);
+  // Small enough for the longest word to stay whole on a narrow phone.
+  const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
+  const size = Math.min(rtl ? 18 : 19, Math.floor((width - 32) / (longest * 0.55)));
   return (
     <Press
       onPress={onPress}
@@ -175,16 +180,21 @@ export const BookCover = React.memo(function BookCover({ book, width, read, onPr
         <Motif hue={book.tone} size={Math.round(width * 0.78)} />
       </View>
       <View style={{ flex: 1, padding: 16, justifyContent: "space-between" }}>
-        <ProgressRing size={30} progress={total ? read / total : 0} color="#FFFFFF" track="rgba(255,255,255,0.28)">
-          <T latin style={{ color: ON_TONE.text, fontFamily: fonts.sans[700], fontSize: 10, lineHeight: 12, fontVariant: ["tabular-nums"] }}>
-            {read}
-          </T>
-        </ProgressRing>
+        {/* How far you are, once you've started; an untouched book is just its cover. */}
+        {read ? (
+          <ProgressRing size={30} progress={total ? read / total : 0} color="#FFFFFF" track="rgba(255,255,255,0.28)">
+            <T latin style={{ color: ON_TONE.text, fontFamily: fonts.sans[700], fontSize: 10, lineHeight: 12, fontVariant: ["tabular-nums"] }}>
+              {read}
+            </T>
+          </ProgressRing>
+        ) : (
+          <View />
+        )}
         <View style={{ gap: 6 }}>
-          <T numberOfLines={3} style={{ color: ON_TONE.text, fontFamily: serif(), fontSize: rtl ? 18 : 19, lineHeight: rtl ? 30 : 22, letterSpacing: rtl ? 0 : -0.2 }}>
+          <T numberOfLines={5} style={{ ...head(size), color: ON_TONE.text }}>
             {title}
           </T>
-          <T latin numberOfLines={1} style={{ color: ON_TONE.soft, fontFamily: fonts.sans[600], fontSize: 12.5, lineHeight: 16 }}>
+          <T latin numberOfLines={3} style={{ color: ON_TONE.soft, fontFamily: fonts.sans[600], fontSize: 12.5, lineHeight: 16 }}>
             {book.author}
           </T>
         </View>
@@ -201,7 +211,7 @@ export function useScreenBarSpace() {
 
 /**
  * The bar at the top of a pushed screen, floating over the content as on iOS
- * 26: a round Liquid Glass back button and an optional title, over a soft
+ * 26: a Liquid Glass back button and an optional title, over a soft
  * scroll edge, so the screen scrolls on beneath it. Screens pad their content
  * by `useScreenBarSpace()`.
  */
@@ -215,13 +225,13 @@ export function ScreenBar({ title, right, onBack }: { title?: string; right?: Re
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 10 }}>
       <ScrollEdge height={space + 14} />
-      <View pointerEvents="box-none" style={{ paddingTop: insets.top + 6, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10, zIndex: 6 }}>
-        <GlassSurface interactive radius={HIT / 2} style={{ width: HIT, height: HIT }}>
+      <View pointerEvents="box-none" style={{ paddingTop: insets.top + 6, paddingHorizontal: GUTTER, flexDirection: "row", alignItems: "center", gap: 12, zIndex: 6 }}>
+        <GlassSurface interactive radius={radius.control} style={{ width: HIT, height: HIT }}>
           <Press
             onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")))}
             accessibilityLabel={t("back")}
             depth={0.9}
-            style={{ width: HIT, height: HIT, borderRadius: HIT / 2, alignItems: "center", justifyContent: "center" }}
+            style={{ width: HIT, height: HIT, borderRadius: radius.control, alignItems: "center", justifyContent: "center" }}
           >
             <Back size={21} color={c.text} strokeWidth={2.2} />
           </Press>

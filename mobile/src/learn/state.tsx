@@ -68,6 +68,8 @@ export interface LearnActions {
    * skills, and their areas join the focus (first, up to three). An empty list clears it.
    */
   setPlan: (skills: string[]) => void;
+  /** Counts today as a day with some learning (a case rated, see cases.tsx). */
+  countDay: () => void;
   /** "Keep going": one more page of today's feed. */
   addPage: () => void;
   /** Re-reads the day (pull to refresh, back from the background). */
@@ -181,6 +183,7 @@ export function LearnProvider({ children }: { children: React.ReactNode }) {
           const areas = plan.map((k) => areaOf(k)?.key).filter((k): k is string => Boolean(k));
           return cleanProfile({ ...p, plan, focus: plan.length ? [...new Set([...areas, ...(p.focus ?? [])])] : p.focus });
         }),
+      countDay: () => setProgress((p) => (p.days.includes(today()) ? p : { ...p, days: [...p.days, today()].sort() })),
       addPage: () => setSession((s) => ({ ...s, pages: s.pages + 1 })),
       refreshDay,
       reset: () => {

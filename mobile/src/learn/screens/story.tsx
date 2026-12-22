@@ -10,7 +10,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { BookOpen, ChevronLeft, ChevronRight, Pause, X } from "lucide-react-native";
 import { bookById } from "../../../../src/lib/learn";
 import { useLocale, useT } from "../../i18n";
-import { DarkTheme, fonts, HIT, spring, useTheme } from "../../theme";
+import { DarkTheme, fonts, GUTTER, HIT, radius, spring, useTheme } from "../../theme";
 import { GlassSurface } from "../../ui/glass";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
@@ -197,7 +197,7 @@ function Story() {
 
   const frame = useAnimatedStyle(() => {
     const k = Math.min(1, drag.value / screenH);
-    return { transform: [{ translateY: drag.value }, { scale: 1 - k * 0.14 }], borderRadius: wide ? 22 : interpolate(k, [0, 0.05], [0, 28], "clamp") };
+    return { transform: [{ translateY: drag.value }, { scale: 1 - k * 0.14 }], borderRadius: wide ? radius.card : interpolate(k, [0, 0.05], [0, radius.card], "clamp") };
   });
   const scrim = useAnimatedStyle(() => ({ opacity: 1 - Math.min(0.85, drag.value / (screenH * 0.55)) }));
 
@@ -232,13 +232,13 @@ function Story() {
           <LinearGradient pointerEvents="none" colors={["rgba(14,13,12,0.42)", "rgba(14,13,12,0)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: chromeTop + 24, opacity: held ? 0 : 1 }} />
           <LinearGradient pointerEvents="none" colors={["rgba(14,13,12,0)", "rgba(14,13,12,0.38)"]} style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: chromeBottom + 20, opacity: held ? 0 : 1 }} />
           {/* The chrome sits beside the gesture area, not inside it, so its buttons never count as taps on the page. */}
-          <View pointerEvents="box-none" style={{ position: "absolute", top: (wide ? 0 : insets.top) + 8, left: 0, right: 0, paddingHorizontal: 10, gap: 10, opacity: held ? 0 : 1 }}>
+          <View pointerEvents="box-none" style={{ position: "absolute", top: (wide ? 0 : insets.top) + 8, left: 0, right: 0, paddingHorizontal: GUTTER, gap: 10, opacity: held ? 0 : 1 }}>
             <View style={{ flexDirection: "row", gap: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {slides.map((_, k) => (
                 <Bar key={`${book.id}:${k}`} state={k < i ? "done" : k === i ? "now" : "next"} prog={prog} />
               ))}
             </View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingStart: 4 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               <BookAvatar book={book} size={34} />
               <View style={{ flex: 1 }}>
                 <T variant="subhead" numberOfLines={1} style={{ color: ON_TONE.text, fontFamily: rtl ? fonts.arabic[600] : fonts.sans[700] }}>
@@ -249,8 +249,8 @@ function Story() {
                 </T>
               </View>
               {held ? <Pause size={18} color={ON_TONE.text} accessibilityLabel={t("paused")} /> : null}
-              <GlassSurface variant="clear" interactive radius={HIT / 2} style={{ width: HIT, height: HIT }}>
-                <Press onPress={close} accessibilityLabel={t("close")} depth={0.9} testID="story-close" style={{ width: HIT, height: HIT, borderRadius: HIT / 2, alignItems: "center", justifyContent: "center" }}>
+              <GlassSurface variant="clear" interactive radius={radius.control} style={{ width: HIT, height: HIT }}>
+                <Press onPress={close} accessibilityLabel={t("close")} depth={0.9} testID="story-close" style={{ width: HIT, height: HIT, borderRadius: radius.control, alignItems: "center", justifyContent: "center" }}>
                   <X size={22} color={ON_TONE.text} strokeWidth={2.3} />
                 </Press>
               </GlassSurface>
@@ -259,13 +259,13 @@ function Story() {
 
           <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: (wide ? 0 : insets.bottom) + 16, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 10, opacity: held ? 0 : 1 }}>
             {screenReader ? <StoryButton icon={rtl ? ChevronRight : ChevronLeft} label={t("previous")} onPress={back} /> : null}
-            <GlassSurface variant="clear" interactive radius={23} style={{ height: 46 }}>
+            <GlassSurface variant="clear" interactive radius={radius.control} style={{ height: 46 }}>
               <Press
                 onPress={() => router.replace(`/book/${book.id}`)}
                 depth={0.95}
                 accessibilityLabel={t("seeLessons")}
                 testID="story-see-lessons"
-                style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 46, paddingHorizontal: 20, borderRadius: 23 }}
+                style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 46, paddingHorizontal: 20, borderRadius: radius.control }}
               >
                 <BookOpen size={17} color={ON_TONE.text} strokeWidth={2.2} />
                 <T variant="subhead" style={{ color: ON_TONE.text, fontFamily: rtl ? fonts.arabic[600] : fonts.sans[700] }}>
@@ -283,8 +283,8 @@ function Story() {
 
 function StoryButton({ icon: Icon, label, onPress }: { icon: typeof X; label: string; onPress: () => void }) {
   return (
-    <GlassSurface variant="clear" interactive radius={23} style={{ width: 46, height: 46 }}>
-      <Press onPress={onPress} accessibilityLabel={label} depth={0.92} style={{ width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" }}>
+    <GlassSurface variant="clear" interactive radius={radius.control} style={{ width: 46, height: 46 }}>
+      <Press onPress={onPress} accessibilityLabel={label} depth={0.92} style={{ width: 46, height: 46, borderRadius: radius.control, alignItems: "center", justifyContent: "center" }}>
         <Icon size={22} color={ON_TONE.text} />
       </Press>
     </GlassSurface>

@@ -9,6 +9,7 @@ import { radius, spring, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
 import { draftKey, useDraft } from "../state/drafts";
 import { Press } from "../ui/press";
+import { hairline } from "../ui/primitives";
 import { T } from "../ui/text";
 import { Editor, SummaryLine, TaskHeader } from "./parts";
 import { RankList } from "./rank-list";
@@ -85,17 +86,17 @@ export function useAllocationTask(ctx: TaskContext): TaskResult {
       node: (
         <View style={{ gap: 18 }}>
           <TaskHeader label={t("item.yourTask")} prompt={content.task.prompt} showKind />
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: c.surfaceSunken }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: c.hairline }}>
             <T variant="subhead" tone="secondary">
               {ta("total", { total: alloc.total })}
             </T>
-            <T variant="headline" accessibilityLiveRegion="polite" style={{ color: remaining === 0 ? c.text : c.signalInk }}>
+            <T variant="headline" accessibilityLiveRegion="polite" style={{ color: remaining === 0 ? c.secondary : c.text }}>
               {remaining === 0 ? ta("allAllocated") : ta("remaining", { count: remaining, formatted: String(remaining) })}
             </T>
           </View>
-          <View style={{ gap: 14 }}>
-            {alloc.rows.map((r) => (
-              <AllocationRow key={r.id} label={r.label} detail={r.detail} value={draft.values[r.id] ?? 0} total={alloc.total} max={(draft.values[r.id] ?? 0) + remaining} step={step} disabled={locked} onChange={(v) => set(r.id, v)} unit={ta("points")} onSliding={(on) => ctx.setPagingEnabled(!on)} />
+          <View style={{ marginTop: -18 }}>
+            {alloc.rows.map((r, i) => (
+              <AllocationRow key={r.id} first={i === 0} label={r.label} detail={r.detail} value={draft.values[r.id] ?? 0} total={alloc.total} max={(draft.values[r.id] ?? 0) + remaining} step={step} disabled={locked} onChange={(v) => set(r.id, v)} unit={ta("points")} onSliding={(on) => ctx.setPagingEnabled(!on)} />
             ))}
           </View>
         </View>
@@ -121,7 +122,7 @@ export function useAllocationTask(ctx: TaskContext): TaskResult {
   return { slides, value, summary };
 }
 
-function AllocationRow({ label, detail, value, total, max, step, disabled, onChange, unit, onSliding }: { label: string; detail?: string; value: number; total: number; max: number; step: number; disabled?: boolean; onChange: (v: number) => void; unit: string; onSliding: (on: boolean) => void }) {
+function AllocationRow({ first, label, detail, value, total, max, step, disabled, onChange, unit, onSliding }: { first?: boolean; label: string; detail?: string; value: number; total: number; max: number; step: number; disabled?: boolean; onChange: (v: number) => void; unit: string; onSliding: (on: boolean) => void }) {
   const { c } = useTheme();
   const { rtl } = useLocale();
   const [width, setWidth] = React.useState(0);
@@ -179,7 +180,7 @@ function AllocationRow({ label, detail, value, total, max, step, disabled, onCha
   };
 
   return (
-    <View style={{ gap: 10, padding: 14, borderRadius: 20, backgroundColor: c.surfaceSubtle }}>
+    <View style={{ gap: 6, paddingTop: 14, paddingBottom: 10, borderTopWidth: first ? 0 : hairline, borderColor: c.hairline }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <View style={{ flex: 1, gap: 2 }}>
           <T variant="subhead" style={{ color: c.text }}>
@@ -191,7 +192,7 @@ function AllocationRow({ label, detail, value, total, max, step, disabled, onCha
             </T>
           ) : null}
         </View>
-        <Press depth={0.9} disabled={disabled || value <= 0} onPress={() => bump(-step)} accessibilityLabel={`− ${step} ${unit}, ${label}`} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceSunken, opacity: value <= 0 ? 0.4 : 1 }}>
+        <Press depth={0.9} disabled={disabled || value <= 0} onPress={() => bump(-step)} accessibilityLabel={`− ${step} ${unit}, ${label}`} style={{ width: 44, height: 44, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceSunken, opacity: value <= 0 ? 0.4 : 1 }}>
           <Minus size={18} color={c.text} />
         </Press>
         <View style={{ minWidth: 52, alignItems: "center" }}>
@@ -202,7 +203,7 @@ function AllocationRow({ label, detail, value, total, max, step, disabled, onCha
             {unit}
           </T>
         </View>
-        <Press depth={0.9} disabled={disabled || value >= max} onPress={() => bump(step)} accessibilityLabel={`+ ${step} ${unit}, ${label}`} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceSunken, opacity: value >= max ? 0.4 : 1 }}>
+        <Press depth={0.9} disabled={disabled || value >= max} onPress={() => bump(step)} accessibilityLabel={`+ ${step} ${unit}, ${label}`} style={{ width: 44, height: 44, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: c.surfaceSunken, opacity: value >= max ? 0.4 : 1 }}>
           <Plus size={18} color={c.text} />
         </Press>
       </View>
@@ -218,12 +219,12 @@ function AllocationRow({ label, detail, value, total, max, step, disabled, onCha
             setWidth(e.nativeEvent.layout.width);
             w.value = e.nativeEvent.layout.width;
           }}
-          style={{ height: 28, justifyContent: "center" }}
+          style={{ height: 32, justifyContent: "center" }}
         >
           <GestureDetector gesture={tap}>
-            <View style={{ height: 28, justifyContent: "center" }}>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: c.surfaceSunken, overflow: "hidden", flexDirection: "row" }}>
-                <Animated.View style={[{ height: 8, borderRadius: 4, backgroundColor: c.accent }, fill]} />
+            <View style={{ height: 32, justifyContent: "center" }}>
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: c.surfaceSunken, overflow: "hidden", flexDirection: "row" }}>
+                <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: c.accent }, fill]} />
               </View>
             </View>
           </GestureDetector>

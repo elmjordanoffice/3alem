@@ -8,10 +8,11 @@ import { recordAnswer } from "../../../src/lib/learn/feed";
 import { practiceFor, skillStatus } from "../../../src/lib/learn/path";
 import { areaOf, levelName, practiceId, subSkillOf, type PracticeLevel, type SkillTrack } from "../../../src/lib/learn/skills";
 import { useLocale, useT } from "../i18n";
-import { fonts, lift, radius, spring, useTheme } from "../theme";
+import { fonts, GUTTER, lift, radius, spring, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
 import { Burst, FADE } from "../ui/motion";
 import { Press } from "../ui/press";
+import { hairline } from "../ui/primitives";
 import { T } from "../ui/text";
 import { areaLook, bookLook, type Look } from "./areas";
 import { ToneAvatar, ToneFill, useFamily, useTx } from "./parts";
@@ -106,23 +107,20 @@ export const PracticeCard = React.memo(function PracticeCard({ id, practice: p, 
   };
 
   const body = (
-    <View style={{ gap: 14 }} testID={`practice-${id}`}>
+    <View style={{ gap: 16 }} testID={`practice-${id}`}>
       {header ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <ToneAvatar look={look} size={28} />
-          <T variant="footnote" numberOfLines={1} style={{ flexShrink: 1, color: ink, fontFamily: fam(700) }}>
-            {label}
-          </T>
-          {detail ? (
-            <T variant="footnote" tone="tertiary" numberOfLines={1} style={{ flex: 1 }}>
-              {`· ${detail}`}
+          {/* One run of text, so a long level and skill wrap instead of being cut. */}
+          <T variant="footnote" tone="tertiary" style={{ flex: 1 }}>
+            <T variant="footnote" style={{ color: ink, fontFamily: fam(700) }}>
+              {label}
             </T>
-          ) : (
-            <View style={{ flex: 1 }} />
-          )}
+            {detail ? ` · ${detail}` : ""}
+          </T>
         </View>
       ) : null}
-      <View style={{ borderRadius: radius.field, backgroundColor: dark ? c.surfaceSunken : c.surfaceSubtle, padding: 14, gap: 6, borderStartWidth: 3, borderStartColor: ink }}>
+      <View style={{ gap: 4, paddingBottom: 16, borderBottomWidth: hairline, borderColor: c.hairline }}>
         <T variant="caption" tone="tertiary">
           {t("situation")}
         </T>
@@ -149,7 +147,7 @@ export const PracticeCard = React.memo(function PracticeCard({ id, practice: p, 
               accessibilityLabel={a11y}
               accessibilityState={{ selected: isChosen, disabled: chosen !== null }}
               testID={`option-${id}-${i}`}
-              style={{ borderRadius: radius.field, backgroundColor: bg, borderWidth: 1.5, borderColor: edge, padding: 14, gap: 10, opacity: state === "dim" ? 0.55 : 1 }}
+              style={{ borderRadius: radius.control, backgroundColor: bg, borderWidth: 1, borderColor: edge, padding: 14, gap: 10, opacity: state === "dim" ? 0.55 : 1 }}
             >
               <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
                 <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: state === "right" ? c.success : state === "wrong" ? c.critical : c.surface }}>
@@ -197,7 +195,7 @@ export const PracticeCard = React.memo(function PracticeCard({ id, practice: p, 
     </View>
   );
 
-  if (variant === "card") return <View style={[{ backgroundColor: c.surface, borderRadius: radius.card, padding: 20, marginHorizontal: 16 }, lift("card", c)]}>{body}</View>;
+  if (variant === "card") return <View style={[{ backgroundColor: c.surface, borderRadius: radius.card, padding: 20, marginHorizontal: GUTTER }, lift("card", c)]}>{body}</View>;
   return body;
 });
 
@@ -238,7 +236,7 @@ export function LevelReached({ level, look, skill, play }: { level: PracticeLeve
   const steps: PracticeLevel[] = [2, 3, 4];
   return (
     <Animated.View
-      style={[{ borderRadius: radius.field, overflow: "hidden" }, bandStyle]}
+      style={[{ borderRadius: radius.tile, overflow: "hidden" }, bandStyle]}
       accessible
       accessibilityLabel={`${tl("reachedA11y", { level: name })}. ${tl("reachedBody", { skill })}`}
       testID="level-reached"
@@ -271,7 +269,7 @@ export function LevelReached({ level, look, skill, play }: { level: PracticeLeve
         <View style={{ flexDirection: "row", gap: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {steps.map((s) => (
             <View key={s} style={{ flex: 1, gap: 5 }}>
-              <View style={{ height: 6, borderRadius: 3, backgroundColor: ON_TONE.glass, overflow: "hidden" }}>
+              <View style={{ height: 4, borderRadius: 2, backgroundColor: ON_TONE.glass, overflow: "hidden" }}>
                 {s < level ? <View style={[StyleSheet.absoluteFill, { backgroundColor: "#FFFFFF" }]} /> : null}
                 {/* The new level fills from the reading start (transform origins are physical, so mirror it in Arabic). */}
                 {s === level ? <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#FFFFFF", transformOrigin: rtl ? "right" : "left" }, fillStyle]} /> : null}

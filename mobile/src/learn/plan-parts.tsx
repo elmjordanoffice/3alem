@@ -8,9 +8,10 @@ import { skillStatus } from "../../../src/lib/learn/path";
 import { areaOf, levelName, subSkillOf, trackOf } from "../../../src/lib/learn/skills";
 import { useLocale, useT } from "../i18n";
 import { haptic } from "../lib/haptics";
-import { lift, radius, useTheme } from "../theme";
+import { GUTTER, lift, radius, useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Press } from "../ui/press";
+import { hairline } from "../ui/primitives";
 import { T } from "../ui/text";
 import { AreaAvatar, useTx } from "./parts";
 import { useLearn, useLearnActions } from "./state";
@@ -33,8 +34,8 @@ export function PlanCard() {
   const done = rows.every((r) => r.st.level >= 3);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
   return (
-    <View style={[{ marginHorizontal: 16, borderRadius: radius.card, backgroundColor: c.surface, paddingVertical: 16, gap: 4 }, lift("card", c)]} testID="plan-card">
-      <View style={{ paddingHorizontal: 16, gap: 2, marginBottom: 6 }}>
+    <View style={[{ marginHorizontal: GUTTER, borderRadius: radius.card, backgroundColor: c.surface, padding: 20, paddingBottom: 8 }, lift("card", c)]} testID="plan-card">
+      <View style={{ gap: 2, marginBottom: 10 }}>
         <T variant="headline" accessibilityRole="header">
           {done ? t("doneTitle") : t("cardTitle")}
         </T>
@@ -49,7 +50,7 @@ export function PlanCard() {
             onPress={() => router.push(`/skill/${key}`)}
             depth={0.98}
             accessibilityLabel={`${tx(sub.name)}. ${st.level ? tx(levelName(st.level)) : st.learned ? t("learned") : t("new")}`}
-            style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 16 }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, borderTopWidth: hairline, borderColor: c.hairline }}
           >
             <AreaAvatar areaKey={area.key} size={30} />
             <T variant="subhead" numberOfLines={1} style={{ flex: 1 }}>
@@ -64,7 +65,7 @@ export function PlanCard() {
         ) : null,
       )}
       {done ? (
-        <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+        <View style={{ paddingTop: 12, paddingBottom: 12, borderTopWidth: hairline, borderColor: c.hairline }}>
           <Button variant="secondary" size="md" label={t("clear")} onPress={() => actions.setPlan([])} full testID="plan-clear" />
         </View>
       ) : null}
@@ -105,8 +106,8 @@ export function CheckInCard() {
   const thanks = answered ? t(answered.how === "helped" ? "thanksHelped" : answered.how === "partly" ? "thanksPartly" : "thanksNotYet") : null;
 
   return (
-    <View style={{ marginHorizontal: 16, borderRadius: radius.card, backgroundColor: c.surfaceSunken, padding: 16, gap: 10 }} testID="check-in" accessibilityLiveRegion="polite">
-      <T variant="label" tone="tertiary">
+    <View style={[{ marginHorizontal: GUTTER, borderRadius: radius.card, backgroundColor: c.surface, padding: 20, gap: 8 }, lift("card", c)]} testID="check-in" accessibilityLiveRegion="polite">
+      <T variant="footnote" tone="secondary">
         {t("eyebrow")}
       </T>
       <T variant="headline">{t("question", { what: tx(tried.what) })}</T>
@@ -120,7 +121,7 @@ export function CheckInCard() {
           {thanks}
         </T>
       ) : (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
           <Answer label={t("helped")} onPress={() => answer("helped")} testID="check-in-helped" />
           <Answer label={t("partly")} onPress={() => answer("partly")} testID="check-in-partly" />
           <Answer label={t("notYet")} onPress={() => answer("not-yet")} testID="check-in-not-yet" />
@@ -130,7 +131,7 @@ export function CheckInCard() {
   );
 }
 
-/** An answer pill: a raised surface on the sunken card, so the three answers read as buttons. */
+/** An answer: a small button with a fine edge. */
 function Answer({ label, onPress, testID }: { label: string; onPress: () => void; testID: string }) {
   const { c } = useTheme();
   return (
@@ -143,7 +144,7 @@ function Answer({ label, onPress, testID }: { label: string; onPress: () => void
       accessibilityRole="button"
       accessibilityLabel={label}
       testID={testID}
-      style={[{ minHeight: 44, paddingHorizontal: 18, borderRadius: radius.pill, justifyContent: "center", backgroundColor: c.surface }, lift("card", c)]}
+      style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: radius.control, borderWidth: 1, borderColor: c.hairlineStrong, justifyContent: "center" }}
     >
       <T variant="subhead" align="center">
         {label}

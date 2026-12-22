@@ -5,13 +5,14 @@ import { ArrowLeft, ArrowRight, Check, Quote, X } from "lucide-react-native";
 import type { Slide, Text as Tx } from "../../../src/lib/learn";
 import type { SlideSource } from "./areas";
 import { useLocale, useT } from "../i18n";
-import { spring, useTheme } from "../theme";
+import { radius, spring, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
 import { Burst, DrawnCheck } from "../ui/motion";
 import { Press } from "../ui/press";
+import { headType } from "../ui/text";
 import { FitBox } from "./fit";
 import { Motif } from "./motif";
-import { useFamily, useSerif, useTx } from "./parts";
+import { useFamily, useTx } from "./parts";
 import { inkOf, ON_TONE, tone } from "./tones";
 
 /**
@@ -22,7 +23,7 @@ import { inkOf, ON_TONE, tone } from "./tones";
  * - cover: the hue and its motif, a small kicker, a large serif title, the area or book at the foot.
  * - idea: paper, a kicker in the hue's ink, the title and body.
  * - steps: big serif numerals in the ink, one step to a row.
- * - contrast: "Instead of" (a quiet rule) above "Try" (a rule in the ink).
+ * - contrast: "Instead of" above "Try", a hairline between them.
  * - script: a chat; "them" on the reading start, "you" on the end (mirrored in Arabic).
  * - rule: one statement on the hue.
  * - apply: what to do today, on the hue, with an "I'll try it" button that answers back.
@@ -78,26 +79,26 @@ function displaySize(len: number, steps: [number, number][], last: number) {
 
 /**
  * Slide text: a size in points at the slide's scale. "serif" is the headline
- * face; "display" short interface lines (kickers, labels); "reading" body text.
- * Latin headlines are a little tight; Arabic is never tracked and given room.
+ * type (one weight and one tracking per language, see `headType`), "display"
+ * short interface lines (kickers, labels), "reading" body text.
  */
 function useSlideType() {
   const { rtl } = useLocale();
   const fam = useFamily();
-  const serif = useSerif();
   return React.useCallback(
     (size: number, weight: 400 | 500 | 600 | 700 | 800, kind: "display" | "reading" | "serif" = "display", latin?: boolean): TextStyle => {
       const arabic = rtl && !latin;
-      const line = kind === "serif" ? (arabic ? 1.62 : size >= 26 ? 1.1 : 1.18) : kind === "display" ? (arabic ? 1.5 : 1.2) : arabic ? 1.72 : 1.45;
+      if (kind === "serif") return { ...headType(Math.round(size * 2) / 2, arabic), textAlign: "auto" };
+      const line = kind === "display" ? (arabic ? 1.5 : 1.2) : arabic ? 1.72 : 1.45;
       return {
-        fontFamily: kind === "serif" ? serif(latin) : fam(weight, latin),
+        fontFamily: fam(weight, latin),
         fontSize: Math.round(size * 2) / 2,
         lineHeight: Math.round(size * line),
-        letterSpacing: arabic ? 0 : kind === "serif" ? -0.016 * size : 0,
+        letterSpacing: 0,
         textAlign: "auto",
       };
     },
-    [rtl, fam, serif],
+    [rtl, fam],
   );
 }
 
@@ -297,7 +298,7 @@ function ContrastSlide({ slide, book, width, height, variant, insetTop = 0, inse
   const xSize = (len <= 80 ? 18 : len <= 120 ? 17 : 16) * u;
   const ink = inkOf(book?.tone, c);
   const block = (label: string, body: string, on: boolean, k: number) => (
-    <View style={{ borderStartWidth: 3, borderStartColor: on ? ink : c.hairlineStrong, paddingStart: 16 * u * k, gap: 6 * k }}>
+    <View style={{ borderTopWidth: on ? StyleSheet.hairlineWidth * 2 : 0, borderTopColor: c.hairlineStrong, paddingTop: on ? 18 * u * k : 0, gap: 6 * k }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         {on ? <Check size={14 * u * k} color={ink} strokeWidth={3} /> : <X size={14 * u * k} color={c.tertiary} strokeWidth={3} />}
         <Kicker label={label} u={u * k} color={on ? ink : c.tertiary} />
@@ -311,7 +312,7 @@ function ContrastSlide({ slide, book, width, height, variant, insetTop = 0, inse
       <View style={{ flex: 1, paddingHorizontal: pad, paddingTop: pad + insetTop, paddingBottom: pad + insetBottom }}>
         <FitBox align={0.4}>
           {(k) => (
-            <View style={{ gap: 22 * u * k }}>
+            <View style={{ gap: 18 * u * k }}>
               <ST accessibilityRole="header" style={[type(tSize * k, 600, "serif"), { color: c.text }]}>
                 {title}
               </ST>
@@ -337,7 +338,6 @@ function ScriptSlide({ slide, book, width, height, variant, insetTop = 0, insetB
   const tSize = displaySize(title.length, [[26, 28], [44, 25]], 23) * u;
   const bSize = (total <= 160 ? 17.5 : total <= 260 ? 16.5 : 15.5) * u;
   const fill = tone(book?.tone).fill;
-  const R = 20;
   return (
     <View style={{ width, height }}>
       <PaperGround book={book} />
@@ -353,7 +353,7 @@ function ScriptSlide({ slide, book, width, height, variant, insetTop = 0, insetB
                   const mine = l.who === "you";
                   const first = i === 0 || lines[i - 1]!.who !== l.who;
                   // The tail corner is on the speaker's side: the reading start for them, the end for you (logical, so it mirrors in Arabic).
-                  const corners = { borderRadius: R, ...(mine ? { borderBottomEndRadius: 6 } : { borderBottomStartRadius: 6 }) };
+                  const corners = { borderRadius: radius.card, ...(mine ? { borderBottomEndRadius: 4 } : { borderBottomStartRadius: 4 }) };
                   return (
                     <View key={i} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "86%", gap: 4, marginTop: first && i ? 6 * u * k : 0 }}>
                       {first ? (
@@ -435,7 +435,7 @@ function ApplySlide({ slide, book, width, height, variant, insetTop = 0, insetBo
 }
 
 /**
- * "I'll try it": a white pill on the tone. Pressed, it settles into glass,
+ * "I'll try it": a white button on the tone. Pressed, it settles into glass,
  * draws a check and a few particles fly, with a success haptic. Under reduced
  * motion it simply fades to its new state.
  */
@@ -445,7 +445,7 @@ function TryButton({ tried, onTry, u, toneVia, label, done, doneBody }: { tried:
   const burst = useSharedValue(0);
   const pop = useSharedValue(1);
   const [fresh, setFresh] = React.useState(false);
-  const h = Math.round(54 * Math.min(1.1, u));
+  const h = Math.round(52 * Math.min(1.1, u));
   const press = () => {
     if (tried) return;
     haptic.success();
@@ -466,7 +466,7 @@ function TryButton({ tried, onTry, u, toneVia, label, done, doneBody }: { tried:
           depth={tried ? 0 : 0.96}
           accessibilityLabel={tried ? `${done}. ${doneBody}` : label}
           accessibilityState={{ checked: tried }}
-          style={{ flex: 1, borderRadius: h / 2, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 10, backgroundColor: tried ? ON_TONE.glassStrong : "#FFFFFF", borderWidth: tried ? StyleSheet.hairlineWidth : 0, borderColor: ON_TONE.edge }}
+          style={{ flex: 1, borderRadius: radius.control, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 10, backgroundColor: tried ? ON_TONE.glassStrong : "#FFFFFF", borderWidth: tried ? StyleSheet.hairlineWidth : 0, borderColor: ON_TONE.edge }}
         >
           {tried ? (
             <>

@@ -9,8 +9,9 @@ import { PLAN_PARAM, cleanPlan } from "../../../../src/lib/learn/plan";
 import { areaOf, levelName, subSkillOf, trackOf } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
 import { haptic } from "../../lib/haptics";
-import { lift, radius, useTheme } from "../../theme";
+import { GUTTER, useTheme } from "../../theme";
 import { Button } from "../../ui/button";
+import { Card, hairline } from "../../ui/primitives";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
 import { areaLook } from "../areas";
@@ -39,7 +40,7 @@ export function PlanScreen() {
   const { width } = useWindowDimensions();
   const { profile, ready } = useLearn();
   const actions = useLearnActions();
-  const colW = Math.min(width, FEED_MAX) - 32;
+  const colW = Math.min(width, FEED_MAX) - GUTTER * 2;
   const current = (profile.plan ?? []).join(",") === skills.join(",") && skills.length > 0;
   const [taken, setTaken] = React.useState(false);
 
@@ -85,7 +86,7 @@ export function PlanScreen() {
       <ScrollView contentContainerStyle={{ paddingTop: barSpace, paddingBottom: insets.bottom + 32, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width: colW, gap: 24 }}>
           <View style={{ gap: 10 }}>
-            <T variant="label" tone="tertiary">
+            <T variant="footnote" tone="secondary">
               {t("eyebrow")}
             </T>
             <T variant="display" accessibilityRole="header">
@@ -96,11 +97,11 @@ export function PlanScreen() {
             </T>
           </View>
 
-          <View style={{ gap: 12 }}>
+          <Card padded={false}>
             {skills.map((key, i) => (
               <PlanSkill key={key} skill={key} index={i} />
             ))}
-          </View>
+          </Card>
 
           <View style={{ gap: 8 }}>
             {current && !taken ? (
@@ -160,7 +161,7 @@ function PlanSkill({ skill, index }: { skill: string; index: number }) {
       depth={0.98}
       accessibilityLabel={`${index + 1}. ${tx(sub.name)}, ${tx(area.name)}. ${status}`}
       testID={`plan-skill-${index}`}
-      style={[{ flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 16, marginHorizontal: 20, borderTopWidth: index ? hairline : 0, borderColor: c.hairline }}
     >
       <AreaAvatar areaKey={area.key} size={40} />
       <View style={{ flex: 1, gap: 3 }}>
@@ -170,7 +171,7 @@ function PlanSkill({ skill, index }: { skill: string; index: number }) {
         <T variant="headline" numberOfLines={2}>
           {tx(sub.name)}
         </T>
-        <T variant="footnote" tone="secondary" numberOfLines={2}>
+        <T variant="footnote" tone="secondary">
           {tx(track.lesson.takeaway)}
         </T>
         <T variant="caption" tone="tertiary" style={{ marginTop: 2 }}>

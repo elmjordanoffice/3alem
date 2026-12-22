@@ -23,12 +23,17 @@ export function Press({ style, depth = 0.97, disabled, onPressIn, onPressOut, ch
     if (reduceMotion) return { opacity: 1 - p.value * 0.25 };
     return { transform: [{ scale: 1 - p.value * (1 - depth) }] };
   });
+  const state = rest.accessibilityState;
   return (
     <AnimatedPressable
       accessibilityRole="button"
+      // The same state under its web names: browsers ignore accessibilityState, and native merges the two.
+      aria-checked={state?.checked}
+      aria-selected={state?.selected}
+      aria-expanded={state?.expanded}
       {...rest}
       disabled={disabled}
-      accessibilityState={{ disabled: Boolean(disabled), ...rest.accessibilityState }}
+      accessibilityState={{ disabled: Boolean(disabled), ...state }}
       onPressIn={(e) => {
         if (depth) p.value = withSpring(1, spring.pop);
         onPressIn?.(e);

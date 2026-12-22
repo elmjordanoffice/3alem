@@ -17,13 +17,13 @@ import { ReadexPro_500Medium } from "@expo-google-fonts/readex-pro/500Medium";
 import { ReadexPro_600SemiBold } from "@expo-google-fonts/readex-pro/600SemiBold";
 import { ReadexPro_700Bold } from "@expo-google-fonts/readex-pro/700Bold";
 // Paper's headline serifs: Fraunces (Latin) and Noto Naskh Arabic.
-import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces/600SemiBold";
-import { NotoNaskhArabic_600SemiBold } from "@expo-google-fonts/noto-naskh-arabic/600SemiBold";
+import { Fraunces_500Medium } from "@expo-google-fonts/fraunces/500Medium";
 import { NotoNaskhArabic_700Bold } from "@expo-google-fonts/noto-naskh-arabic/700Bold";
 import { LocaleProvider, useLocale } from "../i18n";
 import { loadScheme, ThemeProvider, useTheme } from "../theme";
 import { SessionProvider } from "../state/session";
 import { LearnProvider } from "../learn/state";
+import { CasesProvider } from "../learn/cases";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 SplashScreen.setOptions({ duration: 300, fade: true });
@@ -52,6 +52,8 @@ function Shell() {
         <Stack.Screen name="skill/[skillKey]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="book/[bookId]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="lesson/[lessonId]" options={{ animation: "slide_from_right" }} />
+        {/* A case is its own flow, one thing per screen; it comes up over Home and goes back to it. */}
+        <Stack.Screen name="case/[caseId]" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />
         <Stack.Screen name="plan" options={{ animation: "slide_from_right" }} />
         {/* Stories open over the feed: a transparent modal, so swiping one down reveals Home underneath. */}
         <Stack.Screen name="story/[bookId]" options={{ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }} />
@@ -71,8 +73,7 @@ export default function RootLayout() {
     ReadexPro_500Medium,
     ReadexPro_600SemiBold,
     ReadexPro_700Bold,
-    Fraunces_600SemiBold,
-    NotoNaskhArabic_600SemiBold,
+    Fraunces_500Medium,
     NotoNaskhArabic_700Bold,
   });
   // The saved theme choice, read before the first frame so a light pick never flashes dark.
@@ -94,7 +95,9 @@ export default function RootLayout() {
           <LocaleProvider>
             <SessionProvider>
               <LearnProvider>
-                <Shell />
+                <CasesProvider>
+                  <Shell />
+                </CasesProvider>
               </LearnProvider>
             </SessionProvider>
           </LocaleProvider>

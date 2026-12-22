@@ -3,7 +3,7 @@ import { ActivityIndicator, TextInput, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { ArrowUp } from "lucide-react-native";
 import { useLocale, useT } from "../i18n";
-import { lift, radius, useTheme } from "../theme";
+import { radius, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
 import { newClientId } from "../lib/ids";
 import { SlideScrollContext } from "../deck/pager-context";
@@ -111,7 +111,7 @@ function Chat({
   return (
     <View style={{ gap: 16, flexGrow: 1 }}>
       <TaskHeader label={ti("item.yourTask")} prompt={prompt} showKind />
-      <View style={{ flexDirection: "row", gap: 12, padding: 16, borderRadius: 20, backgroundColor: c.surfaceSubtle }}>
+      <View style={{ flexDirection: "row", gap: 12, paddingVertical: 16, borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: c.hairline }}>
         <Avatar name={stakeholder.name} size={44} />
         <View style={{ flex: 1, gap: 3 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -137,7 +137,7 @@ function Chat({
           const mine = m.from === "candidate";
           return (
             <Animated.View key={m.id} entering={FadeInDown.springify().damping(18)} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "86%" }}>
-              <View accessible accessibilityLabel={`${mine ? t("you") : stakeholder.name}: ${m.text}`} style={{ paddingHorizontal: 15, paddingVertical: 11, borderRadius: 22, borderBottomEndRadius: mine ? 6 : 22, borderBottomStartRadius: mine ? 22 : 6, backgroundColor: mine ? c.action : c.surfaceSunken }}>
+              <View accessible accessibilityLabel={`${mine ? t("you") : stakeholder.name}: ${m.text}`} style={{ paddingHorizontal: 15, paddingVertical: 11, borderRadius: 16, borderBottomEndRadius: mine ? 4 : 16, borderBottomStartRadius: mine ? 16 : 4, backgroundColor: mine ? c.action : c.surfaceSunken }}>
                 <T variant="callout" style={{ color: mine ? c.actionText : c.text }}>
                   {m.text}
                 </T>
@@ -194,9 +194,9 @@ function Chat({
               keyboardAppearance={dark ? "dark" : "light"}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              style={{ flex: 1, minHeight: 48, maxHeight: 160, paddingHorizontal: 18 - (field.borderWidth - hairline), paddingTop: 12, paddingBottom: 12, borderRadius: 24, ...field, color: c.text, fontFamily: spec.family, fontSize: spec.size, lineHeight: spec.line, textAlign: "start", writingDirection: rtl ? "rtl" : "ltr", ...noOutline }}
+              style={{ flex: 1, minHeight: 48, maxHeight: 160, paddingHorizontal: 16 - (field.borderWidth - hairline), paddingTop: 12, paddingBottom: 12, borderRadius: radius.control, ...field, color: c.text, fontFamily: spec.family, fontSize: spec.size, lineHeight: spec.line, textAlign: "start", writingDirection: rtl ? "rtl" : "ltr", ...noOutline }}
             />
-            <Press testID="roleplay-send" onPress={send} disabled={!draft.trim() || pending || locked} accessibilityLabel={t("send")} style={[{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: ready ? c.accent : c.surfaceSunken }, ready ? lift("glow", c) : null]}>
+            <Press testID="roleplay-send" onPress={send} disabled={!draft.trim() || pending || locked} accessibilityLabel={t("send")} style={{ width: 48, height: 48, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: ready ? c.accent : c.surfaceSunken }}>
               <ArrowUp size={22} color={ready ? c.actionText : c.tertiary} strokeWidth={2.4} />
             </Press>
           </View>

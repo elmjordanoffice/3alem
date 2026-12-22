@@ -1,12 +1,12 @@
 import * as React from "react";
-import { ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { ScrollView, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { BarChart3, FileText, Mail, MoveHorizontal, Table2 } from "lucide-react-native";
 import type { ChartMaterial, EmailMaterial, Material, MemoMaterial, TableMaterial } from "../api/types";
 import { useLocale, useT } from "../i18n";
 import { fonts, radius, useTheme } from "../theme";
 import { hairline } from "../ui/primitives";
-import { Paragraphs, T } from "../ui/text";
+import { Paragraphs, T, useTypeSpec } from "../ui/text";
 import { Avatar } from "../ui/avatar";
 import { CARD_INSET, CARD_MAX_W, CARD_PAD, useCardGeometry } from "./pager-context";
 
@@ -46,15 +46,13 @@ function Eyebrow({ kind, counter }: { kind: keyof typeof MATERIAL_ICONS; counter
   const tm = useT("mobile.materials");
   const Icon = MATERIAL_ICONS[kind];
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-      <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.accentSubtle, alignItems: "center", justifyContent: "center" }}>
-        <Icon size={16} color={c.accentText} strokeWidth={2} />
-      </View>
-      <T variant="label" tone="secondary" style={{ flexShrink: 1 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Icon size={16} color={c.accentText} strokeWidth={2} />
+      <T variant="footnote" tone="secondary" style={{ flexShrink: 1 }}>
         {tm(kind)}
       </T>
       {counter ? (
-        <T variant="caption" tone="tertiary" style={{ marginStart: "auto" }}>
+        <T variant="footnote" tone="tertiary" style={{ marginStart: "auto" }}>
           {counter}
         </T>
       ) : null}
@@ -78,7 +76,7 @@ function EmailCard({ email, counter }: { email: EmailMaterial; counter?: string 
         <Avatar name={email.from.name} size={42} />
         <View style={{ flex: 1, gap: 1 }}>
           <View style={{ flexDirection: "row", gap: 8, alignItems: "baseline" }}>
-            <T variant="headline" numberOfLines={1} style={{ flex: 1 }}>
+            <T variant="headline" style={{ flex: 1 }}>
               {email.from.name}
             </T>
             <T variant="caption" tone="tertiary">
@@ -86,13 +84,13 @@ function EmailCard({ email, counter }: { email: EmailMaterial; counter?: string 
             </T>
           </View>
           {email.from.role ? (
-            <T variant="footnote" tone="secondary" numberOfLines={2}>
+            <T variant="footnote" tone="secondary">
               {email.from.role}
             </T>
           ) : null}
         </View>
       </View>
-      <View style={{ gap: 4, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.field, backgroundColor: c.surfaceSubtle }}>
+      <View style={{ gap: 4, paddingVertical: 12, borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: c.hairline }}>
         <AddressLine label={t("to")} value={names(email.to)} />
         {email.cc?.length ? <AddressLine label={t("cc")} value={names(email.cc)} /> : null}
       </View>
@@ -115,11 +113,11 @@ function AddressLine({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** A quoted aside (a forwarded line, a signature note): quiet, set in from the reading start behind a violet bar. */
+/** A quoted aside (a forwarded line, a signature note): quiet, under a hairline of its own. */
 function Quote({ text }: { text: string }) {
   const { c } = useTheme();
   return (
-    <View style={{ borderStartWidth: 3, borderColor: c.accent, backgroundColor: c.surfaceSubtle, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 }}>
+    <View style={{ borderTopWidth: hairline, borderColor: c.hairline, paddingTop: 14 }}>
       <T variant="footnote" tone="secondary">
         {text}
       </T>
@@ -127,41 +125,27 @@ function Quote({ text }: { text: string }) {
   );
 }
 
-/** Letterhead: the company, a short violet rule, "Memo" heavy and tight, then who and when, then the memo. */
+/** A memo on letterhead: whose it is, its title, who and when between hairlines, then the memo. */
 function MemoCard({ memo, counter, company }: { memo: MemoMaterial; counter?: string; company: string }) {
   const { c } = useTheme();
-  const t = useT("components.documents");
   const tm = useT("mobile.materials");
   const { rtl } = useLocale();
   return (
-    <View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <T variant="headline" numberOfLines={1} style={{ flex: 1 }}>
+    <View style={{ gap: 18 }}>
+      <Eyebrow kind="memo" counter={counter} />
+      <View style={{ gap: 4 }}>
+        <T variant="subhead" tone="secondary">
           {company}
         </T>
-        {counter ? (
-          <T variant="caption" tone="tertiary">
-            {counter}
-          </T>
-        ) : null}
+        <T variant="title2" accessibilityRole="header">
+          {memo.title}
+        </T>
       </View>
-      <View style={{ flexDirection: "row", gap: 4, marginTop: 12 }}>
-        <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: c.accent }} />
-        <View style={{ width: 12, height: 4, borderRadius: 2, backgroundColor: c.blue }} />
-      </View>
-      <T variant="display" accessibilityRole="header" style={{ marginTop: 20 }}>
-        {t("memo")}
-      </T>
-      <T variant="title2" style={{ marginTop: 8 }}>
-        {memo.title}
-      </T>
-      <View style={{ marginTop: 16, borderTopWidth: hairline, borderColor: c.hairline }}>
+      <View style={{ borderTopWidth: hairline, borderColor: c.hairline }}>
         <MemoRow label={tm("from")} value={`${memo.author.name}${memo.author.role ? `${rtl ? "، " : ", "}${memo.author.role}` : ""}`} />
         {memo.date ? <MemoRow label={tm("date")} value={memo.date} /> : null}
       </View>
-      <View style={{ marginTop: 20 }}>
-        <Paragraphs text={memo.body} variant="body" gap={16} />
-      </View>
+      <Paragraphs text={memo.body} variant="body" gap={16} />
     </View>
   );
 }
@@ -215,65 +199,115 @@ function EdgeFade({ side, color }: { side: "left" | "right"; color: string }) {
   );
 }
 
+/** The space above and below a cell's words. */
+const CELL_PAD = 11;
+
 /**
- * A spreadsheet: a header row, zebra rows, numbers right-aligned in tabular
- * figures. The first column stays put while the rest scroll sideways inside
- * the card, with a soft fade at the edge that has more and a one-line hint
- * when it overflows. Always left to right, as spreadsheets are.
+ * A spreadsheet: a header row, a hairline between rows, numbers right-aligned
+ * in tabular figures. Every row is as tall as its longest cell, so nothing is
+ * cut. The first column stays put while the rest scroll sideways inside the
+ * card, with a soft fade at the edge that has more and a one-line hint when it
+ * overflows. It reads from the start of the language, so in Arabic the first
+ * column is on the right and the rest scroll in from the left. That is laid out
+ * by hand (a left-to-right box with its rows reversed), so it is the same on
+ * iOS, Android and the web.
  */
 function Sheet({ table }: { table: TableMaterial }) {
   const { c } = useTheme();
   const { n, rtl } = useLocale();
   const tm = useT("mobile.materials");
+  const spec = useTypeSpec("footnote");
   const inner = useInnerWidth();
   const cell = (v: string | number | null | undefined) => (typeof v === "number" ? n(v) : (v ?? ""));
-  const charW = rtl ? 8.6 : 7.8;
+  const charW = rtl ? 8.4 : 7.6;
   const longest = (key: string, label: string) => Math.max(label.length, ...table.rows.map((r) => String(cell(r[key])).length));
   const [first, ...rest] = table.columns;
-  const firstW = first ? Math.round(Math.max(96, Math.min(inner * 0.42, longest(first.key, first.label) * charW + 26))) : 0;
-  const widths = rest.map((col) => Math.round(Math.max(78, Math.min(200, longest(col.key, col.label) * charW + 28))));
+  const firstW = first ? Math.round(Math.max(96, Math.min(inner * 0.42, longest(first.key, first.label) * (charW + 0.8) + 28))) : 0;
+  // A column is as wide as what's in it; a long heading wraps instead of pushing the figures off the card.
+  const heading = (label: string) => (label.length <= 14 ? label.length : Math.max(label.length / 2, ...label.split(/\s+/).map((w) => w.length)));
+  const widths = rest.map((col) => Math.round(Math.max(78, Math.min(200, longest(col.key, "") * charW + 28), Math.min(200, heading(col.label) * (charW + 0.6) + 32))));
+  // When it nearly fits, columns of words give up the difference and wrap a little sooner, so nothing has to scroll.
+  const longestWord = (key: string, label: string) => Math.max(...[label, ...table.rows.map((r) => String(cell(r[key])))].flatMap((s) => s.split(/\s+/)).map((w) => w.length));
+  const spare = rest.map((col, i) => (col.numeric ? 0 : Math.max(0, widths[i]! - Math.max(120, longestWord(col.key, col.label) * charW + 28))));
+  const over = widths.reduce((a, b) => a + b, 0) - (inner - firstW - 8);
+  const give = spare.reduce((a, b) => a + b, 0);
+  if (over > 0 && over <= give) widths.forEach((w, i) => (widths[i] = Math.floor(w - (spare[i]! / give) * over)));
   const restW = widths.reduce((a, b) => a + b, 0);
-  const rowH = rtl ? 52 : 44;
   const textFont = rtl ? fonts.arabic : fonts.sans;
+  // The frozen column and the rest are drawn apart, so a row's height comes from its tallest cell: a guess for the first frame, then measured.
+  const seen = React.useRef<Record<number, Record<number, number>>>({});
+  const [tall, setTall] = React.useState<Record<number, number>>({});
+  const measured = (ri: number, ci: number) => (e: LayoutChangeEvent) => {
+    const row = (seen.current[ri] ??= {});
+    row[ci] = Math.ceil(e.nativeEvent.layout.height);
+    const most = Math.max(...Object.values(row)) + CELL_PAD * 2;
+    setTall((p) => (p[ri] === most ? p : { ...p, [ri]: most }));
+  };
+  const lines = (text: string, w: number) => {
+    const room = Math.max(4, Math.floor((w - 24) / charW));
+    let n = 1;
+    let used = 0;
+    for (const word of text.split(/\s+/)) {
+      if (used && used + 1 + word.length > room) {
+        n++;
+        used = 0;
+      }
+      used += (used ? 1 : 0) + word.length;
+      if (used > room) {
+        n += Math.ceil(used / room) - 1;
+        used %= room;
+      }
+    }
+    return n;
+  };
+  const heightOf = (texts: string[]) => Math.max(1, ...texts.map((x, i) => lines(x, i ? widths[i - 1]! : firstW))) * spec.line + CELL_PAD * 2;
+  const heads = table.columns.map((col) => col.label);
+  const headH = tall[-1] ?? heightOf(heads);
+  const rowHs = table.rows.map((r, ri) => tall[ri] ?? heightOf(table.columns.map((col) => String(cell(r[col.key])))));
 
   const [overflow, setOverflow] = React.useState(false);
-  const [edges, setEdges] = React.useState({ start: true, end: false });
+  const [edges, setEdges] = React.useState({ left: !rtl, right: rtl });
+  const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const viewW = React.useRef(0);
   const contentW = React.useRef(0);
   const measure = () => setOverflow(contentW.current > viewW.current + 1);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-    const start = contentOffset.x <= 2;
-    const end = contentOffset.x + layoutMeasurement.width >= contentSize.width - 2;
-    setEdges((p) => (p.start === start && p.end === end ? p : { start, end }));
+    const left = contentOffset.x <= 2;
+    const right = contentOffset.x + layoutMeasurement.width >= contentSize.width - 2;
+    setEdges((p) => (p.left === left && p.right === right ? p : { left, right }));
   };
 
   // A plain function, not a component: the cells are never remounted when the fades toggle.
-  const renderCell = ({ w, children, head, numeric, label, zebra, grow }: { w: number; children: React.ReactNode; head?: boolean; numeric?: boolean; label?: boolean; zebra?: boolean; grow?: boolean }) => (
-    <View style={{ width: w, flexGrow: grow ? 1 : 0, height: rowH, paddingHorizontal: 12, justifyContent: "center", backgroundColor: head ? c.surfaceSunken : zebra ? c.surfaceSubtle : c.surface }}>
+  const renderCell = ({ w, h, at, children, head, numeric, label, last, grow }: { w: number; h: number; at: [row: number, col: number]; children: React.ReactNode; head?: boolean; numeric?: boolean; label?: boolean; last?: boolean; grow?: boolean }) => (
+    <View style={{ width: w, flexGrow: grow ? 1 : 0, height: h, paddingHorizontal: 12, justifyContent: "center", backgroundColor: head ? c.surfaceSubtle : c.surface, borderBottomWidth: last ? 0 : hairline, borderColor: c.hairline }}>
       <T
         latin={false}
         variant="footnote"
-        numberOfLines={2}
-        style={{ color: head ? c.secondary : c.text, fontFamily: head || label ? textFont[600] : textFont[400], textAlign: numeric ? "right" : "left", writingDirection: "auto", fontVariant: numeric ? ["tabular-nums"] : undefined }}
+        onLayout={measured(at[0], at[1])}
+        style={{ color: head ? c.secondary : c.text, fontFamily: head || label ? textFont[600] : textFont[400], textAlign: numeric || rtl ? "right" : "left", writingDirection: "auto", fontVariant: numeric ? ["tabular-nums"] : undefined }}
       >
         {children}
       </T>
     </View>
   );
   const cellAt = (key: React.Key, p: Parameters<typeof renderCell>[0]) => <React.Fragment key={key}>{renderCell(p)}</React.Fragment>;
+  const lastRow = table.rows.length - 1;
+  const side = rtl ? "row-reverse" : "row";
+  const edge = rest.length ? hairline : 0;
 
   if (!first) return null;
   return (
     <View style={{ gap: 10 }}>
-      <View accessibilityLabel={table.title} style={{ direction: "ltr", flexDirection: "row", borderRadius: radius.control, borderWidth: hairline, borderColor: c.hairline, overflow: "hidden", backgroundColor: c.surface }}>
-        <View style={{ width: firstW, borderRightWidth: rest.length ? hairline : 0, borderColor: c.hairlineStrong, zIndex: 1 }}>
-          {cellAt("head", { w: firstW, head: true, numeric: first.numeric, children: first.label })}
-          {table.rows.map((r, ri) => cellAt(ri, { w: firstW, label: true, numeric: first.numeric, zebra: ri % 2 === 1, children: cell(r[first.key]) }))}
+      <View accessibilityLabel={table.title} style={{ direction: "ltr", flexDirection: side, borderRadius: radius.tile, borderWidth: hairline, borderColor: c.hairline, overflow: "hidden", backgroundColor: c.surface }}>
+        <View style={{ width: firstW, [rtl ? "borderLeftWidth" : "borderRightWidth"]: edge, borderColor: c.hairline, zIndex: 1 }}>
+          {cellAt("head", { w: firstW - edge, h: headH, at: [-1, 0], head: true, numeric: first.numeric, children: first.label })}
+          {table.rows.map((r, ri) => cellAt(ri, { w: firstW - edge, h: rowHs[ri]!, at: [ri, 0], label: true, numeric: first.numeric, last: ri === lastRow, children: cell(r[first.key]) }))}
         </View>
         {rest.length ? (
           <View style={{ flex: 1 }}>
             <ScrollView
+              ref={scroller}
               horizontal
               nestedScrollEnabled
               bounces={false}
@@ -287,29 +321,31 @@ function Sheet({ table }: { table: TableMaterial }) {
               onContentSizeChange={(w) => {
                 contentW.current = w;
                 measure();
+                // Start where the reading starts: the end of the scroller, in Arabic.
+                if (rtl) scroller.current?.scrollToEnd({ animated: false });
               }}
               contentContainerStyle={{ flexGrow: 1 }}
             >
               <View style={{ minWidth: restW, flexGrow: 1 }}>
-                <View style={{ flexDirection: "row" }}>
-                  {rest.map((col, i) => cellAt(col.key, { w: widths[i]!, head: true, numeric: col.numeric, grow: i === rest.length - 1, children: col.label }))}
+                <View style={{ flexDirection: side }}>
+                  {rest.map((col, i) => cellAt(col.key, { w: widths[i]!, h: headH, at: [-1, i + 1], head: true, numeric: col.numeric, grow: i === rest.length - 1, children: col.label }))}
                 </View>
                 {table.rows.map((r, ri) => (
-                  <View key={ri} style={{ flexDirection: "row" }}>
-                    {rest.map((col, i) => cellAt(col.key, { w: widths[i]!, numeric: col.numeric, zebra: ri % 2 === 1, grow: i === rest.length - 1, children: cell(r[col.key]) }))}
+                  <View key={ri} style={{ flexDirection: side }}>
+                    {rest.map((col, i) => cellAt(col.key, { w: widths[i]!, h: rowHs[ri]!, at: [ri, i + 1], numeric: col.numeric, last: ri === lastRow, grow: i === rest.length - 1, children: cell(r[col.key]) }))}
                   </View>
                 ))}
               </View>
             </ScrollView>
-            {overflow && !edges.start ? <EdgeFade side="left" color={c.surface} /> : null}
-            {overflow && !edges.end ? <EdgeFade side="right" color={c.surface} /> : null}
+            {overflow && !edges.left ? <EdgeFade side="left" color={c.surface} /> : null}
+            {overflow && !edges.right ? <EdgeFade side="right" color={c.surface} /> : null}
           </View>
         ) : null}
       </View>
       {overflow ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <MoveHorizontal size={14} color={c.tertiary} strokeWidth={2} />
-          <T variant="caption" tone="tertiary" numberOfLines={1} style={{ flexShrink: 1 }}>
+          <T variant="caption" tone="tertiary" style={{ flexShrink: 1 }}>
             {tm("scrollTable")}
           </T>
         </View>
@@ -318,13 +354,20 @@ function Sheet({ table }: { table: TableMaterial }) {
   );
 }
 
-function niceMax(v: number) {
-  if (v <= 0) return 1;
-  const p = Math.pow(10, Math.floor(Math.log10(v)));
-  const m = v / p;
-  const step = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10;
-  return step * p;
+/** Round steps for an axis: at most five lines, on 1, 2, 2.5 or 5. */
+function axisSteps(max: number): number[] {
+  if (max <= 0) return [0, 1];
+  const rough = max / 4;
+  const p = Math.pow(10, Math.floor(Math.log10(rough)));
+  const step = [1, 2, 2.5, 5, 10].map((k) => k * p).find((x) => x >= rough * 0.999)!;
+  const out = [0];
+  while (out[out.length - 1]! < max * 0.999) out.push(Number((out.length * step).toPrecision(10)));
+  return out;
 }
+
+const AXIS = 11;
+/** About how wide axis type runs, per character. */
+const AXIS_CHAR = 6.2;
 
 function ChartCard({ chart, counter }: { chart: ChartMaterial; counter?: string }) {
   const { c } = useTheme();
@@ -338,8 +381,8 @@ function ChartCard({ chart, counter }: { chart: ChartMaterial; counter?: string 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
           {chart.series.map((s, i) => (
             <View key={s.key} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.chart[i] }} />
-              <T variant="caption" tone="secondary">
+              <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.chart[i] }} />
+              <T variant="footnote" tone="secondary">
                 {s.label}
               </T>
             </View>
@@ -356,119 +399,169 @@ function ChartCard({ chart, counter }: { chart: ChartMaterial; counter?: string 
   );
 }
 
-/** Bars or lines drawn with react-native-svg; time runs right to left in Arabic, as on the web. */
+/**
+ * Plain bars or lines on a few solid hairlines. Names that don't fit under
+ * their bars turn the chart on its side (a named row per bar), so none is ever
+ * cut. The unit sits over the axis it belongs to.
+ */
 function Chart({ chart }: { chart: ChartMaterial }) {
-  const { c } = useTheme();
-  const { n, rtl } = useLocale();
+  const { rtl } = useLocale();
   const W = useInnerWidth();
-  const H = 220;
-  const padL = rtl ? 6 : 38;
-  const padR = rtl ? 38 : 6;
-  const padT = 12;
-  const data = rtl ? [...chart.data].reverse() : chart.data;
-  // Axis labels never collide. A shared leading word ("Week 1", "Week 2"…) is said once
-  // under the axis; whatever still doesn't fit alternates two rows and is trimmed.
-  const raw = data.map((d) => String(d[chart.xKey] ?? ""));
-  const bandGuess = (W - 44) / Math.max(1, data.length);
-  const fits = (s: string, w: number) => s.length * 6.1 <= w;
+  const raw = chart.data.map((d) => String(d[chart.xKey] ?? ""));
+  // A shared leading word ("Week 1", "Week 2"…) is said once, under the axis.
   const words = raw.map((l) => l.split(/\s+/));
+  const band = (W - 44) / Math.max(1, raw.length);
+  const fits = (l: string) => l.length * AXIS_CHAR <= band - 4;
   let shared = 0;
   while (raw.length > 1 && words.every((w) => w.length > shared + 1 && w[shared] === words[0]![shared])) shared++;
-  const crowded = raw.some((l) => !fits(l, bandGuess - 4));
+  const crowded = !raw.every(fits);
   const axisTitle = crowded && shared ? words[0]!.slice(0, shared).join(" ") : "";
   const labels = axisTitle ? words.map((w) => w.slice(shared).join(" ")) : raw;
-  const stagger = labels.some((l) => !fits(l, bandGuess - 4));
-  const trim = (s: string, w: number) => (fits(s, w) ? s : `${s.slice(0, Math.max(2, Math.floor(w / 6.1) - 1))}…`);
-  const padB = stagger ? 40 : 28;
-  const values = data.flatMap((d) => chart.series.map((s) => Number(d[s.key] ?? 0)));
-  const max = niceMax(Math.max(0, ...values));
+  const summary = chart.series.map((s) => `${s.label}: ${chart.data.map((d) => `${d[chart.xKey]} ${d[s.key] ?? ""}`).join(rtl ? "، " : ", ")}`).join(". ");
+  const a11y = `${chart.title}. ${summary}${chart.unit ? ` ${chart.unit}` : ""}`;
+  const sideways = chart.chartType === "bar" && !labels.every(fits);
+  return (
+    <View style={{ gap: 8 }} accessible accessibilityRole="image" accessibilityLabel={a11y}>
+      {chart.unit ? (
+        <T variant="footnote" tone="tertiary">
+          {chart.unit}
+        </T>
+      ) : null}
+      {sideways ? <SideBars chart={chart} labels={raw} /> : <Upright chart={chart} labels={labels} width={W} />}
+      {axisTitle && !sideways ? (
+        <T variant="footnote" tone="tertiary" align="center">
+          {axisTitle}
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+/** One named row per category: the name in full, then its bar with the figure at its end. */
+function SideBars({ chart, labels }: { chart: ChartMaterial; labels: string[] }) {
+  const { c } = useTheme();
+  const { n } = useLocale();
+  const values = chart.data.flatMap((d) => chart.series.map((s) => Number(d[s.key] ?? 0)));
+  const max = Math.max(1e-9, ...values);
+  return (
+    <View style={{ gap: 14 }}>
+      {chart.data.map((d, di) => (
+        <View key={di} style={{ gap: 6 }}>
+          <T variant="footnote" tone="text">
+            {labels[di]}
+          </T>
+          <View style={{ gap: 3 }}>
+            {chart.series.map((s, si) => {
+              const v = Number(d[s.key] ?? 0);
+              return (
+                <View key={s.key} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <View style={{ width: `${Math.max(0, (v / max) * 100)}%`, height: 10, borderStartStartRadius: 0, borderStartEndRadius: 3, borderEndEndRadius: 3, borderEndStartRadius: 0, backgroundColor: c.chart[si] }} />
+                  </View>
+                  <T variant="footnote" tone="secondary" latin align="end" style={{ minWidth: 44, fontVariant: ["tabular-nums"] }}>
+                    {n(v)}
+                  </T>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Upright bars, or lines, drawn with react-native-svg; time runs right to left in Arabic, as on the web. */
+function Upright({ chart, labels: inOrder, width: W }: { chart: ChartMaterial; labels: string[]; width: number }) {
+  const { c } = useTheme();
+  const { n, rtl } = useLocale();
+  const data = rtl ? [...chart.data].reverse() : chart.data;
+  const labels = rtl ? [...inOrder].reverse() : inOrder;
+  const bars = chart.chartType === "bar";
+  const ticks = axisSteps(Math.max(0, ...data.flatMap((d) => chart.series.map((s) => Number(d[s.key] ?? 0)))));
+  const max = ticks[ticks.length - 1]!;
+  const compact = (v: number) => (Math.abs(v) < 10000 ? n(v, { maximumFractionDigits: 1 }) : n(v, { notation: "compact", maximumFractionDigits: 1 }));
+  const H = 224;
+  const axisW = Math.max(...ticks.map((v) => compact(v).length)) * 6.6 + 10;
+  const padL = rtl ? 0 : axisW;
+  const padR = rtl ? axisW : 0;
+  const padT = 18;
+  const padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
-  const x0 = padL;
-  const yOf = (v: number) => padT + plotH - (v / max) * plotH;
   const band = plotW / Math.max(1, data.length);
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((k) => k * max);
-  const compact = (v: number) => n(v, { notation: "compact", maximumFractionDigits: 1 });
-  const labelFont = rtl ? fonts.arabic[400] : fonts.sans[400];
-  const every = Math.ceil(data.length / 7);
-  const summary = chart.series.map((s) => `${s.label}: ${data.map((d) => `${d[chart.xKey]} ${d[s.key] ?? ""}`).join(", ")}`).join(". ");
-  // Data: bars fade from their colour into the card; lines sit on a soft wash of theirs.
-  const gid = `chart${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-
+  const base = padT + plotH;
+  const yOf = (v: number) => base - (v / max) * plotH;
+  const xOf = (di: number) => padL + di * band + band / 2;
+  // As many names under the axis as fit without touching; the first is always there.
+  const widest = Math.max(...labels.map((l) => l.length)) * AXIS_CHAR + 8;
+  const every = Math.max(1, Math.ceil(widest / band));
+  const named = (di: number) => (rtl ? data.length - 1 - di : di) % every === 0;
+  const label = { fontSize: AXIS, fontFamily: rtl ? fonts.arabic[400] : fonts.sans[500] };
+  // Figures on the marks themselves: every bar of a short single series; on lines, only where they end.
+  const onBars = bars && chart.series.length === 1 && data.length <= 8 && data.every((d) => compact(Number(d[chart.series[0]!.key] ?? 0)).length * 6.6 <= band - 4);
   return (
-    <View style={{ gap: 6 }}>
-      <View accessible accessibilityRole="image" accessibilityLabel={`${chart.title}. ${summary}${chart.unit ? ` ${chart.unit}` : ""}`}>
-        <Svg width={W} height={H}>
-          <Defs>
-            {chart.series.map((s, si) => (
-              <LinearGradient key={s.key} id={`${gid}-${si}`} x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={c.chart[si]} stopOpacity={chart.chartType === "bar" ? 1 : 0.28} />
-                <Stop offset="1" stopColor={c.chart[si]} stopOpacity={chart.chartType === "bar" ? 0.5 : 0} />
-              </LinearGradient>
-            ))}
-          </Defs>
-          {ticks.map((v, k) => (
-            <G key={v}>
-              {k > 0 ? <Line x1={x0} x2={x0 + plotW} y1={yOf(v)} y2={yOf(v)} stroke={c.chartGrid} strokeWidth={1} strokeDasharray="2 4" /> : null}
-              <SvgText x={rtl ? x0 + plotW + 6 : x0 - 6} y={yOf(v) + 4} fontSize={10.5} fill={c.tertiary} textAnchor={rtl ? "start" : "end"} fontFamily={fonts.sans[400]}>
-                {compact(v)}
-              </SvgText>
-            </G>
-          ))}
-          {chart.chartType === "bar"
-            ? data.map((d, di) => {
-                const groupW = Math.min(band * 0.68, 40 * chart.series.length);
-                const barW = groupW / chart.series.length;
-                const gx = x0 + di * band + (band - groupW) / 2;
-                return chart.series.map((s, si) => {
-                  const v = Number(d[s.key] ?? 0);
-                  const y = yOf(v);
-                  const h = Math.max(0, padT + plotH - y);
-                  const r = Math.min(6, barW / 2, h);
-                  const x = gx + si * barW + 1.5;
-                  const w = barW - 3;
-                  // Rounded top corners only.
-                  const path = `M${x},${y + h} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h} Z`;
-                  return <Path key={`${di}-${s.key}`} d={path} fill={`url(#${gid}-${si})`} />;
-                });
-              })
-            : chart.series.map((s, si) => {
-                const pts = data.map((d, di) => [x0 + di * band + band / 2, yOf(Number(d[s.key] ?? 0))] as const);
-                const line = pts.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ");
-                const first = pts[0];
-                const lastPt = pts[pts.length - 1];
+    // Laid out by hand for both languages, so the browser's text direction must not flip the labels' anchors.
+    <View style={{ direction: "ltr", width: W, height: H }}>
+      <Svg width={W} height={H}>
+        {ticks.map((v, k) => (
+          <G key={v}>
+            <Line x1={padL} x2={W - padR} y1={yOf(v)} y2={yOf(v)} stroke={k ? c.chartGrid : c.hairlineStrong} strokeWidth={1} />
+            <SvgText x={rtl ? W : 0} y={yOf(v) + 4} fontSize={AXIS} fill={c.tertiary} textAnchor={rtl ? "end" : "start"} fontFamily={fonts.sans[500]}>
+              {compact(v)}
+            </SvgText>
+          </G>
+        ))}
+        {bars
+          ? data.map((d, di) => {
+              const groupW = Math.min(band * 0.62, 26 * chart.series.length);
+              const barW = groupW / chart.series.length;
+              const series = rtl ? chart.series.map((s, si) => ({ s, si })).reverse() : chart.series.map((s, si) => ({ s, si }));
+              return series.map(({ s, si }, k) => {
+                const v = Number(d[s.key] ?? 0);
+                const y = yOf(v);
+                const h = Math.max(0, base - y);
+                const w = barW - (chart.series.length > 1 ? 2 : 0);
+                const x = xOf(di) - groupW / 2 + k * barW + (barW - w) / 2;
+                const r = Math.min(3, w / 2, h);
                 return (
-                  <G key={s.key}>
-                    {first && lastPt && chart.series.length === 1 ? <Path d={`${line} L${lastPt[0]},${padT + plotH} L${first[0]},${padT + plotH} Z`} fill={`url(#${gid}-${si})`} /> : null}
-                    <Path d={line} stroke={c.chart[si]} strokeWidth={2.6} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-                    {pts.map((p, i) => (
-                      <Circle key={i} cx={p[0]} cy={p[1]} r={3.2} fill={c.surface} stroke={c.chart[si]} strokeWidth={2} />
-                    ))}
+                  <G key={`${di}-${s.key}`}>
+                    {/* Square on the baseline, a small corner at the top. */}
+                    <Path d={`M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`} fill={c.chart[si]} />
+                    {onBars ? (
+                      <SvgText x={x + w / 2} y={y - 6} fontSize={AXIS} fill={c.secondary} textAnchor="middle" fontFamily={fonts.sans[600]}>
+                        {compact(v)}
+                      </SvgText>
+                    ) : null}
                   </G>
                 );
-              })}
-          <Line x1={x0} x2={x0 + plotW} y1={padT + plotH} y2={padT + plotH} stroke={c.hairlineStrong} strokeWidth={1} />
-          {labels.map((l, di) =>
-            di % every === 0 ? (
-              <SvgText key={di} x={x0 + di * band + band / 2} y={stagger && di % 2 ? H - 6 : H - (stagger ? 20 : 8)} fontSize={10.5} fill={c.secondary} textAnchor="middle" fontFamily={labelFont}>
-                {trim(l, stagger ? band * 1.9 - 6 : band - 4)}
-              </SvgText>
-            ) : null,
-          )}
-        </Svg>
-      </View>
-      {chart.unit || axisTitle ? (
-        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-          <T variant="caption" tone="tertiary">
-            {chart.unit ?? ""}
-          </T>
-          {axisTitle ? (
-            <T variant="caption" tone="tertiary">
-              {axisTitle}
-            </T>
-          ) : null}
-        </View>
-      ) : null}
+              });
+            })
+          : chart.series.map((s, si) => {
+              const pts = data.map((d, di) => ({ x: xOf(di), y: yOf(Number(d[s.key] ?? 0)), v: Number(d[s.key] ?? 0) }));
+              const end = rtl ? 0 : pts.length - 1;
+              return (
+                <G key={s.key}>
+                  <Path d={pts.map((q, i) => `${i ? "L" : "M"}${q.x},${q.y}`).join(" ")} stroke={c.chart[si]} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+                  {pts.map((q, i) => (
+                    <Circle key={i} cx={q.x} cy={q.y} r={i === end ? 4 : 3} fill={c.chart[si]} stroke={c.surface} strokeWidth={1.5} />
+                  ))}
+                  {pts[end] && chart.series.length === 1 ? (
+                    <SvgText x={pts[end]!.x} y={pts[end]!.y - 10} fontSize={AXIS} fill={c.text} textAnchor="middle" fontFamily={fonts.sans[600]}>
+                      {compact(pts[end]!.v)}
+                    </SvgText>
+                  ) : null}
+                </G>
+              );
+            })}
+        {labels.map((l, di) =>
+          named(di) ? (
+            <SvgText key={di} x={xOf(di)} y={H - 7} fill={c.secondary} textAnchor="middle" {...label}>
+              {l}
+            </SvgText>
+          ) : null,
+        )}
+      </Svg>
     </View>
   );
 }

@@ -2,39 +2,40 @@ import { ScrollView, useWindowDimensions, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Info, Play } from "lucide-react-native";
+import { Play } from "lucide-react-native";
 import { bookById, goalLabel, publishedLabel } from "../../../../src/lib/learn";
 import { useLocale, useT } from "../../i18n";
-import { fonts, lift, radius, useTheme } from "../../theme";
+import { fonts, GUTTER, radius, useTheme } from "../../theme";
 import { Button } from "../../ui/button";
+import { Card, StatRow } from "../../ui/primitives";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
 import { Motif } from "../motif";
 import { ScreenBar, SectionTitle, ThumbGrid, useScreenBarSpace, useTx } from "../parts";
 import { bookLook } from "../areas";
 import { useLearn } from "../state";
-import { inkOf, ON_TONE, tone } from "../tones";
+import { ON_TONE, tone } from "../tones";
 import { FEED_MAX } from "./home";
 import { Ambient } from "../../ui/ambient";
 
 /**
  * A book: its cover (flat hue and motif, title, author and date; tap to watch
  * its story), the tagline, the numbers that matter to the reader (lessons,
- * how many read, minutes), the big idea set as a quote, how we read it when
+ * how many read, minutes), the big idea, how we read it when
  * its advice needs care, and its lessons as a grid of covers.
  */
 export function BookScreen() {
   const { bookId } = useLocalSearchParams<{ bookId: string }>();
   const book = bookById(String(bookId ?? ""));
   const { c, dark } = useTheme();
-  const { locale, dir, rtl, n } = useLocale();
+  const { locale, dir, n } = useLocale();
   const tx = useTx();
   const t = useT("mobile.learn.book");
   const insets = useSafeAreaInsets();
   const barSpace = useScreenBarSpace();
   const { width } = useWindowDimensions();
   const { progress } = useLearn();
-  const colW = Math.min(width, FEED_MAX) - 32;
+  const colW = Math.min(width, FEED_MAX) - GUTTER * 2;
 
   if (!book) {
     return (
@@ -53,9 +54,9 @@ export function BookScreen() {
   const minutes = book.lessons.reduce((a, l) => a + l.minutes, 0);
   const watch = () => router.push(`/story/${book.id}`);
   const stats = [
-    { value: book.lessons.length, label: t("lessons") },
-    { value: read, label: t("read") },
-    { value: minutes, label: t("minutes") },
+    { value: n(book.lessons.length), label: t("lessons") },
+    { value: n(read), label: t("read") },
+    { value: n(minutes), label: t("minutes") },
   ];
 
   return (
@@ -86,47 +87,29 @@ export function BookScreen() {
             </T>
           ) : null}
 
-          <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 16, flexDirection: "row" }, lift("card", c)]}>
-            {stats.map((s) => (
-              <View key={s.label} style={{ alignItems: "center", gap: 2, flex: 1 }} accessible accessibilityLabel={`${n(s.value)} ${s.label}`}>
-                <T variant="displayMd" latin style={{ fontVariant: ["tabular-nums"] }}>
-                  {n(s.value)}
-                </T>
-                <T variant="footnote" tone="secondary">
-                  {s.label}
-                </T>
-              </View>
-            ))}
-          </View>
+          <Card>
+            <StatRow stats={stats} />
+          </Card>
 
-          {book.story.length ? <Button variant="primary" size="md" icon={Play} label={t("watch")} onPress={watch} full testID="book-watch" /> : null}
+          {book.story.length ? <Button variant="primary" icon={Play} label={t("watch")} onPress={watch} full testID="book-watch" /> : null}
 
           {tx(book.bigIdea) ? (
-            <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 20, gap: 10, borderStartWidth: 3, borderStartColor: inkOf(book.tone, c) }, lift("card", c)]}>
-              <T variant="label" style={{ color: inkOf(book.tone, c) }}>
-                {t("bigIdea")}
-              </T>
-              <T variant="displaySm" style={{ fontSize: 19, lineHeight: rtl ? 33 : 26 }}>
-                {tx(book.bigIdea)}
-              </T>
+            <View style={{ gap: 8, marginTop: 12 }}>
+              <SectionTitle>{t("bigIdea")}</SectionTitle>
+              <T variant="body">{tx(book.bigIdea)}</T>
             </View>
           ) : null}
 
           {book.note ? (
-            <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 18, gap: 10 }, lift("card", c)]}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.accentSubtle, alignItems: "center", justifyContent: "center" }}>
-                  <Info size={17} color={c.text} strokeWidth={2.2} />
-                </View>
-                <T variant="headline">{t("note")}</T>
-              </View>
+            <View style={{ gap: 4, marginTop: 4 }}>
+              <T variant="headline">{t("note")}</T>
               <T variant="callout" tone="secondary">
                 {tx(book.note)}
               </T>
             </View>
           ) : null}
 
-          <SectionTitle style={{ marginTop: 6 }}>{t("grid")}</SectionTitle>
+          <SectionTitle style={{ marginTop: 12 }}>{t("grid")}</SectionTitle>
           <ThumbGrid
             lessons={book.lessons.map((lesson) => ({ lesson, look: bookLook(book) }))}
             width={colW}

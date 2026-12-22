@@ -9,7 +9,7 @@ import { bookLessonsFor } from "../../../../src/lib/learn/book-skills";
 import { skillStatus } from "../../../../src/lib/learn/path";
 import { areaOf, levelName, subSkillOf, trackOf } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
-import { HIT, lift, radius, useTheme } from "../../theme";
+import { GUTTER, HIT, lift, radius, useTheme } from "../../theme";
 import { Press } from "../../ui/press";
 import { T } from "../../ui/text";
 import { areaLook, bookLook } from "../areas";
@@ -44,7 +44,7 @@ export function SkillScreen() {
   const barSpace = useScreenBarSpace();
   const { width } = useWindowDimensions();
   const { progress } = useLearn();
-  const colW = Math.min(width, FEED_MAX) - 32;
+  const colW = Math.min(width, FEED_MAX) - GUTTER * 2;
   const deeper = React.useMemo(() => bookLessonsFor(key).map((id) => lessonById(id)).filter((l): l is Lesson => Boolean(l)), [key]);
 
   if (!sub || !area) {
@@ -78,7 +78,7 @@ export function SkillScreen() {
           <View style={{ gap: 10 }}>
             <Press onPress={() => router.push(`/area/${area.key}`)} depth={0.97} accessibilityLabel={tx(area.name)} style={{ flexDirection: "row", alignItems: "center", gap: 10, alignSelf: "flex-start", minHeight: HIT }}>
               <AreaAvatar areaKey={area.key} size={30} />
-              <T variant="subhead" style={{ color: ink, fontFamily: fam(700) }} numberOfLines={1}>
+              <T variant="subhead" style={{ color: ink, fontFamily: fam(700) }}>
                 {tx(area.name)}
               </T>
               <Chevron size={16} color={ink} strokeWidth={2.4} />
@@ -92,15 +92,15 @@ export function SkillScreen() {
           </View>
 
           {/* Your level */}
-          <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 20, gap: 10 }, lift("card", c)]} accessible accessibilityLabel={`${t("yourLevel")}: ${levelText}. ${levelBody}`} testID="your-level">
-            <T variant="label" tone="tertiary">
+          <View style={[{ borderRadius: radius.card, backgroundColor: c.surface, padding: 20, gap: 6 }, lift("card", c)]} accessible accessibilityLabel={`${t("yourLevel")}: ${levelText}. ${levelBody}`} testID="your-level">
+            <T variant="footnote" tone="secondary">
               {t("yourLevel")}
             </T>
-            <T variant="displayMd">{levelText}</T>
-            <View style={{ flexDirection: "row", gap: 5, marginTop: 2 }}>
+            <T variant="title2">{levelText}</T>
+            <View style={{ flexDirection: "row", gap: 4, marginVertical: 6 }}>
               {[1, 2, 3, 4, 5].map((l) => (
                 // The fifth is only an outline: practice can't fill Expert.
-                <View key={l} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: l === 5 ? "transparent" : st.level >= 2 && l <= st.level ? ink : c.surfaceSunken, borderWidth: l === 5 ? 1.5 : 0, borderStyle: "dashed", borderColor: c.hairlineStrong }} />
+                <View key={l} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: l === 5 ? "transparent" : st.level >= 2 && l <= st.level ? ink : c.surfaceSunken, borderWidth: l === 5 ? 1 : 0, borderColor: c.hairlineStrong }} />
               ))}
             </View>
             <T variant="subhead" tone="secondary">
@@ -109,7 +109,7 @@ export function SkillScreen() {
           </View>
 
           {/* The five levels */}
-          <View style={{ gap: 4, marginTop: 6 }}>
+          <View style={{ gap: 4, marginTop: 12 }}>
             <SectionTitle>{t("ladder")}</SectionTitle>
             <T variant="subhead" tone="secondary">
               {t("ladderBody")}
@@ -118,21 +118,21 @@ export function SkillScreen() {
           <LevelLadder sub={sub} areaKey={area.key} level={st.level} />
 
           {/* Learn */}
-          <SectionTitle style={{ marginTop: 6 }}>{t("learn")}</SectionTitle>
+          <SectionTitle style={{ marginTop: 12 }}>{t("learn")}</SectionTitle>
           {track ? (
             <Press
               onPress={() => router.push(`/lesson/${key}`)}
               depth={0.98}
               accessibilityLabel={`${tx(track.lesson.title)}. ${st.learned ? t("readAgain") : t("openLesson")}`}
               testID="skill-learn"
-              style={[{ flexDirection: "row", gap: 14, alignItems: "center", padding: 10, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}
+              style={[{ flexDirection: "row", gap: 14, alignItems: "center", padding: 14, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}
             >
-              <LessonThumb lesson={track.lesson} look={look} width={72} read={st.learned} />
+              <LessonThumb lesson={track.lesson} look={look} width={56} read={st.learned} />
               <View style={{ flex: 1, gap: 4 }}>
-                <T variant="headline" numberOfLines={2}>
+                <T variant="headline">
                   {tx(track.lesson.title)}
                 </T>
-                <T variant="footnote" tone="secondary" numberOfLines={2}>
+                <T variant="footnote" tone="secondary">
                   {tx(track.lesson.takeaway)}
                 </T>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
@@ -153,7 +153,7 @@ export function SkillScreen() {
           )}
 
           {/* Practice */}
-          <View style={{ gap: 4, marginTop: 6 }}>
+          <View style={{ gap: 4, marginTop: 12 }}>
             <SectionTitle>{t("practice")}</SectionTitle>
             <T variant="subhead" tone="secondary">
               {t("practiceBody")}
@@ -164,7 +164,7 @@ export function SkillScreen() {
           {/* Go deeper */}
           {deeper.length ? (
             <>
-              <View style={{ gap: 4, marginTop: 6 }}>
+              <View style={{ gap: 4, marginTop: 12 }}>
                 <SectionTitle>{t("deeper")}</SectionTitle>
                 <T variant="subhead" tone="secondary">
                   {t("deeperBody")}
@@ -190,16 +190,16 @@ function BookLessonRow({ lesson, read }: { lesson: Lesson; read: boolean }) {
   const tx = useTx();
   const book = bookOf(lesson);
   return (
-    <Press onPress={() => router.push(`/lesson/${lesson.id}`)} depth={0.98} accessibilityLabel={`${tx(lesson.title)}, ${tx(book?.title)}`} style={[{ flexDirection: "row", gap: 14, alignItems: "center", minHeight: HIT, padding: 10, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}>
-      <LessonThumb lesson={lesson} look={bookLook(book)} width={64} read={read} />
+    <Press onPress={() => router.push(`/lesson/${lesson.id}`)} depth={0.98} accessibilityLabel={`${tx(lesson.title)}, ${tx(book?.title)}`} style={[{ flexDirection: "row", gap: 14, alignItems: "center", minHeight: HIT, padding: 14, borderRadius: radius.card, backgroundColor: c.surface }, lift("card", c)]}>
+      <LessonThumb lesson={lesson} look={bookLook(book)} width={56} read={read} />
       <View style={{ flex: 1, gap: 3 }}>
-        <T variant="headline" numberOfLines={2}>
+        <T variant="headline">
           {tx(lesson.title)}
         </T>
-        <T variant="footnote" numberOfLines={1} style={{ color: ink(book) }}>
+        <T variant="footnote" style={{ color: ink(book) }}>
           {tx(book?.title)}
         </T>
-        <T variant="footnote" tone="secondary" numberOfLines={2}>
+        <T variant="footnote" tone="secondary">
           {tx(lesson.takeaway)}
         </T>
       </View>

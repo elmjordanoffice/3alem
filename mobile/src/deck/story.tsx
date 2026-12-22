@@ -136,10 +136,10 @@ export function BarClock({ day, minutes }: StoryClock) {
 
 // ── The colleague's note on the cover ────────────────────────────────────────
 
-/** White laid over the violet card at `a`, as a solid colour, so the bubble and its tail can overlap without a seam. */
+/** White laid over the highlight card at `a`, as a solid colour, so the bubble and its tail can overlap without a seam. */
 function onHero(a: number) {
-  const violet = [0x58, 0x47, 0xd6];
-  return `#${violet.map((v) => Math.round(v + (255 - v) * a).toString(16).padStart(2, "0")).join("")}`;
+  const card = [1, 3, 5].map((i) => parseInt(palette.heroVia.slice(i, i + 2), 16));
+  return `#${card.map((v) => Math.round(v + (255 - v) * a).toString(16).padStart(2, "0")).join("")}`;
 }
 const BUBBLE = onHero(0.12);
 const BUBBLE_EDGE = onHero(0.26);
@@ -205,7 +205,7 @@ export function ColleagueNote({ note, travel }: { note: StoryNote; travel: numbe
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
         <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: palette.coral }} />
-        <T variant="label" style={{ color: SOFT }}>
+        <T variant="footnote" style={{ color: SOFT }}>
           {t("candidate.story.message")}
         </T>
       </View>
@@ -215,13 +215,13 @@ export function ColleagueNote({ note, travel }: { note: StoryNote; travel: numbe
           <T variant="footnote" numberOfLines={1} style={{ color: palette.heroText, fontFamily: rtl ? fonts.arabic[600] : fonts.sans[700] }}>
             {from}
           </T>
-          <T variant="caption" numberOfLines={1} style={{ color: SOFT }}>
+          <T variant="caption" style={{ color: SOFT }}>
             {note.from.role}
           </T>
         </View>
       </View>
       <View style={{ marginStart: AVATAR + 10 - TAIL_W }}>
-        <View style={{ marginStart: TAIL_W, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: BUBBLE, borderWidth: hairline, borderColor: BUBBLE_EDGE, borderRadius: 18, borderTopStartRadius: 0 }}>
+        <View style={{ marginStart: TAIL_W, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: BUBBLE, borderWidth: hairline, borderColor: BUBBLE_EDGE, borderRadius: 16, borderTopStartRadius: 0 }}>
           <T variant="callout" style={{ color: palette.heroText }}>
             {note.text}
           </T>

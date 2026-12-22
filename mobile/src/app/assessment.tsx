@@ -3,18 +3,20 @@ import { View } from "react-native";
 import { Redirect, router } from "expo-router";
 import { useT } from "../i18n";
 import { useTheme } from "../theme";
+import type { Branding } from "../api/types";
 import { useSession } from "../state/session";
 import { AcceptedContext, useAssessment } from "../state/assessment";
 import { Flow } from "../deck/flow";
-import { SceneScreen, type SceneActions } from "../deck/scene";
+import { canAnswer, SceneScreen, type SceneActions } from "../deck/scene";
 import { Landing } from "../screens/landing";
 import { Briefing } from "../screens/briefing";
-import { Paused, Preparing, StateScreen, Transition } from "../screens/breaks";
+import { Paused, Preparing, StateScreen, Transition, UpdateScreen } from "../screens/breaks";
 import { Complete } from "../screens/complete";
+import { Stretch, stretchKey } from "../screens/stretch";
 
 /** The whole candidate journey, one screen per server view, each rising over the last. */
 export default function Assessment() {
-  const { api, token, clearToken } = useSession();
+  const { api, token, apiBase, clearToken } = useSession();
   const { c } = useTheme();
   const tm = useT("mobile.errors");
   const a = useAssessment(api, token);
@@ -47,6 +49,8 @@ export default function Assessment() {
     return <Preparing />;
   }
 
+  /** The same invitation in a browser. */
+  const webLink = `${apiBase}/a/${token}`;
   let key: string = v.view;
   let node: React.ReactNode;
   switch (v.view) {
@@ -72,13 +76,37 @@ export default function Assessment() {
     case "paused":
       node = <Paused v={v} onResume={() => a.act((x) => x.resume())} />;
       break;
+    case "stretch":
+      key = stretchKey(v.stretch);
+      node = (
+        <Stretch
+          v={v}
+          onMove={async (move, ms) => {
+            let ok = false;
+            await a.act(async (x) => {
+              const r = await x.stretch(move, ms);
+              ok = r.ok;
+              return r.view;
+            });
+            return { ok };
+          }}
+          onStop={() => a.act((x) => x.finish())}
+        />
+      );
+      break;
     case "complete":
       node = <Complete v={v} onFeedback={(f) => api.feedback(f)} onFairness={(x) => api.fairness(x)} />;
       break;
     case "item":
       key = `item:${v.item.id}`;
-      node = <SceneScreen key={v.item.id} view={v} actions={actions} online={a.online} />;
+      node = canAnswer(v.item.content.task.kind) ? <SceneScreen key={v.item.id} view={v} actions={actions} online={a.online} /> : <UpdateScreen branding={v.branding} link={webLink} onRetry={() => void a.load()} />;
       break;
+    default: {
+      // A newer server can name a step this build has no screen for.
+      const unknown = v as { branding?: Branding };
+      key = "update";
+      node = <UpdateScreen branding={unknown.branding} link={webLink} onRetry={() => void a.load()} />;
+    }
   }
 
   return (

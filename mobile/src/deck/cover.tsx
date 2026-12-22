@@ -22,7 +22,7 @@ const ON_HERO = { text: palette.heroText, reading: "rgba(255,255,255,0.92)", sof
  * the materials that follow, and the people it names. Memoised: it renders once
  * per scene, never on a page change.
  */
-export const Cover = React.memo(function Cover({ title, scenario, kinds, chapter, cast, moment, note }: { title: string; scenario: string; kinds: string; chapter: string; cast: { name: string; role: string }[]; moment?: string; note?: StoryNote | null }) {
+export const Cover = React.memo(function Cover({ title, scenario, kinds, chapter, cast, moment, note }: { title: string; scenario: string; kinds: string; /** Where this sits: the chapter, "About your own work", or another company's name. */ chapter: string; cast: { name: string; role: string }[]; moment?: string; note?: StoryNote | null }) {
   const tm = useT("mobile");
   const geo = useCardGeometry();
   const { width: screenW, height: screenH } = useWindowDimensions();
@@ -38,7 +38,7 @@ export const Cover = React.memo(function Cover({ title, scenario, kinds, chapter
       {note ? <ColleagueNote note={note} travel={artW} /> : null}
       <View style={{ paddingHorizontal: CARD_PAD, paddingTop: note ? 24 : 16, gap: 14 }}>
         {eyebrow ? (
-          <T testID="cover-eyebrow" variant="label" numberOfLines={2} style={{ color: ON_HERO.soft }}>
+          <T testID="cover-eyebrow" variant="footnote" numberOfLines={3} style={{ color: ON_HERO.soft }}>
             {eyebrow}
           </T>
         ) : null}
@@ -76,7 +76,7 @@ function FacePile({ people }: { people: { name: string; role: string }[] }) {
     <View accessible accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 }}>
       <View style={{ flexDirection: "row" }}>
         {people.map((p, i) => (
-          <View key={p.name} style={{ marginStart: i ? -9 : 0, borderRadius: 18, borderWidth: 2, borderColor: palette.heroVia }}>
+          <View key={p.name} style={{ marginStart: i ? -5 : 0, borderRadius: 18, borderWidth: 2, borderColor: palette.heroVia }}>
             <Avatar name={p.name} size={32} colors={{ bg: palette.white, fg: palette.night }} />
           </View>
         ))}

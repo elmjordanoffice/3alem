@@ -9,9 +9,9 @@ import { DAILY_OPTIONS } from "../../../../src/lib/learn/feed";
 import { goalsForFocus, pathAreas } from "../../../../src/lib/learn/path";
 import { suggestedFocus } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
-import { alpha, fonts, HIT, lift, radius, useTheme } from "../../theme";
+import { alpha, GUTTER, HIT, lift, radius, useTheme } from "../../theme";
 import { haptic } from "../../lib/haptics";
-import { Glass } from "../../deck/chrome";
+import { EdgeBar } from "../../deck/chrome";
 import { Symbol } from "../../ui/brand";
 import { Button } from "../../ui/button";
 import { Entrance } from "../../ui/motion";
@@ -108,38 +108,36 @@ export function Onboarding() {
       <Ambient />
       <StatusBar style={dark ? "light" : "dark"} />
 
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <View style={{ width: HIT }}>
-          {step > 0 || editing ? (
-            <Press onPress={back} accessibilityLabel={tc("back")} depth={0.92} style={{ width: HIT, height: HIT, borderRadius: HIT / 2, alignItems: "center", justifyContent: "center" }}>
-              {step === 0 && editing ? <X size={22} color={c.text} /> : <Back size={22} color={c.text} strokeWidth={2.2} />}
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: GUTTER, flexDirection: "row", alignItems: "center", gap: 12 }}>
+        {step > 0 || editing ? (
+          <View style={{ marginStart: -11, marginEnd: -8 }}>
+            <Press onPress={back} accessibilityLabel={tc("back")} depth={0.92} style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center" }}>
+              {step === 0 && editing ? <X size={22} color={c.text} strokeWidth={2} /> : <Back size={22} color={c.text} strokeWidth={2} />}
             </Press>
-          ) : null}
-        </View>
-        <View style={{ flex: 1, flexDirection: "row", gap: 6 }} accessible accessibilityRole="progressbar" accessibilityLabel={t("step", { n: step + 1, total: STEPS })}>
+          </View>
+        ) : null}
+        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 4, minHeight: HIT }} accessible accessibilityRole="progressbar" accessibilityLabel={t("step", { n: step + 1, total: STEPS })}>
           {Array.from({ length: STEPS }, (_, i) => (
-            <View key={i} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i <= step ? c.accent : c.hairlineStrong }} />
+            <View key={i} style={{ flex: 1, height: 3, backgroundColor: i <= step ? c.text : c.hairline }} />
           ))}
         </View>
-        <View style={{ minWidth: HIT, alignItems: "flex-end" }}>
-          {!editing ? (
-            <Press onPress={() => finish(true)} accessibilityLabel={t("skip")} depth={0.95} testID="onboarding-skip" style={{ minHeight: HIT, paddingHorizontal: 10, justifyContent: "center" }}>
-              <T variant="subhead" tone="secondary">
-                {t("skip")}
-              </T>
-            </Press>
-          ) : null}
-        </View>
+        {!editing ? (
+          <Press onPress={() => finish(true)} accessibilityLabel={t("skip")} depth={0.95} testID="onboarding-skip" style={{ minHeight: HIT, minWidth: HIT, justifyContent: "center", alignItems: "flex-end" }}>
+            <T variant="subhead" tone="secondary">
+              {t("skip")}
+            </T>
+          </Press>
+        ) : null}
       </View>
 
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: barH + 24, width: "100%", maxWidth: 560, alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: barH + 24, width: "100%", maxWidth: 560, alignSelf: "center" }} showsVerticalScrollIndicator={false}>
         {step === 0 ? (
           <Entrance key="s0" x={from} style={{ gap: 22 }}>
             {!editing ? (
               <View style={{ gap: 14 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                   <Symbol size={34} />
-                  <T variant="label" tone="secondary">
+                  <T variant="subhead" tone="secondary">
                     {t("eyebrow")}
                   </T>
                 </View>
@@ -190,9 +188,9 @@ export function Onboarding() {
                     accessibilityState={{ selected: on, checked: on }}
                     accessibilityLabel={`${t("dailyCount", { count: d })}. ${t(`daily${d}`)}. ${t("dailyMinutes", { count: d * 2 })}`}
                     testID={`daily-${d}`}
-                    style={[{ flexDirection: "row", alignItems: "center", gap: 16, padding: 18, borderRadius: radius.card, backgroundColor: on ? c.accent : c.surface, borderWidth: on ? 0 : 1, borderColor: c.hairline }, on ? null : lift("card", c)]}
+                    style={[{ flexDirection: "row", alignItems: "center", gap: 16, padding: 18, borderRadius: radius.card, backgroundColor: on ? c.accent : c.surface }, on ? null : lift("card", c)]}
                   >
-                    <T latin style={{ fontFamily: fonts.serif[600], fontSize: 40, lineHeight: 46, letterSpacing: -0.8, color: on ? c.actionText : c.text, width: 46, textAlign: "center", fontVariant: ["tabular-nums"] }}>
+                    <T variant="stat" style={{ color: on ? c.actionText : c.text, width: 28 }}>
                       {n(d)}
                     </T>
                     <View style={{ flex: 1, gap: 2 }}>
@@ -203,7 +201,7 @@ export function Onboarding() {
                         {`${t("dailyCount", { count: d })} · ${t("dailyMinutes", { count: d * 2 })}`}
                       </T>
                     </View>
-                    <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: on ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: on ? c.actionText : "transparent", alignItems: "center", justifyContent: "center" }}>
+                    <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: on ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: on ? c.actionText : "transparent", alignItems: "center", justifyContent: "center" }}>
                       {on ? <Check size={16} color={c.accent} strokeWidth={3} /> : null}
                     </View>
                   </Press>
@@ -215,7 +213,7 @@ export function Onboarding() {
       </ScrollView>
 
       <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }} onLayout={(e) => setBarH(e.nativeEvent.layout.height)}>
-        <Glass edge="top" style={{ paddingTop: 14, paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom, 14) + 6 }}>
+        <EdgeBar edge="top" style={{ paddingTop: 14, paddingHorizontal: GUTTER, paddingBottom: Math.max(insets.bottom, 14) + 6 }}>
           <View style={{ width: "100%", maxWidth: 560, alignSelf: "center", gap: 8 }}>
             {step === 1 && (!focus.length || tooMany) ? (
               <T variant="footnote" tone="tertiary" align="center" accessibilityLiveRegion="polite">
@@ -232,7 +230,7 @@ export function Onboarding() {
               testID="onboarding-next"
             />
           </View>
-        </Glass>
+        </EdgeBar>
       </View>
     </View>
   );
@@ -264,7 +262,7 @@ function OptionRow({ label, selected, onPress, radio }: { label: string; selecte
       accessibilityRole={radio ? "radio" : "checkbox"}
       accessibilityState={{ selected, checked: selected }}
       accessibilityLabel={label}
-      style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 54, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.field, backgroundColor: selected ? c.accentSubtle : c.surface, borderWidth: 1.5, borderColor: selected ? c.accent : "transparent" }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 54, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: selected ? c.accentSubtle : c.surface, borderWidth: 1, borderColor: selected ? c.accent : c.hairline }}
     >
       <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: selected ? 6 : 1.5, borderColor: selected ? c.accent : c.hairlineStrong, backgroundColor: selected ? c.surface : "transparent" }} />
       <T variant="callout" style={{ flex: 1 }}>
@@ -300,7 +298,7 @@ function AreaOption({ areaKey, selected, suggested, onPress }: { areaKey: string
       accessibilityState={{ checked: selected }}
       accessibilityLabel={`${name}. ${tx(area.description)}${suggested ? `. ${t("suggested")}` : ""}`}
       testID={`focus-${areaKey}`}
-      style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.card, backgroundColor: selected ? washOf(look.tone, c) : c.surface, borderWidth: 1.5, borderColor: selected ? ink : "transparent" }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.tile, backgroundColor: selected ? washOf(look.tone, c) : c.surface, borderWidth: 1, borderColor: selected ? ink : c.hairline }}
     >
       <AreaAvatar areaKey={areaKey} size={42} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -320,7 +318,7 @@ function AreaOption({ areaKey, selected, suggested, onPress }: { areaKey: string
           {tx(area.description)}
         </T>
       </View>
-      <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: selected ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: selected ? tone(look.tone).fill : "transparent", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: selected ? 0 : 1.5, borderColor: c.hairlineStrong, backgroundColor: selected ? tone(look.tone).fill : "transparent", alignItems: "center", justifyContent: "center" }}>
         {selected ? <Check size={16} color="#FFFFFF" strokeWidth={3} /> : null}
       </View>
     </Press>

@@ -6,7 +6,7 @@ import { ChevronsUp } from "lucide-react-native";
 import { skillStatus } from "../../../../src/lib/learn/path";
 import { practiceId } from "../../../../src/lib/learn/skills";
 import { useLocale, useT } from "../../i18n";
-import { useTheme } from "../../theme";
+import { GUTTER, useTheme } from "../../theme";
 import { Button } from "../../ui/button";
 import { T } from "../../ui/text";
 import { originOf } from "../areas";
@@ -60,11 +60,11 @@ export function LessonScreen() {
             answer={answers[id]}
           />
           <View style={{ width: rowWidth, gap: 12 }}>
-            <SectionTitle style={{ paddingHorizontal: 16 }}>{t("practice")}</SectionTitle>
+            <SectionTitle style={{ paddingHorizontal: GUTTER }}>{t("practice")}</SectionTitle>
             {origin.kind === "skill" ? (
               <>
                 <PracticeCard {...skillPractice(origin.track, 2, false)} answered={answers[practiceId(id, 2)]} />
-                <View style={{ paddingHorizontal: 12 }}>
+                <View style={{ paddingHorizontal: GUTTER }}>
                   <Button variant="secondary" size="md" icon={ChevronsUp} label={t("allLevels")} onPress={() => router.push(`/skill/${id}`)} full testID="lesson-all-levels" />
                 </View>
               </>

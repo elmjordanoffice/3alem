@@ -7,12 +7,13 @@ import type { Book, Lesson } from "../../../src/lib/learn";
 import type { DomainDef, SubSkillDef } from "../../../src/lib/framework/types";
 import { text, trackOf, type PracticeLevel } from "../../../src/lib/learn/skills";
 import { useLocale, useT } from "../i18n";
-import { HIT, radius, spring, useTheme } from "../theme";
+import { GUTTER, HIT, radius, spring, useTheme } from "../theme";
 import { haptic } from "../lib/haptics";
 import { Burst } from "../ui/motion";
 import { GlassSurface } from "../ui/glass";
 import { Press } from "../ui/press";
 import { Sheet } from "../ui/sheet";
+import { hairline } from "../ui/primitives";
 import { T } from "../ui/text";
 import { areaLook, type SlideSource } from "./areas";
 import { announceSlide, Carousel, type CarouselHandle } from "./carousel";
@@ -24,8 +25,10 @@ import { SlideView, slideText } from "./slides";
 import { useLearnActions } from "./state";
 
 /** Space between a post's cards and the screen's sides. */
-export const POST_INSET = 16;
-export const POST_RADIUS = 20;
+export const POST_INSET = GUTTER;
+export const POST_RADIUS = radius.card;
+/** Half the space around a 25pt icon in its 44pt target: icons sit on the post's edge, their targets reach past it. */
+const ICON_BLEED = (HIT - 25) / 2;
 
 export interface LessonPostProps {
   lesson: Lesson;
@@ -148,10 +151,14 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
   const track = skill ? trackOf(skill.sub.key) : undefined;
   const practiceProps = skill ? (track ? skillProps(track, 2, false) : null) : bookProps(lesson, book, false);
 
+  const minutes = t("minutes", { count: lesson.minutes });
+  // Beside a long skill name on a narrow phone, the minutes step aside rather than hang on a line of their own.
+  const roomForMinutes = owner.length + minutes.length + 3 <= (cardW - 185) / 5.6;
+
   return (
     <View style={{ width: rowWidth, gap: 10 }} testID={`post-${lesson.id}`}>
       {builds ? (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: POST_INSET + 4, marginBottom: -2 }} testID={`library-${lesson.id}`}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: POST_INSET, marginBottom: -2 }} testID={`library-${lesson.id}`}>
           <Library size={15} color={c.secondary} strokeWidth={2.2} />
           <T variant="footnote" tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
             {t("fromLibrary", { skill: builds })}
@@ -160,38 +167,36 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
       ) : null}
       {skill ? (
         /* The skill: its area, the sub-skill, and where you are in it */
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: POST_INSET + 2 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: POST_INSET }}>
           <Press onPress={openOwner} depth={0.97} accessibilityLabel={`${tx(skill.area.name)}, ${owner}. ${t("openSkill")}`} style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1, minHeight: HIT }}>
             <AreaAvatar areaKey={skill.area.key} size={36} />
             <View style={{ flex: 1, gap: 1 }}>
-              <T variant="subhead" numberOfLines={1}>
+              <T variant="subhead" numberOfLines={2}>
                 <BookTitle text={tx(skill.area.name)} variant="subhead" />
               </T>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <T variant="footnote" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
-                  {owner}
-                </T>
-                <T variant="footnote" tone="tertiary">
-                  ·
-                </T>
-                <T variant="footnote" tone="tertiary" numberOfLines={1}>
-                  {t("minutes", { count: lesson.minutes })}
-                </T>
-              </View>
+              {/* One run of text, so a long name wraps instead of being cut. */}
+              <T variant="footnote" tone="secondary" numberOfLines={2}>
+                {owner}
+                {roomForMinutes ? (
+                  <T variant="footnote" tone="tertiary">
+                    {` · ${minutes}`}
+                  </T>
+                ) : null}
+              </T>
             </View>
           </Press>
           <LevelChip level={skill.level} learned={seen} areaKey={skill.area.key} />
-          <Press onPress={() => setMenu(true)} accessibilityLabel={t("more")} depth={0.9} style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center", borderRadius: HIT / 2, marginStart: -4 }}>
+          <Press onPress={() => setMenu(true)} accessibilityLabel={t("more")} depth={0.9} style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center", marginStart: -4, marginEnd: -11 }}>
             <Ellipsis size={22} color={c.secondary} strokeWidth={2.2} />
           </Press>
         </View>
       ) : (
         /* The book */
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: POST_INSET + 2 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: POST_INSET }}>
           <Press onPress={openOwner} depth={0.97} accessibilityLabel={`${tx(book?.title)}, ${book?.author ?? ""}. ${t("openBook")}`} style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1, minHeight: HIT }}>
             <BookAvatar book={book} size={36} ring="seen" />
             <View style={{ flex: 1, gap: 1 }}>
-              <T variant="subhead" numberOfLines={1}>
+              <T variant="subhead" numberOfLines={2}>
                 <BookTitle text={tx(book?.title)} variant="subhead" />
               </T>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -215,7 +220,7 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
               </View>
             </View>
           </Press>
-          <Press onPress={() => setMenu(true)} accessibilityLabel={t("more")} depth={0.9} style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center", borderRadius: HIT / 2 }}>
+          <Press onPress={() => setMenu(true)} accessibilityLabel={t("more")} depth={0.9} style={{ width: HIT, height: HIT, alignItems: "center", justifyContent: "center", marginEnd: -11 }}>
             <Ellipsis size={22} color={c.secondary} strokeWidth={2.2} />
           </Press>
         </View>
@@ -256,7 +261,7 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
           </Animated.View>
         </View>
         {copied ? (
-          <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(200)} pointerEvents="none" style={{ position: "absolute", bottom: 16, alignSelf: "center", paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: "rgba(28,27,34,0.82)", alignItems: "center", justifyContent: "center" }}>
+          <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(200)} pointerEvents="none" style={{ position: "absolute", bottom: 16, alignSelf: "center", paddingHorizontal: 14, height: 36, borderRadius: radius.control, backgroundColor: "rgba(28,27,34,0.88)", alignItems: "center", justifyContent: "center" }}>
             <T variant="footnote" style={{ color: "#FFFFFF" }} accessibilityLiveRegion="polite">
               {t("copied")}
             </T>
@@ -270,7 +275,7 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
       </View>
 
       {/* Actions, and the dots between them */}
-      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: POST_INSET - 2, minHeight: HIT }}>
+      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: POST_INSET - ICON_BLEED, minHeight: HIT }}>
         <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
           <LikeButton liked={liked} onPress={() => actions.toggleLike(lesson.id)} label={t("like")} />
           <ActionIcon icon={Target} label={t("practise")} onPress={() => setPractice(true)} />
@@ -283,7 +288,7 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
       </View>
 
       {/* The caption */}
-      <View style={{ paddingHorizontal: POST_INSET + 4, gap: 8 }}>
+      <View style={{ paddingHorizontal: POST_INSET, gap: 10 }}>
         <T variant="callout">
           <BookTitle text={owner} />
           {"  "}
@@ -293,7 +298,7 @@ export const LessonPost = React.memo(function LessonPost({ lesson, book, area, s
       </View>
 
       <Sheet visible={menu} onClose={() => setMenu(false)} title={title} subtitle={skill ? `${owner} · ${tx(skill.area.name)}` : `${tx(book?.title)} · ${book?.author ?? ""}`}>
-        <View style={{ gap: 4 }}>
+        <View>
           {skill ? <MenuRow icon={ChevronsUp} label={t("openSkill")} onPress={openOwner} /> : <MenuRow icon={BookOpen} label={t("openBook")} onPress={openOwner} />}
           <MenuRow icon={Send} label={t("share")} onPress={() => void share()} />
         </View>
@@ -315,7 +320,7 @@ function BookTitle({ text, variant = "callout" }: { text: string; variant?: "cal
   );
 }
 
-/** A round 44pt action in the row under a post. */
+/** A 44pt action in the row under a post. */
 function ActionIcon({ icon: Icon, label, onPress, flip }: { icon: typeof Heart; label: string; onPress: () => void; flip?: boolean }) {
   const { c } = useTheme();
   const { rtl } = useLocale();
@@ -397,8 +402,8 @@ function Caution({ text, label }: { text: string; label: string }) {
   }, [open, r]);
   const chevron = useAnimatedStyle(() => ({ transform: [{ rotate: `${interpolate(r.value, [0, 1], [0, 180])}deg` }] }));
   return (
-    <View style={{ borderRadius: radius.field, backgroundColor: c.surfaceSubtle }}>
-      <Press onPress={() => setOpen((o) => !o)} accessibilityLabel={label} accessibilityState={{ expanded: open }} depth={0.99} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: HIT, paddingHorizontal: 14 }}>
+    <View style={{ borderTopWidth: hairline, borderColor: c.hairlineStrong }}>
+      <Press onPress={() => setOpen((o) => !o)} accessibilityLabel={label} accessibilityState={{ expanded: open }} depth={0.99} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: HIT }}>
         <ShieldCheck size={18} color={c.text} strokeWidth={2} />
         <T variant="subhead" style={{ flex: 1, color: c.text }}>
           {label}
@@ -408,7 +413,7 @@ function Caution({ text, label }: { text: string; label: string }) {
         </Animated.View>
       </Press>
       {open ? (
-        <Animated.View entering={FadeIn.duration(180)} style={{ paddingHorizontal: 14, paddingBottom: 14, marginTop: -4 }}>
+        <Animated.View entering={FadeIn.duration(180)} style={{ paddingBottom: 8 }}>
           <T variant="subhead" tone="secondary">
             {text}
           </T>
@@ -421,7 +426,7 @@ function Caution({ text, label }: { text: string; label: string }) {
 function MenuRow({ icon: Icon, label, onPress }: { icon: typeof Heart; label: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
-    <Press onPress={onPress} depth={0.98} accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 54, paddingHorizontal: 14, borderRadius: radius.field, backgroundColor: c.surfaceSubtle }}>
+    <Press onPress={onPress} depth={0.98} accessibilityLabel={label} style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56, borderTopWidth: hairline, borderColor: c.hairline }}>
       <Icon size={20} color={c.text} strokeWidth={2} />
       <T variant="headline">{label}</T>
     </Press>

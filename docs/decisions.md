@@ -354,7 +354,7 @@ All motion is CSS or Reanimated, uses springs and short eases, and goes still un
 - **The home card** shows its four numbers in columns split by hairlines rather than boxes inside a box.
 - **Daily counts are bars, not a smoothed line,** which drew values between days that never happened.
 - **Fixed on the way:** the highlighted quote on the sign-in page looked struck through; the assessment page scrolled sideways on a phone; radar labels were cut off; a personal report said "Your report for" with no role; the practice chart showed raw dates; arrows and dividers were wrong in Arabic; a loading button grew past its card (it now keeps its width); the candidate's document tabs showed a grey smear from the glass effect and are now plain, as D-082 meant the assessment to be.
-- **Left as is:** the phone app, which keeps its own Paper drawing for now. *(Design)*
+- **Left as is at the time:** the phone app, which followed in D-092. *(Design)*
 
 **D-088: "How far can you push them?" is a ladder at the end.** The owner's third question. The methodology (`reports/Assessment methodology three questions.md`) asks for scenes that get harder until a person fails twice, then help, then a fresh case.
 - **Three ladders, 12 scenes each** (three per step): hard decisions, leading people, working with people you don't manage. The role chooses the ladder, never the person's results, so two candidates for one job climb the same one. Someone who has already practised that ladder in My growth gets another, and the employer isn't told why.
@@ -364,7 +364,7 @@ All motion is CSS or Reanimated, uses springs and short eases, and goes still un
 - **What the report says:** the hardest step handled today, the step reached with hints, what was missing, and one line for the first 90 days. Never a limit, a forecast, "potential" or a comparison, and it isn't part of role fit or any ranking. Candidates are told this before it starts; hints there are the one disclosed exception to "no hints in Hire" (D-058).
 - **Time:** the default assessment is 60 minutes, and the ladder takes the end of it. With too little time left it is shorter or skipped.
 - **Also in My growth,** private, and again after 30 days. It shows the result but not the right answers, so a second go still means something.
-- **Guessing was tested, not assumed:** one reader got the scenes without the answers to the questions (a blind guess), another with them. *(Hire, Grow)*
+- **Guessing was tested, not assumed.** Fresh readers took the scenes twice: one without the answers to the questions (a pure guess), one with them. At first the guesser got 33 of 36 right, because the option pushed by the boss was always the trap. After three rounds of rewriting the guesser gets 11 of 36 (31%, where chance is 25%) and the reader with the facts gets 36 of 36. The readers were AI models, not candidates, so real answers still have to confirm it, and a few small wording fixes made after the last round weren't read again. *(Hire, Grow)*
 
 **D-089: Strengths, weaker areas and overused strengths, only when the evidence is there.** The owner's second question.
 - **How sure:** the chance that a skill is really above (or below) the level the role needs, from the estimate and its uncertainty. 90% or more reads "clear", 75 to 90% "likely", and below that it goes under "not enough evidence yet". At least three observations from two kinds of task.
@@ -378,3 +378,9 @@ All motion is CSS or Reanimated, uses springs and short eases, and goes still un
 - **Old reports** still open: a report without the new parts shows what it has. *(Hire)*
 
 **D-091: Technical tasks for six more kinds of role.** Design, marketing, HR, customer success, project management and general management each have two work samples in the curated bank, so they are tested on their own work without an AI key. Each has documents where the obvious reading is wrong, worked numbers, level descriptions written for that task, and a test that a strong answer beats a weak one in English and Arabic. The offline scorer also reads Arabic numerals (٤٣٧٠) as numbers. *(Hire)*
+
+**D-092: The phone app gets the refined look, the cases and the new assessment parts.**
+- **Cases (D-085) on the phone:** today's case comes first on Home, with the lessons below. One response per screen, then your ratings next to ours with the reasons, the idea and its source, and one thing to try at work that comes back to Home. The content and rules are imported from the web app, not copied. Ratings stay on the device; they don't sync with the website yet.
+- **The look (D-087):** the same colours, with three corners, one headline weight, one number style, one left edge and no pill buttons. The tab bar stays glass (D-074).
+- **In an assessment:** the CV questions, "How far would you go?" (D-089) and the ladder (D-088) have phone screens. A step the app doesn't know offers the web link instead of failing.
+- **Not on the phone yet:** adding a CV, and climbing the ladder from My growth. *(Phone)*

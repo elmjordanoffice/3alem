@@ -2,16 +2,16 @@ import * as React from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { Clock, Coffee, PauseCircle, Route, Wifi } from "lucide-react-native";
+import { Clock, Coffee, FileText, PauseCircle, Route, Wifi } from "lucide-react-native";
 import type { View as V } from "../api/types";
 import { useLocale, useT } from "../i18n";
-import { fonts, radius, useTheme } from "../theme";
+import { fonts, GUTTER, radius, useTheme } from "../theme";
 import { Button } from "../ui/button";
-import { Card, hairline, HeroCard, IconCircle, NumberBadge, SignalRule } from "../ui/primitives";
+import { Card, hairline, HeroCard, NumberBadge } from "../ui/primitives";
 import { T } from "../ui/text";
 import { Avatar } from "../ui/avatar";
 import { MarkLive } from "../ui/brand";
-import { NextHint } from "../deck/chrome";
+import { EdgeBar, NextHint } from "../deck/chrome";
 import { Pager } from "../deck/pager";
 import type { PagerHandle } from "../deck/pager-context";
 import { Slide } from "../deck/slide";
@@ -33,22 +33,21 @@ export function Briefing({ v, onBegin }: { v: V<"briefing">; onBegin: () => Prom
 
 function Before({ v, onReady }: { v: V<"briefing">; onReady: () => void }) {
   const t = useT("candidate.briefing");
+  const { rtl } = useLocale();
+  const { c } = useTheme();
   return (
     <Screen testID="screen-before" header={<OrgHeader branding={v.branding} />} bar={<Button testID="ready" variant="primary" label={t("ready")} onPress={onReady} full />}>
-      <View style={{ gap: 16, marginTop: 8 }}>
-        <SignalRule />
-        <T variant="display" accessibilityRole="header">
-          {t("beforeTitle")}
-        </T>
-      </View>
-      <Card style={{ gap: 20 }}>
-        {BEFORE.map(({ icon, k }) => (
-          <View key={k} style={{ flexDirection: "row", gap: 14 }}>
-            <IconCircle icon={icon} size={42} />
-            <View style={{ flex: 1, gap: 3, paddingTop: 1 }}>
+      <T variant="display" accessibilityRole="header" style={{ marginTop: 8 }}>
+        {t("beforeTitle")}
+      </T>
+      <Card padded={false} style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
+        {(v.cvQuestions ? [...BEFORE, { icon: FileText, k: "cv" } as const] : BEFORE).map(({ icon: Icon, k }, i) => (
+          <View key={k} style={{ flexDirection: "row", gap: 14, paddingVertical: 16, borderTopWidth: i ? hairline : 0, borderColor: c.hairline }}>
+            <Icon size={20} color={c.accentText} strokeWidth={2} style={{ marginTop: rtl ? 4 : 1 }} />
+            <View style={{ flex: 1, gap: 3 }}>
               <T variant="headline">{t(`before.${k}.title`, { minutes: v.minutes })}</T>
               <T variant="subhead" tone="secondary">
-                {t(`before.${k}.body`, { minutes: v.minutes })}
+                {t(`before.${k}.body`, { minutes: v.minutes, count: v.cvQuestions ?? 0 })}
               </T>
             </View>
           </View>
@@ -81,7 +80,7 @@ function World({ v, onBegin }: { v: V<"briefing">; onBegin: () => Promise<void> 
               <View style={{ alignItems: "flex-start" }}>
                 <MarkLive width={72} loop={false} onHero />
               </View>
-              <T variant="label" tone="heroSecondary">
+              <T variant="subhead" tone="heroSecondary">
                 {t("eyebrow")}
               </T>
               <T variant="display" tone="heroText" accessibilityRole="header">
@@ -104,12 +103,14 @@ function World({ v, onBegin }: { v: V<"briefing">; onBegin: () => Promise<void> 
       key: "role",
       node: (
         <View style={{ flexGrow: 1, justifyContent: "center", gap: 18 }}>
-          <T variant="label" tone="accentText">
-            {t("yourRole")}
-          </T>
-          <T variant="title" accessibilityRole="header">
-            {w.yourRole}
-          </T>
+          <View style={{ gap: 6 }}>
+            <T variant="subhead" tone="secondary">
+              {t("yourRole")}
+            </T>
+            <T variant="title" accessibilityRole="header">
+              {w.yourRole}
+            </T>
+          </View>
           <Card style={{ gap: 6 }}>
             <T variant="footnote" tone="tertiary">
               {tm("roleTeam")}
@@ -128,7 +129,7 @@ function World({ v, onBegin }: { v: V<"briefing">; onBegin: () => Promise<void> 
           </T>
           <Card padded={false} style={{ paddingVertical: 6 }}>
             {w.cast.map((p, i) => (
-              <View key={p.name} style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12, marginHorizontal: 18, borderTopWidth: i ? hairline : 0, borderColor: c.hairline }}>
+              <View key={p.name} style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12, marginHorizontal: 20, borderTopWidth: i ? hairline : 0, borderColor: c.hairline }}>
                 <Avatar name={p.name} size={42} />
                 <View style={{ flex: 1 }}>
                   <T variant="headline">{p.name}</T>
@@ -154,7 +155,7 @@ function World({ v, onBegin }: { v: V<"briefing">; onBegin: () => Promise<void> 
               <View key={ch.title} style={{ flexDirection: "row", gap: 14 }}>
                 <View style={{ alignItems: "center", width: 32 }}>
                   <NumberBadge n={i + 1} size={32} strong={i === 0} />
-                  {i < w.chapters.length - 1 ? <View style={{ width: 2, flex: 1, minHeight: 18, borderRadius: 1, marginVertical: 4, backgroundColor: c.hairlineStrong }} /> : null}
+                  {i < w.chapters.length - 1 ? <View style={{ width: hairline, flex: 1, minHeight: 18, marginVertical: 4, backgroundColor: c.hairlineStrong }} /> : null}
                 </View>
                 <View style={{ flex: 1, paddingBottom: i < w.chapters.length - 1 ? 18 : 0, gap: 2, paddingTop: rtl ? 0 : 5 }}>
                   <T variant="headline" tone={i === 0 ? "text" : "secondary"} style={i === 0 ? null : { fontFamily: rtl ? fonts.arabic[500] : fonts.sans[600] }}>
@@ -173,7 +174,8 @@ function World({ v, onBegin }: { v: V<"briefing">; onBegin: () => Promise<void> 
         </View>
       ),
       footer: (
-        <View style={{ position: "absolute", left: 20, right: 20, bottom: insets.bottom + 16, maxWidth: 600, alignSelf: "center" }}>
+        <EdgeBar edge="top" style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 12) + 4 }}>
+          {/* Solid, as on every other screen, so the words end above it instead of running behind the button. */}
           <Button
             testID="begin"
             variant="primary"
@@ -189,7 +191,7 @@ function World({ v, onBegin }: { v: V<"briefing">; onBegin: () => Promise<void> 
               }
             }}
           />
-        </View>
+        </EdgeBar>
       ),
     },
   ];

@@ -198,8 +198,15 @@ export const dark: Colors = {
   shadow: "#000000",
 };
 
-/** Controls 12, text fields 16, cards 20, the sheet 28, pills fully round. */
-export const radius = { control: 12, field: 16, card: 20, sheet: 28, pill: 999 } as const;
+/**
+ * Three corners, no others (D-087): 10 for controls (buttons, fields, options),
+ * 12 for a tile inside a card, 16 for cards. The sheet keeps a larger top corner.
+ * Fully round is only for avatars, dots and small labels; a button is never a pill.
+ */
+export const radius = { control: 10, tile: 12, card: 16, sheet: 24, pill: 999 } as const;
+
+/** The one left edge: every screen's text and cards start here. */
+export const GUTTER = 20;
 
 /** 4pt grid. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;

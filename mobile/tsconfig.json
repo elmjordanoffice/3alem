@@ -11,7 +11,10 @@
     "paths": {
       // The shared item/response schemas (../src/lib/assessment) import zod;
       // resolve it from this app so type-checking never needs the root install.
-      "zod": ["./node_modules/zod"]
+      "zod": ["./node_modules/zod"],
+      // The deep cases' rules (../src/lib/grow/cases.ts) import the content through
+      // the web app's alias. Metro reads these paths too, so both apps run one copy.
+      "@/lib/learn/*": ["../src/lib/learn/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "app.config.ts", "expo-env.d.ts", "node_modules/expo/types/index.d.ts"]
